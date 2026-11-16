@@ -1,0 +1,19 @@
+{
+  "workspaceName": "Acme Studio",
+  "userName": "Alex",
+  "announcement": "",
+  "userProfile": {
+    "id": "alex",
+    "name": "Alex Morgan",
+    "email": "alex@acme.studio",
+    "title": "Product Lead & Designer",
+    "bio": "",
+    "initials": "AM",
+    "color": "#1d4e3b",
+    "timezone": "America/New_York (GMT-5)",
+    "statusMessage": "",
+    "statusEmoji": "🌿"
+  },
+  "trashItems": [],
+  "projects": []
+}

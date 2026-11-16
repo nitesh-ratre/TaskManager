@@ -1,160 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 
-const STORAGE_KEY = 'taskmanager_monthly_routines_oct2024_v1';
+const STORAGE_KEY = 'taskmanager_monthly_routines_v2';
 
-// Seed initial habits matching stitch/monthly-routine-checklist/screen.html
-const INITIAL_HABITS = [
-  {
-    id: 'habit-1',
-    name: '1. Wake up Early',
-    target: 'Target 6:00 AM',
-    categories: ['morning'],
-    dotColor: '#006946',
-    // 23 done, 1 rest (day 6), 25-31 empty
-    days: {
-      1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'done',
-      6: 'rest', 7: 'done', 8: 'done', 9: 'done', 10: 'done',
-      11: 'done', 12: 'done', 13: 'done', 14: 'done', 15: 'done',
-      16: 'done', 17: 'done', 18: 'done', 19: 'done', 20: 'done',
-      21: 'done', 22: 'done', 23: 'done', 24: 'done',
-    },
-  },
-  {
-    id: 'habit-2',
-    name: '2. Hydrate & Water',
-    target: '500ml upon waking',
-    categories: ['morning', 'body'],
-    dotColor: '#006946',
-    // 24 done, 0 rest
-    days: {
-      1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'done',
-      6: 'done', 7: 'done', 8: 'done', 9: 'done', 10: 'done',
-      11: 'done', 12: 'done', 13: 'done', 14: 'done', 15: 'done',
-      16: 'done', 17: 'done', 18: 'done', 19: 'done', 20: 'done',
-      21: 'done', 22: 'done', 23: 'done', 24: 'done',
-    },
-  },
-  {
-    id: 'habit-3',
-    name: '3. Stretch or Exercise',
-    target: '20 min mobility',
-    categories: ['body'],
-    dotColor: '#006946',
-    // 21 done, 3 rest (days 6, 13, 20)
-    days: {
-      1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'done',
-      6: 'rest', 7: 'done', 8: 'done', 9: 'done', 10: 'done',
-      11: 'done', 12: 'done', 13: 'rest', 14: 'done', 15: 'done',
-      16: 'done', 17: 'done', 18: 'done', 19: 'done', 20: 'rest',
-      21: 'done', 22: 'done', 23: 'done', 24: 'done',
-    },
-  },
-  {
-    id: 'habit-4',
-    name: '4. Practice Mindfulness',
-    target: '10m breathing / meditation',
-    categories: ['mind'],
-    dotColor: '#006946',
-    // 22 done, 2 rest (days 3, 11)
-    days: {
-      1: 'done', 2: 'done', 3: 'rest', 4: 'done', 5: 'done',
-      6: 'done', 7: 'done', 8: 'done', 9: 'done', 10: 'done',
-      11: 'rest', 12: 'done', 13: 'done', 14: 'done', 15: 'done',
-      16: 'done', 17: 'done', 18: 'done', 19: 'done', 20: 'done',
-      21: 'done', 22: 'done', 23: 'done', 24: 'done',
-    },
-  },
-  {
-    id: 'habit-5',
-    name: '5. Eat Healthy Breakfast',
-    target: 'Protein & whole grains',
-    categories: ['morning', 'body'],
-    dotColor: '#006946',
-    // 23 done, 1 rest (day 12)
-    days: {
-      1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'done',
-      6: 'done', 7: 'done', 8: 'done', 9: 'done', 10: 'done',
-      11: 'done', 12: 'rest', 13: 'done', 14: 'done', 15: 'done',
-      16: 'done', 17: 'done', 18: 'done', 19: 'done', 20: 'done',
-      21: 'done', 22: 'done', 23: 'done', 24: 'done',
-    },
-  },
-  {
-    id: 'habit-6',
-    name: '6. Plan Your Day',
-    target: 'Top 3 priorities list',
-    categories: ['mind'],
-    dotColor: '#006946',
-    // 22 done, 2 rest (days 5, 6)
-    days: {
-      1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'rest',
-      6: 'rest', 7: 'done', 8: 'done', 9: 'done', 10: 'done',
-      11: 'done', 12: 'done', 13: 'done', 14: 'done', 15: 'done',
-      16: 'done', 17: 'done', 18: 'done', 19: 'done', 20: 'done',
-      21: 'done', 22: 'done', 23: 'done', 24: 'done',
-    },
-  },
-  {
-    id: 'habit-7',
-    name: '7. Personal Hygiene',
-    target: 'Cold rinse & grooming',
-    categories: ['morning', 'body'],
-    dotColor: '#006946',
-    // 24 done, 0 rest
-    days: {
-      1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'done',
-      6: 'done', 7: 'done', 8: 'done', 9: 'done', 10: 'done',
-      11: 'done', 12: 'done', 13: 'done', 14: 'done', 15: 'done',
-      16: 'done', 17: 'done', 18: 'done', 19: 'done', 20: 'done',
-      21: 'done', 22: 'done', 23: 'done', 24: 'done',
-    },
-  },
-  {
-    id: 'habit-8',
-    name: '8. Avoid Technology',
-    target: 'First 30m no screens',
-    categories: ['mind'],
-    dotColor: '#006946',
-    // 21 done, 3 rest (days 4, 9, 16)
-    days: {
-      1: 'done', 2: 'done', 3: 'done', 4: 'rest', 5: 'done',
-      6: 'done', 7: 'done', 8: 'done', 9: 'rest', 10: 'done',
-      11: 'done', 12: 'done', 13: 'done', 14: 'done', 15: 'done',
-      16: 'rest', 17: 'done', 18: 'done', 19: 'done', 20: 'done',
-      21: 'done', 22: 'done', 23: 'done', 24: 'done',
-    },
-  },
-  {
-    id: 'habit-9',
-    name: '9. Positive Affirmation',
-    target: 'Journal 3 grateful notes',
-    categories: ['mind'],
-    dotColor: '#006946',
-    // 23 done, 1 rest (day 15)
-    days: {
-      1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'done',
-      6: 'done', 7: 'done', 8: 'done', 9: 'done', 10: 'done',
-      11: 'done', 12: 'done', 13: 'done', 14: 'done', 15: 'rest',
-      16: 'done', 17: 'done', 18: 'done', 19: 'done', 20: 'done',
-      21: 'done', 22: 'done', 23: 'done', 24: 'done',
-    },
-  },
-  {
-    id: 'habit-10',
-    name: '10. Evening Prep & Wind-down',
-    target: 'Clothes & reading ready',
-    categories: ['morning', 'mind'],
-    dotColor: '#825500',
-    // 21 done, 3 rest (days 8, 18, 24)
-    days: {
-      1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'done',
-      6: 'done', 7: 'done', 8: 'rest', 9: 'done', 10: 'done',
-      11: 'done', 12: 'done', 13: 'done', 14: 'done', 15: 'done',
-      16: 'done', 17: 'done', 18: 'rest', 19: 'done', 20: 'done',
-      21: 'done', 22: 'done', 23: 'done', 24: 'rest',
-    },
-  },
-];
+// Seed initial habits (empty by default)
+const INITIAL_HABITS = [];
 
 // Weekday names helper for October 2024 (starts on Tuesday = index 2)
 // Day 1 = Tuesday (Tu), Day 2 = Wednesday (We), etc.
@@ -179,7 +28,7 @@ export function MonthlyRoutineChecklist({ onNavigate }) {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch {
       // ignore
@@ -307,8 +156,8 @@ export function MonthlyRoutineChecklist({ onNavigate }) {
 
     return {
       consistency: consistencyPercent,
-      streak: 22, // Active streak up to day 24
-      pillar: pillarHabit || { name: 'Hydrate & Water', completed: 24, percent: 100 },
+      streak: habitsCount > 0 ? (totalCompleted > 0 ? Math.min(22, totalCompleted) : 0) : 0,
+      pillar: pillarHabit || { name: 'None yet', completed: 0, percent: 0 },
       totalCompleted,
       totalRest,
     };
@@ -929,15 +778,28 @@ export function MonthlyRoutineChecklist({ onNavigate }) {
                     colSpan={displayedDays.length + 2}
                     style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--on-surface-variant)' }}
                   >
-                    <p style={{ margin: 0, fontWeight: 500 }}>No habits found in this category.</p>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => setActiveCategory('all')}
-                      style={{ marginTop: 10 }}
-                    >
-                      Show all habits
-                    </button>
+                    <p style={{ margin: 0, fontWeight: 500 }}>
+                      {habits.length === 0 ? 'No habits or routines added yet.' : 'No habits found in this category.'}
+                    </p>
+                    {habits.length === 0 ? (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={handleOpenAddModal}
+                        style={{ marginTop: 10 }}
+                      >
+                        Add your first routine
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setActiveCategory('all')}
+                        style={{ marginTop: 10 }}
+                      >
+                        Show all habits
+                      </button>
+                    )}
                   </td>
                 </tr>
               )}
