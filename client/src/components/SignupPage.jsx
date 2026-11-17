@@ -56,7 +56,7 @@ export function SignupPage({ onRegistered, onNavigateToLogin }) {
 
   return (
     <div className="auth-page-container">
-      <div className="auth-card" style={{ maxWidth: 520 }}>
+      <div className="auth-card auth-card-wide">
         {/* Minimalist Segmented Pill Toggle */}
         <div className="auth-mode-switcher">
           <button
@@ -82,46 +82,34 @@ export function SignupPage({ onRegistered, onNavigateToLogin }) {
           </button>
         </div>
 
-        {/* Luminous Header */}
-        <div className="auth-header">
-          <div className="auth-logo-badge">
-            <span className="material-symbols-outlined" style={{ fontSize: 28, color: '#34d399' }}>
-              domain_add
-            </span>
-          </div>
-
-          <div>
-            <div className="auth-badge-pill">
+        {/* Luminous Header — compact for signup */}
+        <div className="auth-header" style={{ marginBottom: 14 }}>
+          <div style={{ marginBottom: 6 }}>
+            <div className="auth-badge-pill" style={{ marginBottom: 0 }}>
               <span className="status-pulse-dot"></span>
               <span>New Tenant Onboarding</span>
             </div>
           </div>
-
-          <h1 style={{ fontSize: '1.65rem', margin: '8px 0 6px', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontSize: '1.45rem', margin: '4px 0 4px', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em' }}>
             Register Your Organization
           </h1>
-          <p style={{ margin: 0, fontSize: '0.88rem', color: '#94a3b8' }}>
-            Create an isolated multi-tenant workspace for your enterprise team
+          <p style={{ margin: 0, fontSize: '0.84rem', color: '#94a3b8' }}>
+            Create an isolated multi-tenant workspace for your team
           </p>
         </div>
 
-        {/* Approval Gate Glass Banner */}
-        <div className="auth-notice-banner">
-          <span className="material-symbols-outlined" style={{ fontSize: 20, color: '#fbbf24', flexShrink: 0, marginTop: 2 }}>
+        {/* Approval Gate — compact inline */}
+        <div className="auth-notice-banner" style={{ padding: '9px 12px', marginBottom: 14, alignItems: 'center' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 18, color: '#fbbf24', flexShrink: 0 }}>
             verified_user
           </span>
-          <div>
-            <div style={{ fontWeight: 600, fontSize: '0.82rem', color: '#fde68a' }}>
-              Superadmin Approval Gate
-            </div>
-            <div style={{ fontSize: '0.78rem', color: '#fef3c7', marginTop: 2, lineHeight: 1.4 }}>
-              Newly registered organizations are placed in pending status until approved by a platform administrator.
-            </div>
+          <div style={{ fontSize: '0.78rem', color: '#fef3c7', lineHeight: 1.35 }}>
+            <strong style={{ color: '#fde68a' }}>Approval Gate:</strong> New organizations require platform admin approval before workspace activation.
           </div>
         </div>
 
         {error && (
-          <div className="auth-error-banner" role="alert">
+          <div className="auth-error-banner" role="alert" style={{ padding: '9px 12px', marginBottom: 12 }}>
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
               error
             </span>
@@ -130,101 +118,104 @@ export function SignupPage({ onRegistered, onNavigateToLogin }) {
         )}
 
         <form onSubmit={handleSubmit} className="auth-form">
-          <div className="auth-input-group">
-            <label className="auth-label" htmlFor="orgName">
-              <span>Organization Name</span>
-              <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
-            </label>
-            <div className="auth-input-wrapper">
-              <span className="material-symbols-outlined auth-input-icon">
-                corporate_fare
-              </span>
-              <input
-                id="orgName"
-                type="text"
-                className="auth-input"
-                placeholder="e.g. Acme Corporation"
-                value={orgName}
-                onChange={(e) => handleOrgNameChange(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
-          </div>
-
-          <div className="auth-input-group">
-            <label className="auth-label" htmlFor="orgSlug">
-              <span>Workspace URL Slug</span>
-            </label>
-            <div className="auth-input-wrapper">
-              <span className="material-symbols-outlined auth-input-icon">
-                link
-              </span>
-              <input
-                id="orgSlug"
-                type="text"
-                className="auth-input"
-                placeholder="acme-corporation"
-                value={orgSlug}
-                onChange={(e) => setOrgSlug(e.target.value)}
-                disabled={loading}
-              />
-            </div>
-            {orgSlug && (
-              <div className="auth-slug-preview">
-                <span>Workspace URL:</span>
-                <span className="auth-slug-badge">taskmanager.app/{orgSlug}</span>
+          <div className="auth-form-grid">
+            <div className="auth-input-group">
+              <label className="auth-label" htmlFor="orgName">
+                <span>Organization Name</span>
+                <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
+              </label>
+              <div className="auth-input-wrapper">
+                <span className="material-symbols-outlined auth-input-icon">
+                  corporate_fare
+                </span>
+                <input
+                  id="orgName"
+                  type="text"
+                  className="auth-input"
+                  placeholder="Acme Corporation"
+                  value={orgName}
+                  onChange={(e) => handleOrgNameChange(e.target.value)}
+                  required
+                  disabled={loading}
+                />
               </div>
-            )}
-          </div>
+            </div>
 
-          <div className="auth-input-group">
-            <label className="auth-label" htmlFor="adminName">
-              <span>Admin Full Name</span>
-              <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
-            </label>
-            <div className="auth-input-wrapper">
-              <span className="material-symbols-outlined auth-input-icon">
-                badge
-              </span>
-              <input
-                id="adminName"
-                type="text"
-                className="auth-input"
-                placeholder="e.g. Jane Doe"
-                value={adminName}
-                onChange={(e) => setAdminName(e.target.value)}
-                required
-                disabled={loading}
-              />
+            <div className="auth-input-group">
+              <label className="auth-label" htmlFor="orgSlug">
+                <span>Workspace Slug</span>
+                {orgSlug && (
+                  <span style={{ color: '#34d399', fontSize: '0.72rem', fontFamily: 'monospace' }}>
+                    /{orgSlug}
+                  </span>
+                )}
+              </label>
+              <div className="auth-input-wrapper">
+                <span className="material-symbols-outlined auth-input-icon">
+                  link
+                </span>
+                <input
+                  id="orgSlug"
+                  type="text"
+                  className="auth-input"
+                  placeholder="acme-corporation"
+                  value={orgSlug}
+                  onChange={(e) => setOrgSlug(e.target.value)}
+                  disabled={loading}
+                />
+              </div>
             </div>
           </div>
 
-          <div className="auth-input-group">
-            <label className="auth-label" htmlFor="email">
-              <span>Work Email</span>
-              <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
-            </label>
-            <div className="auth-input-wrapper">
-              <span className="material-symbols-outlined auth-input-icon">
-                mail
-              </span>
-              <input
-                id="email"
-                type="email"
-                className="auth-input"
-                placeholder="admin@acme.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                disabled={loading}
-              />
+          <div className="auth-form-grid">
+            <div className="auth-input-group">
+              <label className="auth-label" htmlFor="adminName">
+                <span>Admin Full Name</span>
+                <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
+              </label>
+              <div className="auth-input-wrapper">
+                <span className="material-symbols-outlined auth-input-icon">
+                  badge
+                </span>
+                <input
+                  id="adminName"
+                  type="text"
+                  className="auth-input"
+                  placeholder="Jane Doe"
+                  value={adminName}
+                  onChange={(e) => setAdminName(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+              </div>
+            </div>
+
+            <div className="auth-input-group">
+              <label className="auth-label" htmlFor="email">
+                <span>Work Email</span>
+                <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
+              </label>
+              <div className="auth-input-wrapper">
+                <span className="material-symbols-outlined auth-input-icon">
+                  mail
+                </span>
+                <input
+                  id="email"
+                  type="email"
+                  className="auth-input"
+                  placeholder="admin@acme.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+              </div>
             </div>
           </div>
 
           <div className="auth-input-group">
             <label className="auth-label" htmlFor="password">
-              <span>Password (minimum 6 characters)</span>
+              <span>Password (min. 6 characters)</span>
               <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
             </label>
             <div className="auth-input-wrapper">
