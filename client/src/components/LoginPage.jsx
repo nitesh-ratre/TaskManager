@@ -44,12 +44,12 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
       backgroundColor="transparent"
       color="#16a34a"
       hotColor="#bbf7d0"
-      count={36}
-      resolution={96}
+      count={52}
+      resolution={210}
       flow="contract"
       speed={0.95}
-      spread={1.0}
-      sizeSpread={1.5}
+      spread={0.9}
+      sizeSpread={1.0}
       falloff={1.05}
       falloffCurve={0.5}
       blendMode="additive"

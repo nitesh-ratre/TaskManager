@@ -207,9 +207,9 @@ export function PixelMagnet({
       }
 
       if (strength > 0.005 && opacity > 0.005) {
-        const res = Math.max(10, resolution);
-        const cell = Math.max(2, ch / res);
-        const maxRadius = Math.max(80, ch * 0.5 * spread);
+        const res = Math.max(20, resolution);
+        const cell = Math.max(2, Math.min(5, ch / res));
+        const maxRadius = Math.max(80, ch * 0.45 * spread);
         const falloffRadius = Math.max(1, maxRadius * Math.max(0.1, falloff));
         const isExpand = flow === 'expand';
 
@@ -245,12 +245,9 @@ export function PixelMagnet({
           const snapX = Math.round(rawX / cell) * cell;
           const snapY = Math.round(rawY / cell) * cell;
 
-          // Square size scaled by sizeSpread + subtle core emphasis
-          const cellsWide = Math.max(
-            1,
-            Math.round(1 + p.sizeFactor * sizeSpread * (0.65 + 0.55 * strength))
-          );
-          const sqSize = Math.round(cellsWide * cell);
+          // Crisp small pixel squares (typically 2px to 6px)
+          const sizeScale = 0.65 + Math.pow(p.sizeFactor, 1.6) * sizeSpread * 0.65;
+          const sqSize = Math.max(2, Math.round(cell * sizeScale));
 
           // Radial falloff + smooth birth/death envelope
           const distFromCenter = Math.hypot(rawX - attractorX, rawY - attractorY);

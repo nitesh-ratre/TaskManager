@@ -40,13 +40,13 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
       backgroundColor="transparent"
       color="#d97706"
       hotColor="#fde68a"
-      count={30}
+      count={44}
       seed={3}
-      resolution={96}
+      resolution={210}
       flow="contract"
       speed={0.8}
-      spread={1.0}
-      sizeSpread={1.4}
+      spread={0.9}
+      sizeSpread={1.0}
       falloff={1.05}
       falloffCurve={0.5}
       blendMode="additive"
