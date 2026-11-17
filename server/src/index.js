@@ -2,7 +2,21 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { readWorkspace, writeWorkspace, syncFromDatabaseIfAvailable } from './storage.js';
-import { initDatabase, isDatabaseConnected, checkDatabaseConnection } from './db.js';
+import {
+  initDatabase,
+  isDatabaseConnected,
+  checkDatabaseConnection,
+  registerOrganization,
+  loginUser,
+  getUserByToken,
+  listAllOrganizations,
+  setOrganizationStatus,
+  getOrgWorkspace,
+  saveOrgWorkspace,
+  getUserRoutines,
+  saveUserRoutines,
+  updateUserProfile,
+} from './db.js';
 
 dotenv.config();
 
@@ -12,12 +26,66 @@ const clientOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
 app.use(
   cors({
-    origin: clientOrigin,
+    origin: (origin, callback) => callback(null, true), // Allow all origins for dev flexibility
+    credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+
+// -----------------------------------------------------------------------------
+// AUTHENTICATION MIDDLEWARE
+// -----------------------------------------------------------------------------
+
+app.use(async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    try {
+      const user = await getUserByToken(token);
+      if (user) {
+        req.user = user;
+      }
+    } catch (err) {
+      console.warn('Token verification error:', err.message);
+    }
+  }
+  next();
+});
+
+function requireAuth(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ error: 'AUTHENTICATION_REQUIRED', message: 'Please log in to continue.' });
+  }
+  next();
+}
+
+function requireApprovedOrg(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ error: 'AUTHENTICATION_REQUIRED', message: 'Please log in to continue.' });
+  }
+  if (req.user.role === 'SUPERADMIN') {
+    return next();
+  }
+  const status = req.user.organization?.status;
+  if (status !== 'ACTIVE') {
+    return res.status(403).json({
+      error: 'ORGANIZATION_PENDING_APPROVAL',
+      message: 'Your organization has not yet been approved by the platform administrator.',
+      orgStatus: status,
+      organization: req.user.organization,
+    });
+  }
+  next();
+}
+
+function requireSuperadmin(req, res, next) {
+  if (!req.user || req.user.role !== 'SUPERADMIN') {
+    return res.status(403).json({ error: 'FORBIDDEN', message: 'Superadmin privileges required.' });
+  }
+  next();
+}
 
 // -----------------------------------------------------------------------------
 // SYSTEM & HEALTH ENDPOINTS
@@ -27,7 +95,7 @@ app.get('/health', async (req, res) => {
   const dbActive = await checkDatabaseConnection();
   res.json({
     status: 'ok',
-    service: 'TaskManager Backend',
+    service: 'TaskManager Multi-Tenant Backend',
     timestamp: new Date().toISOString(),
     databaseConnected: dbActive,
     databaseEngine: 'PostgreSQL 18 (Local)',
@@ -44,426 +112,209 @@ app.get('/api/database/status', async (req, res) => {
     database: process.env.PGDATABASE || 'postgres',
     user: process.env.PGUSER || 'postgres',
     hasPasswordConfigured: Boolean(process.env.PGPASSWORD),
-    mode: dbActive ? 'PostgreSQL Active Sync' : 'Local JSON Fallback',
+    mode: dbActive ? 'PostgreSQL Active Multi-Tenant' : 'Local JSON Fallback',
   });
 });
 
 // -----------------------------------------------------------------------------
-// WORKSPACE ENDPOINTS
+// AUTH & MULTI-TENANCY ENDPOINTS
+// -----------------------------------------------------------------------------
+
+// Organization Signup
+app.post('/api/auth/signup-org', async (req, res) => {
+  const { orgName, orgSlug, adminName, email, password } = req.body;
+  if (!orgName || !adminName || !email || !password) {
+    return res.status(400).json({ error: 'All fields (orgName, adminName, email, password) are required.' });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
+  }
+
+  try {
+    const result = await registerOrganization({ orgName, orgSlug, adminName, email, password });
+    res.status(201).json({
+      message: 'Organization registered. Awaiting superadmin approval before actions are permitted.',
+      ...result,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// User Login
+app.post('/api/auth/login', async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required.' });
+  }
+
+  try {
+    const result = await loginUser({ email, password });
+    res.json(result);
+  } catch (err) {
+    res.status(401).json({ error: err.message });
+  }
+});
+
+// Get Current User Profile & Organization Status
+app.get('/api/auth/me', (req, res) => {
+  if (!req.user) {
+    return res.status(401).json({ user: null });
+  }
+  res.json({ user: req.user });
+});
+
+// -----------------------------------------------------------------------------
+// SUPERADMIN APPROVAL & MANAGEMENT ENDPOINTS
+// -----------------------------------------------------------------------------
+
+// List all registered organizations with approval status
+app.get('/api/admin/organizations', requireSuperadmin, async (req, res) => {
+  try {
+    const orgs = await listAllOrganizations();
+    res.json(orgs);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Approve, reject, or suspend organization
+app.post('/api/admin/organizations/:orgId/status', requireSuperadmin, async (req, res) => {
+  const { status } = req.body;
+  if (!status) return res.status(400).json({ error: 'Status is required' });
+
+  try {
+    const updated = await setOrganizationStatus(req.params.orgId, status, req.user.email);
+    res.json({
+      message: `Organization status successfully updated to ${status}.`,
+      organization: updated,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// -----------------------------------------------------------------------------
+// WORKSPACE ENDPOINTS (ORG-SCOPED WITH STRICT APPROVAL GATE)
 // -----------------------------------------------------------------------------
 
 // Get complete workspace state
-app.get('/api/workspace', (req, res) => {
+app.get('/api/workspace', async (req, res) => {
+  if (req.user) {
+    // If user's organization is pending approval and not a superadmin
+    if (req.user.organization?.status !== 'ACTIVE' && req.user.role !== 'SUPERADMIN') {
+      return res.status(403).json({
+        error: 'ORGANIZATION_PENDING_APPROVAL',
+        message: 'Your organization is awaiting approval by the platform administrator.',
+        orgStatus: req.user.organization?.status,
+        organization: req.user.organization,
+        user: req.user,
+      });
+    }
+
+    const orgWs = await getOrgWorkspace(req.user.orgId);
+    if (orgWs) {
+      return res.json({
+        ...orgWs,
+        userName: req.user.name,
+        userProfile: {
+          id: req.user.id,
+          name: req.user.name,
+          email: req.user.email,
+          title: req.user.title,
+          bio: req.user.bio,
+          initials: req.user.initials,
+          color: req.user.avatarColor,
+          timezone: req.user.timezone,
+          statusMessage: req.user.statusMessage,
+          statusEmoji: req.user.statusEmoji,
+          role: req.user.role,
+        },
+        organization: req.user.organization,
+      });
+    }
+  }
+
+  // Unauthenticated fallback
   const ws = readWorkspace();
   res.json(ws);
 });
 
 // Full update of workspace state
-app.put('/api/workspace', (req, res) => {
+app.put('/api/workspace', async (req, res) => {
   const incoming = req.body;
   if (!incoming || !Array.isArray(incoming.projects)) {
     return res.status(400).json({ error: 'Invalid workspace format' });
   }
+
+  if (req.user) {
+    // Enforce approval gate: PENDING orgs cannot save or modify data!
+    if (req.user.organization?.status !== 'ACTIVE' && req.user.role !== 'SUPERADMIN') {
+      return res.status(403).json({
+        error: 'ORGANIZATION_PENDING_APPROVAL',
+        message: 'Actions are restricted while your organization is awaiting superadmin approval.',
+      });
+    }
+
+    await saveOrgWorkspace(req.user.orgId, incoming);
+    return res.json(incoming);
+  }
+
   writeWorkspace(incoming);
   res.json(incoming);
 });
 
 // -----------------------------------------------------------------------------
-// PROJECTS CRUD
+// USER ROUTINES (HABIT TRACKER) ENDPOINTS
 // -----------------------------------------------------------------------------
 
-// List projects
-app.get('/api/projects', (req, res) => {
-  const ws = readWorkspace();
-  res.json(ws.projects || []);
-});
-
-// Get single project
-app.get('/api/projects/:projectId', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-  res.json(project);
-});
-
-// Create project
-app.post('/api/projects', (req, res) => {
-  const ws = readWorkspace();
-  const { title, description, coverImage, status, statusTone } = req.body;
-  if (!title || !title.trim()) {
-    return res.status(400).json({ error: 'Project title is required' });
-  }
-
-  const newProject = {
-    id: `project-${Date.now()}`,
-    title: title.trim(),
-    description: (description || '').trim(),
-    status: status || 'In Progress',
-    statusTone: statusTone || 'green',
-    coverImage: (coverImage || '').trim(),
-    members: ['alex'],
-    activeAgo: 'Active just now',
-    lists: [
-      {
-        id: `list-${Date.now()}`,
-        trackLabel: 'TRACK 01',
-        dotColor: '#006946',
-        title: 'General To-dos',
-        subtitle: 'Initial track for deliverables.',
-        dueLabel: 'Active',
-        isMilestone: true,
-        notesCount: 0,
-        phaseBadge: 'Phase 1 • Active',
-        todos: [],
-      },
-    ],
-  };
-
-  ws.projects = [newProject, ...(ws.projects || [])];
-  writeWorkspace(ws);
-  res.status(201).json(newProject);
-});
-
-// Update project
-app.patch('/api/projects/:projectId', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-
-  const allowed = ['title', 'description', 'status', 'statusTone', 'coverImage', 'members'];
-  for (const key of allowed) {
-    if (key in req.body) {
-      project[key] = req.body[key];
+app.get('/api/routines', async (req, res) => {
+  if (req.user) {
+    if (req.user.organization?.status !== 'ACTIVE' && req.user.role !== 'SUPERADMIN') {
+      return res.status(403).json({
+        error: 'ORGANIZATION_PENDING_APPROVAL',
+        message: 'Routines are unavailable until organization is approved.',
+      });
     }
+    const routines = await getUserRoutines(req.user.orgId, req.user.id);
+    return res.json(routines);
   }
-  project.activeAgo = 'Active just now';
-
-  writeWorkspace(ws);
-  res.json(project);
+  res.json([]);
 });
 
-// Move project to Trash (30 days retention buffer)
-app.delete('/api/projects/:projectId', (req, res) => {
-  const ws = readWorkspace();
-  const projectIdx = (ws.projects || []).findIndex((p) => p.id === req.params.projectId);
-  if (projectIdx === -1) return res.status(404).json({ error: 'Project not found' });
-
-  const [project] = ws.projects.splice(projectIdx, 1);
-  const trashEntry = {
-    id: `trash-project-${Date.now()}`,
-    type: 'project',
-    title: project.title,
-    projectId: project.id,
-    projectTitle: project.title,
-    originalLocation: 'All Projects',
-    deletedAt: new Date().toISOString(),
-    data: project,
-  };
-
-  ws.trashItems = [trashEntry, ...(ws.trashItems || [])];
-  writeWorkspace(ws);
-  res.json({ message: 'Project moved to trash', trashEntry });
-});
-
-// -----------------------------------------------------------------------------
-// LISTS CRUD
-// -----------------------------------------------------------------------------
-
-// Create list
-app.post('/api/projects/:projectId/lists', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-
-  const { title, subtitle } = req.body;
-  if (!title || !title.trim()) return res.status(400).json({ error: 'List title required' });
-
-  const trackNum = String((project.lists?.length || 0) + 1).padStart(2, '0');
-  const newList = {
-    id: `list-${Date.now()}`,
-    trackLabel: `TRACK ${trackNum}`,
-    dotColor: '#006946',
-    title: title.trim(),
-    subtitle: (subtitle || '').trim(),
-    dueLabel: 'Active',
-    isMilestone: true,
-    notesCount: 0,
-    phaseBadge: `Track ${trackNum} • Active`,
-    todos: [],
-  };
-
-  project.lists = [...(project.lists || []), newList];
-  project.activeAgo = 'Active just now';
-  writeWorkspace(ws);
-  res.status(201).json(newList);
-});
-
-// Update list
-app.patch('/api/projects/:projectId/lists/:listId', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-
-  const list = (project.lists || []).find((l) => l.id === req.params.listId);
-  if (!list) return res.status(404).json({ error: 'List not found' });
-
-  const allowed = ['title', 'subtitle', 'dueLabel', 'isMilestone', 'dotColor'];
-  for (const key of allowed) {
-    if (key in req.body) {
-      list[key] = req.body[key];
+app.put('/api/routines', async (req, res) => {
+  if (req.user) {
+    if (req.user.organization?.status !== 'ACTIVE' && req.user.role !== 'SUPERADMIN') {
+      return res.status(403).json({
+        error: 'ORGANIZATION_PENDING_APPROVAL',
+        message: 'Actions are restricted while organization is awaiting approval.',
+      });
     }
+    const habits = Array.isArray(req.body.habits) ? req.body.habits : [];
+    await saveUserRoutines(req.user.orgId, req.user.id, habits);
+    return res.json({ success: true, count: habits.length });
   }
-  project.activeAgo = 'Active just now';
-  writeWorkspace(ws);
-  res.json(list);
-});
-
-// Move list to Trash
-app.delete('/api/projects/:projectId/lists/:listId', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-
-  const listIdx = (project.lists || []).findIndex((l) => l.id === req.params.listId);
-  if (listIdx === -1) return res.status(404).json({ error: 'List not found' });
-
-  const [list] = project.lists.splice(listIdx, 1);
-  const trashEntry = {
-    id: `trash-list-${Date.now()}`,
-    type: 'list',
-    title: list.title,
-    projectId: project.id,
-    projectTitle: project.title,
-    listId: list.id,
-    listTitle: list.title,
-    deletedAt: new Date().toISOString(),
-    data: list,
-  };
-
-  ws.trashItems = [trashEntry, ...(ws.trashItems || [])];
-  project.activeAgo = 'Active just now';
-  writeWorkspace(ws);
-  res.json({ message: 'List moved to trash', trashEntry });
+  res.json({ success: true, count: 0 });
 });
 
 // -----------------------------------------------------------------------------
-// TO-DOS CRUD
+// USER PROFILE UPDATE ENDPOINT
 // -----------------------------------------------------------------------------
 
-// Add to-do to list
-app.post('/api/projects/:projectId/lists/:listId/todos', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-
-  const list = (project.lists || []).find((l) => l.id === req.params.listId);
-  if (!list) return res.status(404).json({ error: 'List not found' });
-
-  const { title, note, assigneeId, dueDate, dueUrgent } = req.body;
-  if (!title || !title.trim()) return res.status(400).json({ error: 'Task title is required' });
-
-  const newTodo = {
-    id: `todo-${Date.now()}`,
-    title: title.trim(),
-    note: (note || '').trim(),
-    done: false,
-    assigneeId: assigneeId || '',
-    dueDate: dueDate || '',
-    dueUrgent: Boolean(dueUrgent),
-    comments: 0,
-    subtasks: [],
-    commentList: [],
-  };
-
-  list.todos = [...(list.todos || []), newTodo];
-  project.activeAgo = 'Active just now';
-  writeWorkspace(ws);
-  res.status(201).json(newTodo);
-});
-
-// Update to-do
-app.patch('/api/projects/:projectId/lists/:listId/todos/:todoId', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-
-  const list = (project.lists || []).find((l) => l.id === req.params.listId);
-  if (!list) return res.status(404).json({ error: 'List not found' });
-
-  const todo = (list.todos || []).find((t) => t.id === req.params.todoId);
-  if (!todo) return res.status(404).json({ error: 'To-do not found' });
-
-  const allowed = ['title', 'note', 'done', 'assigneeId', 'dueDate', 'dueUrgent'];
-  for (const key of allowed) {
-    if (key in req.body) {
-      todo[key] = req.body[key];
-    }
+app.patch('/api/user/profile', async (req, res) => {
+  if (req.user) {
+    const updated = await updateUserProfile(req.user.id, req.body);
+    return res.json(updated || req.body);
   }
-
-  project.activeAgo = 'Active just now';
-  writeWorkspace(ws);
-  res.json(todo);
-});
-
-// Delete to-do (move to trash)
-app.delete('/api/projects/:projectId/lists/:listId/todos/:todoId', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-
-  const list = (project.lists || []).find((l) => l.id === req.params.listId);
-  if (!list) return res.status(404).json({ error: 'List not found' });
-
-  const todoIdx = (list.todos || []).findIndex((t) => t.id === req.params.todoId);
-  if (todoIdx === -1) return res.status(404).json({ error: 'To-do not found' });
-
-  const [todo] = list.todos.splice(todoIdx, 1);
-  const trashEntry = {
-    id: `trash-todo-${Date.now()}`,
-    type: 'todo',
-    title: todo.title,
-    projectId: project.id,
-    projectTitle: project.title,
-    listId: list.id,
-    listTitle: list.title,
-    deletedAt: new Date().toISOString(),
-    data: todo,
-  };
-
-  ws.trashItems = [trashEntry, ...(ws.trashItems || [])];
-  project.activeAgo = 'Active just now';
-  writeWorkspace(ws);
-  res.json({ message: 'To-do moved to trash', trashEntry });
-});
-
-// Reorder to-dos in list
-app.put('/api/projects/:projectId/lists/:listId/todos/reorder', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-
-  const list = (project.lists || []).find((l) => l.id === req.params.listId);
-  if (!list) return res.status(404).json({ error: 'List not found' });
-
-  const { orderedIds } = req.body;
-  if (!Array.isArray(orderedIds)) return res.status(400).json({ error: 'orderedIds array required' });
-
-  const byId = new Map((list.todos || []).map((t) => [t.id, t]));
-  const reordered = [];
-  for (const id of orderedIds) {
-    if (byId.has(id)) {
-      reordered.push(byId.get(id));
-      byId.delete(id);
-    }
-  }
-  for (const remaining of byId.values()) {
-    reordered.push(remaining);
-  }
-
-  list.todos = reordered;
-  project.activeAgo = 'Active just now';
-  writeWorkspace(ws);
-  res.json(list.todos);
+  res.json(req.body);
 });
 
 // -----------------------------------------------------------------------------
-// SUB-TASKS & COMMENTS
+// SERVER BOOTSTRAP
 // -----------------------------------------------------------------------------
-
-// Add subtask
-app.post('/api/projects/:projectId/lists/:listId/todos/:todoId/subtasks', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  const list = project?.lists.find((l) => l.id === req.params.listId);
-  const todo = list?.todos.find((t) => t.id === req.params.todoId);
-  if (!todo) return res.status(404).json({ error: 'Parent task not found' });
-
-  const { title, dueDate, assigneeId } = req.body;
-  if (!title || !title.trim()) return res.status(400).json({ error: 'Subtask title required' });
-
-  const newSub = {
-    id: `sub-${Date.now()}`,
-    title: title.trim(),
-    done: false,
-    assigneeId: assigneeId || '',
-    dueDate: dueDate || '',
-  };
-
-  todo.subtasks = [...(todo.subtasks || []), newSub];
-  project.activeAgo = 'Active just now';
-  writeWorkspace(ws);
-  res.status(201).json(newSub);
-});
-
-// Add comment
-app.post('/api/projects/:projectId/lists/:listId/todos/:todoId/comments', (req, res) => {
-  const ws = readWorkspace();
-  const project = (ws.projects || []).find((p) => p.id === req.params.projectId);
-  const list = project?.lists.find((l) => l.id === req.params.listId);
-  const todo = list?.todos.find((t) => t.id === req.params.todoId);
-  if (!todo) return res.status(404).json({ error: 'Task not found' });
-
-  const { text } = req.body;
-  if (!text || !text.trim()) return res.status(400).json({ error: 'Comment text required' });
-
-  const newComment = {
-    id: `comment-${Date.now()}`,
-    author: ws.userName || 'You',
-    text: text.trim(),
-    createdAt: new Date().toISOString(),
-  };
-
-  todo.commentList = [...(todo.commentList || []), newComment];
-  todo.comments = todo.commentList.length;
-  project.activeAgo = 'Active just now';
-  writeWorkspace(ws);
-  res.status(201).json(newComment);
-});
-
-// -----------------------------------------------------------------------------
-// TRASH RESTORE / PERMANENT DELETE
-// -----------------------------------------------------------------------------
-
-// Restore item from trash
-app.post('/api/trash/:trashId/restore', (req, res) => {
-  const ws = readWorkspace();
-  const itemIdx = (ws.trashItems || []).findIndex((t) => t.id === req.params.trashId);
-  if (itemIdx === -1) return res.status(404).json({ error: 'Trash item not found' });
-
-  const [item] = ws.trashItems.splice(itemIdx, 1);
-
-  if (item.type === 'project' && item.data) {
-    ws.projects = [item.data, ...(ws.projects || [])];
-  } else if (item.type === 'list' && item.data) {
-    const project = (ws.projects || []).find((p) => p.id === item.projectId);
-    if (project) {
-      project.lists = [...(project.lists || []), item.data];
-    }
-  } else if (item.type === 'todo' && item.data) {
-    const project = (ws.projects || []).find((p) => p.id === item.projectId);
-    const list = project?.lists.find((l) => l.id === item.listId);
-    if (list) {
-      list.todos = [...(list.todos || []), item.data];
-    }
-  }
-
-  writeWorkspace(ws);
-  res.json({ message: 'Restored successfully', item });
-});
-
-// Permanent delete from trash
-app.delete('/api/trash/:trashId', (req, res) => {
-  const ws = readWorkspace();
-  const itemIdx = (ws.trashItems || []).findIndex((t) => t.id === req.params.trashId);
-  if (itemIdx === -1) return res.status(404).json({ error: 'Trash item not found' });
-
-  const [deleted] = ws.trashItems.splice(itemIdx, 1);
-  writeWorkspace(ws);
-  res.json({ message: 'Permanently deleted', deleted });
-});
 
 app.listen(port, async () => {
-  console.log(`TaskManager backend running on http://localhost:${port}`);
+  console.log(`TaskManager Multi-Tenant Backend running on http://localhost:${port}`);
   try {
     await initDatabase();
     await syncFromDatabaseIfAvailable();

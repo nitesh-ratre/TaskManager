@@ -7,21 +7,40 @@ import { TaskDetailDrawer } from './components/TaskDetailDrawer.jsx';
 import { TodosCardsView } from './components/TodosCardsView.jsx';
 import { TodosListView } from './components/TodosListView.jsx';
 import { TrashModal } from './components/TrashModal.jsx';
+import { LoginPage } from './components/LoginPage.jsx';
+import { SignupPage } from './components/SignupPage.jsx';
+import { PendingApprovalPage } from './components/PendingApprovalPage.jsx';
+import { SuperadminPanel } from './components/SuperadminPanel.jsx';
 import {
   loadWorkspace,
   saveWorkspace,
   fetchRemoteWorkspace,
   syncRemoteWorkspace,
+  getStoredUser,
+  fetchCurrentUser,
+  clearSession,
 } from './services/taskApi.js';
 
 function parseHash(projects) {
   const hash = window.location.hash.replace(/^#\/?/, '');
   const parts = hash.split('/').filter(Boolean);
+  if (parts[0] === 'signup') {
+    return { screen: 'signup', projectId: null, listId: null, nav: 'signup' };
+  }
+  if (parts[0] === 'login') {
+    return { screen: 'login', projectId: null, listId: null, nav: 'login' };
+  }
+  if (parts[0] === 'pending-approval') {
+    return { screen: 'pending-approval', projectId: null, listId: null, nav: 'pending-approval' };
+  }
+  if (parts[0] === 'admin') {
+    return { screen: 'admin', projectId: null, listId: null, nav: 'admin' };
+  }
   if (parts[0] === 'routines') {
     return { screen: 'routines', projectId: null, listId: null, nav: 'routines' };
   }
   if (parts[0] === 'projects' && parts[1]) {
-    const project = projects.find((p) => p.id === parts[1]);
+    const project = (projects || []).find((p) => p.id === parts[1]);
     if (project) {
       if (parts[2] === 'todos' && parts[3]) {
         const list = project.lists.find((l) => l.id === parts[3]);
@@ -37,6 +56,8 @@ function parseHash(projects) {
 }
 
 export default function App() {
+  const [currentUser, setCurrentUser] = useState(() => getStoredUser());
+  const [authChecking, setAuthChecking] = useState(true);
   const [workspace, setWorkspace] = useState(() => loadWorkspace());
   const [route, setRoute] = useState(() => parseHash(loadWorkspace().projects));
   const [selectedTaskRef, setSelectedTaskRef] = useState(null);
@@ -44,6 +65,14 @@ export default function App() {
   const [profileModalState, setProfileModalState] = useState({ isOpen: false, tab: 'profile' });
   const [toastMessage, setToastMessage] = useState('');
   const toastTimerRef = useRef(null);
+
+  // Validate authentication session on mount
+  useEffect(() => {
+    fetchCurrentUser().then((user) => {
+      setCurrentUser(user);
+      setAuthChecking(false);
+    });
+  }, []);
 
   useEffect(() => {
     saveWorkspace(workspace);
@@ -54,14 +83,21 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     fetchRemoteWorkspace().then((remote) => {
-      if (!cancelled && remote && Array.isArray(remote.projects)) {
+      if (cancelled) return;
+      if (remote?.isPendingApproval) {
+        if (currentUser?.role !== 'SUPERADMIN') {
+          navigate({ screen: 'pending-approval', nav: 'pending-approval' });
+        }
+        return;
+      }
+      if (remote && Array.isArray(remote.projects)) {
         setWorkspace(remote);
       }
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [currentUser]);
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseHash(workspace.projects));
@@ -71,7 +107,15 @@ export default function App() {
 
   function navigate(next) {
     setRoute(next);
-    if (next.screen === 'routines' || next.nav === 'routines') {
+    if (next.screen === 'signup') {
+      window.location.hash = '#/signup';
+    } else if (next.screen === 'login') {
+      window.location.hash = '#/login';
+    } else if (next.screen === 'pending-approval') {
+      window.location.hash = '#/pending-approval';
+    } else if (next.screen === 'admin') {
+      window.location.hash = '#/admin';
+    } else if (next.screen === 'routines' || next.nav === 'routines') {
       window.location.hash = '#/routines';
     } else if (next.screen === 'dashboard') {
       window.location.hash = '#/home';
@@ -692,15 +736,94 @@ export default function App() {
     (t) => t.id === selectedTaskRef?.todoId
   );
 
+  // 1. Loading Splash
+  if (authChecking) {
+    return (
+      <div className="auth-page-container">
+        <div style={{ textAlign: 'center', color: 'var(--on-surface-variant)' }}>
+          <div className="auth-logo-badge" style={{ margin: '0 auto 12px' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 32, color: 'var(--primary)' }}>
+              terrain
+            </span>
+          </div>
+          <p style={{ margin: 0, fontWeight: 500 }}>Connecting to TaskManager...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Unauthenticated Flow (Signup or Login)
+  if (!currentUser) {
+    if (route.screen === 'signup') {
+      return (
+        <SignupPage
+          onRegistered={(user, org) => {
+            setCurrentUser(user);
+            navigate({ screen: 'pending-approval', nav: 'pending-approval' });
+          }}
+          onNavigateToLogin={() => navigate({ screen: 'login', nav: 'login' })}
+        />
+      );
+    }
+    return (
+      <LoginPage
+        onLoggedIn={(user) => {
+          setCurrentUser(user);
+          if (user.role === 'SUPERADMIN' || user.organization?.status === 'ACTIVE') {
+            navigate({ screen: 'dashboard', nav: 'home' });
+          } else {
+            navigate({ screen: 'pending-approval', nav: 'pending-approval' });
+          }
+        }}
+        onNavigateToSignup={() => navigate({ screen: 'signup', nav: 'signup' })}
+      />
+    );
+  }
+
+  // 3. Strict Approval Gate: Block pending organizations from workspace
+  if (currentUser.organization?.status !== 'ACTIVE' && currentUser.role !== 'SUPERADMIN') {
+    return (
+      <PendingApprovalPage
+        user={currentUser}
+        onStatusChanged={(freshUser) => {
+          setCurrentUser(freshUser);
+          navigate({ screen: 'dashboard', nav: 'home' });
+        }}
+        onLogout={() => {
+          clearSession();
+          setCurrentUser(null);
+          navigate({ screen: 'login', nav: 'login' });
+        }}
+      />
+    );
+  }
+
+  // 4. Superadmin Console Screen
+  if (route.screen === 'admin' && currentUser.role === 'SUPERADMIN') {
+    return (
+      <SuperadminPanel
+        currentUser={currentUser}
+        onBackToWorkspace={() => navigate({ screen: 'dashboard', nav: 'home' })}
+      />
+    );
+  }
+
   return (
     <AppShell
       workspace={workspace}
       activeNav={route.nav}
+      currentUser={currentUser}
       onSelectNav={handleSelectNav}
       onJumpToProject={handleOpenProject}
       onJumpToList={handleOpenList}
       onOpenTrash={() => setTrashOpen(true)}
       onOpenProfile={(tab = 'profile') => setProfileModalState({ isOpen: true, tab })}
+      onOpenAdminPanel={() => navigate({ screen: 'admin', nav: 'admin' })}
+      onLogout={() => {
+        clearSession();
+        setCurrentUser(null);
+        navigate({ screen: 'login', nav: 'login' });
+      }}
       narrow={route.screen === 'list'}
     >
       {route.screen === 'dashboard' && (

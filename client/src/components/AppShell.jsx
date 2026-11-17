@@ -15,12 +15,15 @@ export const NAV_LINKS = NAV_ITEMS;
 export function AppShell({
   workspace,
   activeNav,
+  currentUser,
   onSelectNav,
   onJumpToProject,
   onJumpToList,
   onOpenTrash,
   onOpenProfile,
   onOpenSettings,
+  onOpenAdminPanel,
+  onLogout,
   narrow = false,
   children,
 }) {
@@ -117,6 +120,29 @@ export function AppShell({
           </nav>
 
           <div className="topbar-right">
+            {currentUser?.role === 'SUPERADMIN' && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-xs"
+                onClick={onOpenAdminPanel}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  background: '#fef3c7',
+                  borderColor: '#f59e0b',
+                  color: '#92400e',
+                  fontWeight: 600,
+                  marginRight: 6,
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  admin_panel_settings
+                </span>
+                <span>Superadmin Console</span>
+              </button>
+            )}
+
             <div className="jump-search">
               <span className="material-symbols-outlined jump-search-icon">
                 search
@@ -277,15 +303,29 @@ export function AppShell({
                       paddingTop: 4,
                     }}
                   >
+                    {currentUser?.role === 'SUPERADMIN' && (
+                      <button
+                        type="button"
+                        className="dropdown-item"
+                        onClick={onOpenAdminPanel}
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: 18, color: '#b45309' }}>
+                          admin_panel_settings
+                        </span>
+                        Admin Organizations Console
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       className="dropdown-item"
-                      onClick={() => onOpenProfile?.('switch')}
+                      onClick={onLogout}
+                      style={{ color: 'var(--error)' }}
                     >
                       <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-                        switch_account
+                        logout
                       </span>
-                      Switch Teammate
+                      Sign Out
                     </button>
                   </div>
                 </div>

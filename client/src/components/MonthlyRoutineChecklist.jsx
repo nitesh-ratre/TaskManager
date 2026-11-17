@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { fetchRemoteRoutines, syncRemoteRoutines } from '../services/taskApi.js';
 
 const STORAGE_KEY = 'taskmanager_monthly_routines_v2';
 
@@ -53,13 +54,27 @@ export function MonthlyRoutineChecklist({ onNavigate }) {
     dotColor: '#006946',
   });
 
-  // Sync to local storage
+  // Pull from PostgreSQL backend if available
+  useEffect(() => {
+    let cancelled = false;
+    fetchRemoteRoutines().then((remote) => {
+      if (!cancelled && remote && Array.isArray(remote) && remote.length > 0) {
+        setHabits(remote);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Sync to local storage & PostgreSQL backend
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
     } catch {
       // ignore
     }
+    syncRemoteRoutines(habits);
   }, [habits]);
 
   // Current day in October 2024 is 24
