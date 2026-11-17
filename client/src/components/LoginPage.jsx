@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { loginUser } from '../services/taskApi.js';
+import { PixelMagnet } from './PixelMagnet.jsx';
 
 export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
   const [email, setEmail] = useState('');
@@ -37,7 +38,29 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
   }
 
   return (
-    <div className="auth-page-container">
+    <PixelMagnet
+      className="auth-page-container"
+      height="100dvh"
+      backgroundColor="transparent"
+      color="#16a34a"
+      hotColor="#bbf7d0"
+      count={36}
+      resolution={96}
+      flow="contract"
+      speed={0.95}
+      spread={1.0}
+      sizeSpread={1.5}
+      falloff={1.05}
+      falloffCurve={0.5}
+      blendMode="additive"
+      opacity={0.9}
+      cursorInteraction={true}
+      follow={10.5}
+      velocityActivation={true}
+      velocityScale={1.4}
+      idleStrength={0.28}
+      decay={1.2}
+    >
       <div className="auth-card">
         {/* Minimalist Segmented Pill Toggle (Option 2 layout) */}
         <div className="auth-mode-switcher">
@@ -176,6 +199,6 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
           </button>
         </div>
       </div>
-    </div>
+    </PixelMagnet>
   );
 }

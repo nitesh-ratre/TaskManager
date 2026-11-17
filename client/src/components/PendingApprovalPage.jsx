@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { fetchCurrentUser, clearSession } from '../services/taskApi.js';
+import { PixelMagnet } from './PixelMagnet.jsx';
 
 export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
   const [checking, setChecking] = useState(false);
@@ -33,7 +34,30 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
   }
 
   return (
-    <div className="auth-page-container">
+    <PixelMagnet
+      className="auth-page-container"
+      height="100dvh"
+      backgroundColor="transparent"
+      color="#d97706"
+      hotColor="#fde68a"
+      count={30}
+      seed={3}
+      resolution={96}
+      flow="contract"
+      speed={0.8}
+      spread={1.0}
+      sizeSpread={1.4}
+      falloff={1.05}
+      falloffCurve={0.5}
+      blendMode="additive"
+      opacity={0.75}
+      cursorInteraction={true}
+      follow={10.5}
+      velocityActivation={true}
+      velocityScale={1.5}
+      idleStrength={0.25}
+      decay={1.2}
+    >
       <div className="auth-card" style={{ maxWidth: 520 }}>
         <div className="auth-header">
           <div
@@ -160,6 +184,6 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
           </button>
         </div>
       </div>
-    </div>
+    </PixelMagnet>
   );
 }
