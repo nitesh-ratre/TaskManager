@@ -54,7 +54,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     fetchRemoteWorkspace().then((remote) => {
-      if (!cancelled && remote && remote.projects?.length) {
+      if (!cancelled && remote && Array.isArray(remote.projects)) {
         setWorkspace(remote);
       }
     });

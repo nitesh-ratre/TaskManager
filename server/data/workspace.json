@@ -1,19 +1,19 @@
 {
-  "workspaceName": "Acme Studio",
+  "projects": [],
   "userName": "Alex",
-  "announcement": "",
+  "trashItems": [],
   "userProfile": {
     "id": "alex",
+    "bio": "Focusing on calm software, typography, and humane product pacing.",
     "name": "Alex Morgan",
+    "color": "#1d4e3b",
     "email": "alex@acme.studio",
     "title": "Product Lead & Designer",
-    "bio": "",
     "initials": "AM",
-    "color": "#1d4e3b",
     "timezone": "America/New_York (GMT-5)",
-    "statusMessage": "",
-    "statusEmoji": "🌿"
+    "statusEmoji": "🌿",
+    "statusMessage": ""
   },
-  "trashItems": [],
-  "projects": []
+  "announcement": "",
+  "workspaceName": "Acme Studio"
 }

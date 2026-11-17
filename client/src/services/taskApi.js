@@ -1,6 +1,6 @@
 import { INITIAL_WORKSPACE } from '../data/seedData.js';
 
-const STORAGE_KEY = 'basecamp.taskmanager.v2';
+const STORAGE_KEY = 'basecamp.taskmanager.v3';
 export const API_BASE = 'http://localhost:3001/api';
 
 export function getTodayDateInputValue() {
@@ -90,6 +90,8 @@ export function normalizeWorkspace(ws) {
 
 export function loadWorkspace() {
   try {
+    localStorage.removeItem('basecamp.taskmanager.v1');
+    localStorage.removeItem('basecamp.taskmanager.v2');
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       const normalized = normalizeWorkspace(INITIAL_WORKSPACE);

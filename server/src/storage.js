@@ -5,7 +5,10 @@ import { saveWorkspaceToDatabase, loadWorkspaceFromDatabase } from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DATA_FILE = path.resolve(__dirname, '../../data/workspace.json');
+const DATA_FILES = [
+  path.resolve(__dirname, '../../data/workspace.json'),
+  path.resolve(__dirname, '../data/workspace.json'),
+];
 
 const INITIAL_WORKSPACE = {
   workspaceName: 'Acme Studio',
@@ -34,23 +37,29 @@ function ensureDirSync(dir) {
 }
 
 export function readWorkspace() {
-  ensureDirSync(path.dirname(DATA_FILE));
-  if (!fs.existsSync(DATA_FILE)) {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(INITIAL_WORKSPACE, null, 2), 'utf-8');
-    return INITIAL_WORKSPACE;
+  for (const file of DATA_FILES) {
+    ensureDirSync(path.dirname(file));
+    if (fs.existsSync(file)) {
+      try {
+        const raw = fs.readFileSync(file, 'utf-8');
+        return JSON.parse(raw);
+      } catch (err) {
+        console.error('Error reading workspace storage:', err);
+      }
+    }
   }
-  try {
-    const raw = fs.readFileSync(DATA_FILE, 'utf-8');
-    return JSON.parse(raw);
-  } catch (err) {
-    console.error('Error reading workspace storage:', err);
-    return INITIAL_WORKSPACE;
+  for (const file of DATA_FILES) {
+    ensureDirSync(path.dirname(file));
+    fs.writeFileSync(file, JSON.stringify(INITIAL_WORKSPACE, null, 2), 'utf-8');
   }
+  return INITIAL_WORKSPACE;
 }
 
 export function writeWorkspace(data) {
-  ensureDirSync(path.dirname(DATA_FILE));
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
+  for (const file of DATA_FILES) {
+    ensureDirSync(path.dirname(file));
+    fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf-8');
+  }
   // Replicate to PostgreSQL if connected
   saveWorkspaceToDatabase(data).catch(() => {});
 }
@@ -58,9 +67,11 @@ export function writeWorkspace(data) {
 export async function syncFromDatabaseIfAvailable() {
   try {
     const remote = await loadWorkspaceFromDatabase();
-    if (remote && Array.isArray(remote.projects) && remote.projects.length > 0) {
-      ensureDirSync(path.dirname(DATA_FILE));
-      fs.writeFileSync(DATA_FILE, JSON.stringify(remote, null, 2), 'utf-8');
+    if (remote && Array.isArray(remote.projects)) {
+      for (const file of DATA_FILES) {
+        ensureDirSync(path.dirname(file));
+        fs.writeFileSync(file, JSON.stringify(remote, null, 2), 'utf-8');
+      }
       console.log('Synchronized workspace from local PostgreSQL database.');
       return remote;
     }
