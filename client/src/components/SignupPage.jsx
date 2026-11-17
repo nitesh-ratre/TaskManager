@@ -7,6 +7,7 @@ export function SignupPage({ onRegistered, onNavigateToLogin }) {
   const [adminName, setAdminName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -55,31 +56,66 @@ export function SignupPage({ onRegistered, onNavigateToLogin }) {
 
   return (
     <div className="auth-page-container">
-      <div className="auth-card">
-        <div className="auth-header">
-          <div className="auth-logo-badge">
-            <span className="material-symbols-outlined" style={{ fontSize: 28, color: 'var(--primary)' }}>
+      <div className="auth-card" style={{ maxWidth: 520 }}>
+        {/* Minimalist Segmented Pill Toggle */}
+        <div className="auth-mode-switcher">
+          <button
+            type="button"
+            className="auth-mode-tab"
+            aria-selected="false"
+            onClick={onNavigateToLogin}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
+              login
+            </span>
+            <span>Sign In</span>
+          </button>
+          <button
+            type="button"
+            className="auth-mode-tab active"
+            aria-selected="true"
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
               corporate_fare
             </span>
+            <span>Register Org</span>
+          </button>
+        </div>
+
+        {/* Luminous Header */}
+        <div className="auth-header">
+          <div className="auth-logo-badge">
+            <span className="material-symbols-outlined" style={{ fontSize: 28, color: '#34d399' }}>
+              domain_add
+            </span>
           </div>
-          <h1 className="serif" style={{ fontSize: '1.75rem', margin: '12px 0 6px', color: 'var(--on-surface)' }}>
+
+          <div>
+            <div className="auth-badge-pill">
+              <span className="status-pulse-dot"></span>
+              <span>New Tenant Onboarding</span>
+            </div>
+          </div>
+
+          <h1 style={{ fontSize: '1.65rem', margin: '8px 0 6px', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em' }}>
             Register Your Organization
           </h1>
-          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--on-surface-variant)' }}>
-            Set up your organization workspace and admin account
+          <p style={{ margin: 0, fontSize: '0.88rem', color: '#94a3b8' }}>
+            Create an isolated multi-tenant workspace for your enterprise team
           </p>
         </div>
 
+        {/* Approval Gate Glass Banner */}
         <div className="auth-notice-banner">
-          <span className="material-symbols-outlined" style={{ fontSize: 20, color: '#b45309' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 20, color: '#fbbf24', flexShrink: 0, marginTop: 2 }}>
             verified_user
           </span>
           <div>
-            <div style={{ fontWeight: 600, fontSize: '0.82rem', color: '#92400e' }}>
-              Approval Gate Notice
+            <div style={{ fontWeight: 600, fontSize: '0.82rem', color: '#fde68a' }}>
+              Superadmin Approval Gate
             </div>
-            <div style={{ fontSize: '0.78rem', color: '#b45309', marginTop: 2 }}>
-              Newly registered organizations are placed in pending review until permitted by the platform Superadmin.
+            <div style={{ fontSize: '0.78rem', color: '#fef3c7', marginTop: 2, lineHeight: 1.4 }}>
+              Newly registered organizations are placed in pending status until approved by a platform administrator.
             </div>
           </div>
         </div>
@@ -94,107 +130,152 @@ export function SignupPage({ onRegistered, onNavigateToLogin }) {
         )}
 
         <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-group">
-            <label className="form-label" htmlFor="orgName">
-              Organization Name <span style={{ color: 'var(--error)' }}>*</span>
+          <div className="auth-input-group">
+            <label className="auth-label" htmlFor="orgName">
+              <span>Organization Name</span>
+              <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
             </label>
-            <input
-              id="orgName"
-              type="text"
-              className="text-input"
-              placeholder="e.g. Acme Corporation"
-              value={orgName}
-              onChange={(e) => handleOrgNameChange(e.target.value)}
-              required
-              disabled={loading}
-            />
+            <div className="auth-input-wrapper">
+              <span className="material-symbols-outlined auth-input-icon">
+                corporate_fare
+              </span>
+              <input
+                id="orgName"
+                type="text"
+                className="auth-input"
+                placeholder="e.g. Acme Corporation"
+                value={orgName}
+                onChange={(e) => handleOrgNameChange(e.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="orgSlug">
-              Organization URL Slug
+          <div className="auth-input-group">
+            <label className="auth-label" htmlFor="orgSlug">
+              <span>Workspace URL Slug</span>
             </label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: '0.82rem', color: 'var(--outline)' }}>app/</span>
+            <div className="auth-input-wrapper">
+              <span className="material-symbols-outlined auth-input-icon">
+                link
+              </span>
               <input
                 id="orgSlug"
                 type="text"
-                className="text-input"
+                className="auth-input"
                 placeholder="acme-corporation"
                 value={orgSlug}
                 onChange={(e) => setOrgSlug(e.target.value)}
                 disabled={loading}
               />
             </div>
+            {orgSlug && (
+              <div className="auth-slug-preview">
+                <span>Workspace URL:</span>
+                <span className="auth-slug-badge">taskmanager.app/{orgSlug}</span>
+              </div>
+            )}
           </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="adminName">
-              Admin Full Name <span style={{ color: 'var(--error)' }}>*</span>
+          <div className="auth-input-group">
+            <label className="auth-label" htmlFor="adminName">
+              <span>Admin Full Name</span>
+              <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
             </label>
-            <input
-              id="adminName"
-              type="text"
-              className="text-input"
-              placeholder="e.g. Jane Doe"
-              value={adminName}
-              onChange={(e) => setAdminName(e.target.value)}
-              required
-              disabled={loading}
-            />
+            <div className="auth-input-wrapper">
+              <span className="material-symbols-outlined auth-input-icon">
+                badge
+              </span>
+              <input
+                id="adminName"
+                type="text"
+                className="auth-input"
+                placeholder="e.g. Jane Doe"
+                value={adminName}
+                onChange={(e) => setAdminName(e.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="email">
-              Work Email <span style={{ color: 'var(--error)' }}>*</span>
+          <div className="auth-input-group">
+            <label className="auth-label" htmlFor="email">
+              <span>Work Email</span>
+              <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
             </label>
-            <input
-              id="email"
-              type="email"
-              className="text-input"
-              placeholder="name@company.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={loading}
-            />
+            <div className="auth-input-wrapper">
+              <span className="material-symbols-outlined auth-input-icon">
+                mail
+              </span>
+              <input
+                id="email"
+                type="email"
+                className="auth-input"
+                placeholder="admin@acme.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="password">
-              Password <span style={{ color: 'var(--error)' }}>*</span>
+          <div className="auth-input-group">
+            <label className="auth-label" htmlFor="password">
+              <span>Password (minimum 6 characters)</span>
+              <span style={{ color: '#f87171', fontSize: '0.8rem' }}>*</span>
             </label>
-            <input
-              id="password"
-              type="password"
-              className="text-input"
-              placeholder="At least 6 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-              disabled={loading}
-            />
+            <div className="auth-input-wrapper">
+              <span className="material-symbols-outlined auth-input-icon">
+                lock
+              </span>
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                className="auth-input"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="auth-password-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+                title={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                  {showPassword ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%', marginTop: 8, padding: '10px 16px', fontSize: '0.95rem' }}
+            className="auth-btn-primary"
             disabled={loading}
           >
-            {loading ? 'Creating Organization...' : 'Create Organization Account'}
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+              {loading ? 'hourglass_empty' : 'rocket_launch'}
+            </span>
+            <span>{loading ? 'Creating Organization...' : 'Create Organization Workspace'}</span>
           </button>
         </form>
 
         <div className="auth-footer">
-          <span>Already registered? </span>
+          <span>Already registered with an organization? </span>
           <button
             type="button"
             className="auth-link-btn"
             onClick={onNavigateToLogin}
           >
-            Log in here
+            Sign in here
           </button>
         </div>
       </div>

@@ -154,43 +154,41 @@ export async function initDatabase() {
         );
       `);
 
-      // 6. Seed Superadmin Account if not exists
-      const superadminCheck = await client.query(
-        "SELECT id FROM users WHERE role = 'SUPERADMIN' LIMIT 1"
-      );
-      if (superadminCheck.rows.length === 0) {
-        const sysOrgId = 'org-system-superadmin';
-        await client.query(`
-          INSERT INTO organizations (id, name, slug, status, created_at, approved_at, approved_by)
-          VALUES ('${sysOrgId}', 'System Administration', 'system', 'ACTIVE', NOW(), NOW(), 'system')
-          ON CONFLICT (id) DO NOTHING;
-        `);
+      // 6. Seed Superadmin Account
+      const sysOrgId = 'org-system-superadmin';
+      await client.query(`
+        INSERT INTO organizations (id, name, slug, status, created_at, approved_at, approved_by)
+        VALUES ('${sysOrgId}', 'System Administration', 'system', 'ACTIVE', NOW(), NOW(), 'system')
+        ON CONFLICT (id) DO NOTHING;
+      `);
 
-        await client.query(`
-          INSERT INTO org_workspaces (org_id, workspace_name, announcement, data)
-          VALUES ('${sysOrgId}', 'System Administration', 'Welcome Superadmin', '{"projects": [], "trashItems": []}'::jsonb)
-          ON CONFLICT (org_id) DO NOTHING;
-        `);
+      await client.query(`
+        INSERT INTO org_workspaces (org_id, workspace_name, announcement, data)
+        VALUES ('${sysOrgId}', 'System Administration', 'Welcome Superadmin', '{"projects": [], "trashItems": []}'::jsonb)
+        ON CONFLICT (org_id) DO NOTHING;
+      `);
 
-        const { hash, salt } = hashPassword('Admin@123');
-        await client.query(`
-          INSERT INTO users (id, org_id, name, email, password_hash, salt, role, title, initials, avatar_color)
-          VALUES (
-            'usr-superadmin',
-            '${sysOrgId}',
-            'System Superadmin',
-            'superadmin@taskmanager.local',
-            '${hash}',
-            '${salt}',
-            'SUPERADMIN',
-            'Platform Administrator',
-            'SA',
-            '#0f172a'
-          )
-          ON CONFLICT (email) DO NOTHING;
-        `);
-        console.log('Seeded default Superadmin: superadmin@taskmanager.local / Admin@123');
-      }
+      const { hash: adminHash, salt: adminSalt } = hashPassword('Test@12345');
+      await client.query(`
+        INSERT INTO users (id, org_id, name, email, password_hash, salt, role, title, initials, avatar_color)
+        VALUES (
+          'usr-superadmin-primary',
+          '${sysOrgId}',
+          'Superadmin',
+          'admin@gmail.com',
+          '${adminHash}',
+          '${adminSalt}',
+          'SUPERADMIN',
+          'Platform Administrator',
+          'SA',
+          '#0f172a'
+        )
+        ON CONFLICT (email) DO UPDATE
+        SET password_hash = EXCLUDED.password_hash,
+            salt = EXCLUDED.salt,
+            role = 'SUPERADMIN';
+      `);
+      console.log('Verified Superadmin: admin@gmail.com / Test@12345');
 
       isConnected = true;
       console.log('Local PostgreSQL multi-tenant tables initialized successfully.');

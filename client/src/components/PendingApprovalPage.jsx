@@ -38,17 +38,40 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
         <div className="auth-header">
           <div
             className="auth-logo-badge"
-            style={{ background: '#fef3c7', color: '#b45309' }}
+            style={{
+              background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.12) 100%)',
+              border: '1px solid rgba(245, 158, 11, 0.4)',
+              boxShadow: '0 0 24px rgba(245, 158, 11, 0.25)',
+              color: '#fbbf24',
+            }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 32 }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 30 }}>
               hourglass_top
             </span>
           </div>
-          <h1 className="serif" style={{ fontSize: '1.65rem', margin: '14px 0 6px', color: 'var(--on-surface)' }}>
-            Awaiting Superadmin Approval
+
+          <div>
+            <div
+              className="auth-badge-pill"
+              style={{
+                background: 'rgba(245, 158, 11, 0.12)',
+                borderColor: 'rgba(245, 158, 11, 0.3)',
+                color: '#fde68a',
+              }}
+            >
+              <span
+                className="status-pulse-dot"
+                style={{ background: '#f59e0b', boxShadow: '0 0 8px #f59e0b' }}
+              ></span>
+              <span>Pending Superadmin Verification</span>
+            </div>
+          </div>
+
+          <h1 style={{ fontSize: '1.65rem', margin: '8px 0 6px', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em' }}>
+            Awaiting Platform Approval
           </h1>
-          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--on-surface-variant)' }}>
-            Your organization is registered but not yet permitted to perform actions
+          <p style={{ margin: 0, fontSize: '0.88rem', color: '#94a3b8' }}>
+            Your organization is registered but restricted from workspace activity until approved
           </p>
         </div>
 
@@ -67,17 +90,28 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
           </div>
           <div className="summary-row">
             <span className="summary-label">Current Status:</span>
-            <span className="pill-tag" style={{ background: '#fef3c7', color: '#92400e', fontWeight: 600 }}>
+            <span
+              className="pill-tag"
+              style={{
+                background: 'rgba(245, 158, 11, 0.18)',
+                color: '#fde68a',
+                border: '1px solid rgba(245, 158, 11, 0.35)',
+                fontWeight: 600,
+                fontSize: '0.74rem',
+                padding: '3px 8px',
+                borderRadius: '6px',
+              }}
+            >
               PENDING APPROVAL
             </span>
           </div>
         </div>
 
         <div className="pending-explanation-text">
-          <p>
-            <strong>Access Restricted:</strong> Direct workspace activity, projects, routines, and to-do creation are locked until a platform <strong>Superadmin</strong> verifies and activates your organization.
+          <p style={{ margin: '0 0 8px 0' }}>
+            <strong style={{ color: '#f1f5f9' }}>Access Restricted:</strong> Direct workspace activity, projects, routines, and to-do creation are locked until a platform <strong style={{ color: '#34d399' }}>Superadmin</strong> verifies and activates your organization.
           </p>
-          <p style={{ marginTop: 8, fontSize: '0.82rem', color: 'var(--outline)' }}>
+          <p style={{ margin: 0, fontSize: '0.82rem', color: '#94a3b8' }}>
             You can wait on this screen and click below to check if your account has been approved in the database or admin panel.
           </p>
         </div>
@@ -85,11 +119,6 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
         {message && (
           <div
             className={`auth-error-banner ${message.includes('approved') ? 'success' : ''}`}
-            style={{
-              background: message.includes('approved') ? '#ecfdf5' : 'var(--surface-container-high)',
-              borderColor: message.includes('approved') ? '#10b981' : 'var(--outline-variant)',
-              color: message.includes('approved') ? '#047857' : 'var(--on-surface)',
-            }}
           >
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
               {message.includes('approved') ? 'check_circle' : 'info'}
@@ -101,8 +130,7 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
           <button
             type="button"
-            className="btn btn-primary"
-            style={{ width: '100%', padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+            className="auth-btn-primary"
             onClick={handleCheckStatus}
             disabled={checking}
           >
@@ -114,8 +142,18 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
 
           <button
             type="button"
-            className="btn btn-secondary"
-            style={{ width: '100%' }}
+            style={{
+              width: '100%',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              color: '#cbd5e1',
+              padding: '10px 16px',
+              borderRadius: '10px',
+              cursor: 'pointer',
+              fontWeight: 500,
+              fontSize: '0.9rem',
+              transition: 'all 0.2s',
+            }}
             onClick={handleLogoutClick}
           >
             Log out / Switch User

@@ -4,6 +4,7 @@ import { loginUser } from '../services/taskApi.js';
 export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -35,26 +36,54 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
     handleLogin();
   }
 
-  function handleQuickSuperadminLogin() {
-    setEmail('superadmin@taskmanager.local');
-    setPassword('Admin@123');
-    handleLogin('superadmin@taskmanager.local', 'Admin@123');
-  }
-
   return (
     <div className="auth-page-container">
       <div className="auth-card">
+        {/* Minimalist Segmented Pill Toggle (Option 2 layout) */}
+        <div className="auth-mode-switcher">
+          <button
+            type="button"
+            className="auth-mode-tab active"
+            aria-selected="true"
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
+              login
+            </span>
+            <span>Sign In</span>
+          </button>
+          <button
+            type="button"
+            className="auth-mode-tab"
+            aria-selected="false"
+            onClick={onNavigateToSignup}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
+              corporate_fare
+            </span>
+            <span>Register Org</span>
+          </button>
+        </div>
+
+        {/* Luminous Header & Gateway Indicator (Option 3 aesthetic) */}
         <div className="auth-header">
           <div className="auth-logo-badge">
-            <span className="material-symbols-outlined" style={{ fontSize: 28, color: 'var(--primary)' }}>
-              lock_open
+            <span className="material-symbols-outlined" style={{ fontSize: 28, color: '#34d399' }}>
+              security
             </span>
           </div>
-          <h1 className="serif" style={{ fontSize: '1.75rem', margin: '12px 0 6px', color: 'var(--on-surface)' }}>
+
+          <div>
+            <div className="auth-badge-pill">
+              <span className="status-pulse-dot"></span>
+              <span>Universal Gateway</span>
+            </div>
+          </div>
+
+          <h1 style={{ fontSize: '1.65rem', margin: '8px 0 6px', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em' }}>
             Log in to TaskManager
           </h1>
-          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--on-surface-variant)' }}>
-            Access your team workspace and projects
+          <p style={{ margin: 0, fontSize: '0.88rem', color: '#94a3b8' }}>
+            Unified access for Platform Administrators and Organizations
           </p>
         </div>
 
@@ -67,76 +96,83 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
           </div>
         )}
 
+        {/* Universal Credentials Form with Icon Adornments */}
         <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-group">
-            <label className="form-label" htmlFor="loginEmail">
-              Work Email
+          <div className="auth-input-group">
+            <label className="auth-label" htmlFor="loginEmail">
+              Work / Admin Email
             </label>
-            <input
-              id="loginEmail"
-              type="email"
-              className="text-input"
-              placeholder="name@company.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={loading}
-            />
+            <div className="auth-input-wrapper">
+              <span className="material-symbols-outlined auth-input-icon">
+                mail
+              </span>
+              <input
+                id="loginEmail"
+                type="email"
+                className="auth-input"
+                placeholder="admin@gmail.com or name@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                disabled={loading}
+              />
+            </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="loginPassword">
-              Password
+          <div className="auth-input-group">
+            <label className="auth-label" htmlFor="loginPassword">
+              <span>Password</span>
             </label>
-            <input
-              id="loginPassword"
-              type="password"
-              className="text-input"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={loading}
-            />
+            <div className="auth-input-wrapper">
+              <span className="material-symbols-outlined auth-input-icon">
+                lock
+              </span>
+              <input
+                id="loginPassword"
+                type={showPassword ? 'text' : 'password'}
+                className="auth-input"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="auth-password-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+                title={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                  {showPassword ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%', marginTop: 8, padding: '10px 16px', fontSize: '0.95rem' }}
+            className="auth-btn-primary"
             disabled={loading}
           >
-            {loading ? 'Logging in...' : 'Sign In'}
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+              {loading ? 'hourglass_empty' : 'arrow_forward'}
+            </span>
+            <span>{loading ? 'Authenticating...' : 'Sign In to Workspace'}</span>
           </button>
         </form>
 
-        {/* Quick Superadmin Helper */}
-        <div className="auth-quick-demo-box">
-          <div style={{ fontSize: '0.78rem', color: 'var(--on-surface-variant)', marginBottom: 6 }}>
-            Platform Administrator Access:
-          </div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-            onClick={handleQuickSuperadminLogin}
-            disabled={loading}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-              admin_panel_settings
-            </span>
-            <span>Sign in as Platform Superadmin</span>
-          </button>
-        </div>
-
         <div className="auth-footer">
-          <span>Need a new organization? </span>
+          <span>Need to register a new company or workspace? </span>
           <button
             type="button"
             className="auth-link-btn"
             onClick={onNavigateToSignup}
           >
-            Register your organization
+            Create Organization
           </button>
         </div>
       </div>

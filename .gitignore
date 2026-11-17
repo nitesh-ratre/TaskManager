@@ -16,3 +16,5 @@ server/.env
 
 # Agent configs
 .agents/
+.agent/
+.gemini/
