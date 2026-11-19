@@ -1,6 +1,6 @@
-# TaskManager (Meru / Basecamp-Inspired Work Management)
+# WorkBoard — Multi-Tenant Project Management
 
-A calm, high-craft project coordination and task management application inspired by Basecamp and Shape Up methodology. Built with a React + Vite frontend and an Express.js backend with local JSON persistence.
+A calm, high-craft multi-tenant project management, routines, and team workspace platform. Built with a React + Vite frontend and an Express.js + PostgreSQL backend.
 
 ---
 

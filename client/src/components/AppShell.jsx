@@ -22,7 +22,6 @@ export function AppShell({
   onOpenTrash,
   onOpenProfile,
   onOpenSettings,
-  onOpenAdminPanel,
   onLogout,
   narrow = false,
   children,
@@ -41,9 +40,34 @@ export function AppShell({
           type: 'project',
           id: project.id,
           title: project.title,
-          sub: 'Project • To-dos',
+          sub: 'Project Hub • To-dos, Docs & Schedule',
           projectId: project.id,
+          tool: 'hub',
         });
+      }
+      for (const doc of project.docs || []) {
+        if (String(doc.title || '').toLowerCase().includes(q)) {
+          results.push({
+            type: 'doc',
+            id: `doc-${doc.id}`,
+            title: doc.title,
+            sub: `${project.title} • Docs & Files`,
+            projectId: project.id,
+            tool: 'docs',
+          });
+        }
+      }
+      for (const ev of project.scheduleEvents || []) {
+        if (String(ev.title || '').toLowerCase().includes(q)) {
+          results.push({
+            type: 'event',
+            id: `ev-${ev.id}`,
+            title: ev.title,
+            sub: `${project.title} • Schedule (${ev.startDate})`,
+            projectId: project.id,
+            tool: 'schedule',
+          });
+        }
       }
       for (const list of project.lists || []) {
         if (list.title.toLowerCase().includes(q)) {
@@ -89,7 +113,7 @@ export function AppShell({
               >
                 terrain
               </span>
-              <span className="brand-title">Basecamp</span>
+              <span className="brand-title">WorkBoard</span>
             </button>
             <span className="brand-slash">/</span>
             <button
@@ -120,29 +144,6 @@ export function AppShell({
           </nav>
 
           <div className="topbar-right">
-            {currentUser?.role === 'SUPERADMIN' && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-xs"
-                onClick={onOpenAdminPanel}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  background: '#fef3c7',
-                  borderColor: '#f59e0b',
-                  color: '#92400e',
-                  fontWeight: 600,
-                  marginRight: 6,
-                }}
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
-                  admin_panel_settings
-                </span>
-                <span>Superadmin Console</span>
-              </button>
-            )}
-
             <div className="jump-search">
               <span className="material-symbols-outlined jump-search-icon">
                 search
@@ -177,7 +178,7 @@ export function AppShell({
                           if (res.listId) {
                             onJumpToList(res.projectId, res.listId);
                           } else {
-                            onJumpToProject(res.projectId);
+                            onJumpToProject(res.projectId, res.tool || 'hub');
                           }
                           setQuery('');
                         }}
@@ -303,19 +304,6 @@ export function AppShell({
                       paddingTop: 4,
                     }}
                   >
-                    {currentUser?.role === 'SUPERADMIN' && (
-                      <button
-                        type="button"
-                        className="dropdown-item"
-                        onClick={onOpenAdminPanel}
-                      >
-                        <span className="material-symbols-outlined" style={{ fontSize: 18, color: '#b45309' }}>
-                          admin_panel_settings
-                        </span>
-                        Admin Organizations Console
-                      </button>
-                    )}
-
                     <button
                       type="button"
                       className="dropdown-item"
@@ -339,7 +327,7 @@ export function AppShell({
 
       <footer className="app-footer">
         <div className="app-footer-inner">
-          <span>Calm work, clear minds. Basecamp {workspace.workspaceName}.</span>
+          <span>Calm work, clear minds. WorkBoard — {workspace.workspaceName}.</span>
           <div className="footer-links">
             <button type="button" onClick={() => onSelectNav('home')}>
               Keyboard Shortcuts

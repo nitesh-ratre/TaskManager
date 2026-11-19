@@ -149,9 +149,21 @@ export async function initDatabase() {
           categories JSONB DEFAULT '["morning"]'::jsonb,
           dot_color VARCHAR(32) DEFAULT '#006946',
           days JSONB DEFAULT '{}'::jsonb,
+          scheduled_days JSONB DEFAULT '[0,1,2,3,4,5,6]'::jsonb,
+          sort_order INTEGER DEFAULT 0,
           created_at TIMESTAMPTZ DEFAULT NOW(),
           updated_at TIMESTAMPTZ DEFAULT NOW()
         );
+      `);
+
+      // Idempotent migrations for existing user_routines tables
+      await client.query(`
+        ALTER TABLE user_routines
+        ADD COLUMN IF NOT EXISTS scheduled_days JSONB DEFAULT '[0,1,2,3,4,5,6]'::jsonb;
+      `);
+      await client.query(`
+        ALTER TABLE user_routines
+        ADD COLUMN IF NOT EXISTS sort_order INTEGER DEFAULT 0;
       `);
 
       // 6. Seed Superadmin Account
@@ -271,14 +283,30 @@ export async function registerOrganization({ orgName, orgSlug, adminName, email,
     await client.query('COMMIT');
 
     const createdUser = userRes.rows[0];
+    const organization = {
+      id: orgId,
+      name: orgName.trim(),
+      slug: normalizedSlug,
+      status: 'PENDING',
+    };
+    const sanitizedUser = {
+      id: createdUser.id,
+      orgId: createdUser.org_id,
+      name: createdUser.name,
+      email: createdUser.email,
+      role: createdUser.role,
+      title: createdUser.title,
+      bio: createdUser.bio,
+      initials: createdUser.initials,
+      avatarColor: createdUser.avatar_color,
+      timezone: createdUser.timezone,
+      statusMessage: createdUser.status_message,
+      statusEmoji: createdUser.status_emoji,
+      organization,
+    };
     return {
-      user: createdUser,
-      organization: {
-        id: orgId,
-        name: orgName.trim(),
-        slug: normalizedSlug,
-        status: 'PENDING',
-      },
+      user: sanitizedUser,
+      organization,
       token,
     };
   } catch (err) {
@@ -396,8 +424,15 @@ export async function listAllOrganizations() {
       (SELECT name FROM users WHERE org_id = o.id AND role = 'ORG_ADMIN' LIMIT 1) as admin_name
     FROM organizations o
     LEFT JOIN users u ON u.org_id = o.id
+    WHERE o.id != 'org-system-superadmin' AND o.slug != 'system'
     GROUP BY o.id
-    ORDER BY o.created_at DESC
+    ORDER BY
+      CASE o.status
+        WHEN 'PENDING' THEN 0
+        WHEN 'ACTIVE' THEN 1
+        ELSE 2
+      END,
+      o.created_at DESC
   `);
 
   return res.rows.map((row) => ({
@@ -417,6 +452,10 @@ export async function listAllOrganizations() {
 export async function setOrganizationStatus(orgId, status, approverEmail = 'superadmin') {
   const p = getPool();
   if (!p) throw new Error('Database pool unavailable');
+
+  if (orgId === 'org-system-superadmin') {
+    throw new Error('Cannot modify the internal system administration organization.');
+  }
 
   const validStatuses = ['PENDING', 'ACTIVE', 'REJECTED'];
   if (!validStatuses.includes(status)) {
@@ -442,6 +481,32 @@ export async function setOrganizationStatus(orgId, status, approverEmail = 'supe
 // -----------------------------------------------------------------------------
 // ORG-SCOPED WORKSPACE STORAGE
 // -----------------------------------------------------------------------------
+
+export async function getOrgMembers(orgId) {
+  const p = getPool();
+  if (!p || !orgId) return [];
+
+  try {
+    const res = await p.query(
+      `SELECT id, name, email, role, title, initials, avatar_color
+       FROM users
+       WHERE org_id = $1 AND role != 'SUPERADMIN'
+       ORDER BY created_at ASC`,
+      [orgId]
+    );
+    return res.rows.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      role: u.role,
+      title: u.title,
+      initials: u.initials || (u.name ? u.name.trim().slice(0, 2).toUpperCase() : 'U'),
+      color: u.avatar_color || '#006946',
+    }));
+  } catch {
+    return [];
+  }
+}
 
 export async function getOrgWorkspace(orgId) {
   const p = getPool();
@@ -512,23 +577,41 @@ export async function saveOrgWorkspace(orgId, workspace) {
 // USER ROUTINES (HABIT TRACKER) POSTGRESQL PERSISTENCE
 // -----------------------------------------------------------------------------
 
+const ALL_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
+
+function normalizeScheduledDays(days) {
+  if (!Array.isArray(days) || days.length === 0) return [...ALL_WEEKDAYS];
+  const unique = Array.from(
+    new Set(
+      days
+        .map((d) => Number(d))
+        .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+    )
+  ).sort((a, b) => a - b);
+  return unique.length > 0 ? unique : [...ALL_WEEKDAYS];
+}
+
 export async function getUserRoutines(orgId, userId) {
   const p = getPool();
   if (!p) return [];
 
   try {
     const res = await p.query(
-      `SELECT * FROM user_routines WHERE org_id = $1 AND user_id = $2 ORDER BY created_at ASC`,
+      `SELECT * FROM user_routines
+       WHERE org_id = $1 AND user_id = $2
+       ORDER BY sort_order ASC, created_at ASC`,
       [orgId, userId]
     );
 
-    return res.rows.map((r) => ({
+    return res.rows.map((r, idx) => ({
       id: r.id,
       name: r.name,
       target: r.target,
       categories: Array.isArray(r.categories) ? r.categories : ['morning'],
       dotColor: r.dot_color,
       days: r.days || {},
+      scheduledDays: normalizeScheduledDays(r.scheduled_days),
+      sortOrder: typeof r.sort_order === 'number' ? r.sort_order : idx,
     }));
   } catch {
     return [];
@@ -548,11 +631,14 @@ export async function saveUserRoutines(orgId, userId, habitsList) {
       [orgId, userId]
     );
 
-    // Insert new habits
-    for (const h of habitsList) {
+    // Insert habits preserving explicit drag-and-drop sort_order and weekday schedule
+    for (let i = 0; i < habitsList.length; i++) {
+      const h = habitsList[i];
       await client.query(
-        `INSERT INTO user_routines (id, org_id, user_id, name, target, categories, dot_color, days, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())`,
+        `INSERT INTO user_routines (
+           id, org_id, user_id, name, target, categories, dot_color, days, scheduled_days, sort_order, updated_at
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())`,
         [
           h.id || `habit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           orgId,
@@ -562,6 +648,8 @@ export async function saveUserRoutines(orgId, userId, habitsList) {
           JSON.stringify(h.categories || ['morning']),
           h.dotColor || '#006946',
           JSON.stringify(h.days || {}),
+          JSON.stringify(normalizeScheduledDays(h.scheduledDays)),
+          i,
         ]
       );
     }

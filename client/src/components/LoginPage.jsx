@@ -103,7 +103,7 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
           </div>
 
           <h1 style={{ fontSize: '1.65rem', margin: '8px 0 6px', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em' }}>
-            Log in to TaskManager
+            Log in to WorkBoard
           </h1>
           <p style={{ margin: 0, fontSize: '0.88rem', color: '#94a3b8' }}>
             Unified access for Platform Administrators and Organizations
@@ -184,7 +184,7 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
               {loading ? 'hourglass_empty' : 'arrow_forward'}
             </span>
-            <span>{loading ? 'Authenticating...' : 'Sign In to Workspace'}</span>
+            <span>{loading ? 'Authenticating...' : 'Sign In'}</span>
           </button>
         </form>
 

@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react';
-import { TEAM_MEMBERS } from '../data/seedData.js';
-import { formatDateInputDisplay, getTodayDateInputValue } from '../services/taskApi.js';
+import {
+  countSubtasksInTree,
+  formatDateInputDisplay,
+  getTodayDateInputValue,
+} from '../services/taskApi.js';
 
-function SubtaskItem({ subtask, onToggle, onUpdate, onDelete }) {
+function SubtaskItem({ subtask, depth = 0, onToggle, onUpdate, onDelete, onAddChild }) {
   const [editing, setEditing] = useState(false);
   const [titleDraft, setTitleDraft] = useState(subtask.title || '');
+  const [addingChild, setAddingChild] = useState(false);
+  const [childTitle, setChildTitle] = useState('');
 
   useEffect(() => {
     setTitleDraft(subtask.title || '');
   }, [subtask.id, subtask.title]);
+
+  const children = Array.isArray(subtask.subtasks) ? subtask.subtasks : [];
 
   function commitTitle() {
     const trimmed = titleDraft.trim();
@@ -22,101 +29,225 @@ function SubtaskItem({ subtask, onToggle, onUpdate, onDelete }) {
     }
   }
 
+  function handleChildSubmit(e) {
+    e.preventDefault();
+    const trimmed = childTitle.trim();
+    if (!trimmed) return;
+    onAddChild?.(subtask.id, { title: trimmed, assigneeId: '', dueDate: '' });
+    setChildTitle('');
+  }
+
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        padding: '8px 10px',
-        borderRadius: 10,
-        background: 'var(--surface-low)',
-        border: '1px solid rgba(190, 201, 192, 0.35)',
-      }}
-    >
-      <input
-        type="checkbox"
-        checked={Boolean(subtask.done)}
-        onChange={() => onToggle(subtask.id)}
-        aria-label={`Mark sub-task "${subtask.title}" ${subtask.done ? 'incomplete' : 'complete'}`}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div
         style={{
-          width: 16,
-          height: 16,
-          accentColor: 'var(--primary)',
-          cursor: 'pointer',
-          flexShrink: 0,
-        }}
-      />
-
-      {editing ? (
-        <input
-          type="text"
-          value={titleDraft}
-          onChange={(e) => setTitleDraft(e.target.value)}
-          onBlur={commitTitle}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              commitTitle();
-            } else if (e.key === 'Escape') {
-              setTitleDraft(subtask.title || '');
-              setEditing(false);
-            }
-          }}
-          autoFocus
-          style={{
-            flex: 1,
-            border: '1px solid var(--primary)',
-            borderRadius: 6,
-            padding: '4px 8px',
-            fontSize: '0.86rem',
-            background: 'var(--surface-lowest)',
-            color: 'var(--on-surface)',
-            outline: 'none',
-          }}
-        />
-      ) : (
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          title="Click to edit sub-task title"
-          style={{
-            flex: 1,
-            textAlign: 'left',
-            border: 'none',
-            background: 'transparent',
-            padding: '2px 4px',
-            cursor: 'text',
-            fontSize: '0.86rem',
-            color: subtask.done ? 'var(--outline)' : 'var(--on-surface)',
-            textDecoration: subtask.done ? 'line-through' : 'none',
-          }}
-        >
-          {subtask.title}
-        </button>
-      )}
-
-      <button
-        type="button"
-        onClick={() => onDelete(subtask.id)}
-        aria-label={`Delete sub-task "${subtask.title}"`}
-        title="Delete sub-task"
-        style={{
-          border: 'none',
-          background: 'transparent',
-          color: 'var(--outline)',
-          cursor: 'pointer',
-          padding: 4,
-          borderRadius: 6,
-          display: 'inline-flex',
+          display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
+          gap: 10,
+          padding: '7px 10px',
+          borderRadius: 10,
+          background: depth === 0 ? 'var(--surface-low)' : 'var(--surface-lowest)',
+          border: '1px solid rgba(190, 201, 192, 0.35)',
         }}
       >
-        <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
-          close
-        </span>
-      </button>
+        <input
+          type="checkbox"
+          checked={Boolean(subtask.done)}
+          onChange={() => onToggle(subtask.id)}
+          aria-label={`Mark sub-task "${subtask.title}" ${subtask.done ? 'incomplete' : 'complete'}`}
+          style={{
+            width: 16,
+            height: 16,
+            accentColor: 'var(--primary)',
+            cursor: 'pointer',
+            flexShrink: 0,
+          }}
+        />
+
+        {editing ? (
+          <input
+            type="text"
+            value={titleDraft}
+            onChange={(e) => setTitleDraft(e.target.value)}
+            onBlur={commitTitle}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                commitTitle();
+              } else if (e.key === 'Escape') {
+                e.stopPropagation();
+                e.nativeEvent.stopPropagation();
+                setTitleDraft(subtask.title || '');
+                setEditing(false);
+              }
+            }}
+            autoFocus
+            style={{
+              flex: 1,
+              border: '1px solid var(--primary)',
+              borderRadius: 6,
+              padding: '4px 8px',
+              fontSize: '0.86rem',
+              background: 'var(--surface-lowest)',
+              color: 'var(--on-surface)',
+              outline: 'none',
+            }}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            title="Click to edit sub-task title"
+            style={{
+              flex: 1,
+              textAlign: 'left',
+              border: 'none',
+              background: 'transparent',
+              padding: '2px 4px',
+              cursor: 'text',
+              fontSize: '0.86rem',
+              color: subtask.done ? 'var(--outline)' : 'var(--on-surface)',
+              textDecoration: subtask.done ? 'line-through' : 'none',
+            }}
+          >
+            {subtask.title}
+          </button>
+        )}
+
+        {subtask.dueDate && (
+          <span
+            style={{
+              fontSize: '0.72rem',
+              padding: '2px 7px',
+              borderRadius: 999,
+              background: '#edeae2',
+              color: '#414944',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          >
+            {subtask.dueDate}
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setAddingChild((v) => !v)}
+          aria-label={`Add nested sub-task inside "${subtask.title}"`}
+          title="Add nested sub-task"
+          style={{
+            border: 'none',
+            background: 'transparent',
+            color: 'var(--outline)',
+            cursor: 'pointer',
+            padding: 4,
+            borderRadius: 6,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+            subdirectory_arrow_right
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onDelete(subtask.id)}
+          aria-label={`Delete sub-task "${subtask.title}"`}
+          title="Delete sub-task"
+          style={{
+            border: 'none',
+            background: 'transparent',
+            color: 'var(--outline)',
+            cursor: 'pointer',
+            padding: 4,
+            borderRadius: 6,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
+            close
+          </span>
+        </button>
+      </div>
+
+      {addingChild && (
+        <form
+          onSubmit={handleChildSubmit}
+          style={{
+            display: 'flex',
+            gap: 6,
+            alignItems: 'center',
+            marginLeft: 20,
+            paddingLeft: 10,
+            borderLeft: '1px solid rgba(190, 201, 192, 0.5)',
+          }}
+        >
+          <input
+            type="text"
+            value={childTitle}
+            onChange={(e) => setChildTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                e.nativeEvent.stopPropagation();
+                setAddingChild(false);
+              }
+            }}
+            placeholder={`Add nested sub-task under "${subtask.title}"...`}
+            autoFocus
+            style={{
+              flex: 1,
+              border: '1px solid rgba(190, 201, 192, 0.7)',
+              borderRadius: 8,
+              padding: '5px 9px',
+              fontSize: '0.82rem',
+              background: 'var(--surface)',
+              color: 'var(--on-surface)',
+              outline: 'none',
+            }}
+          />
+          <button type="submit" className="btn btn-primary btn-xs">
+            Add
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-xs"
+            onClick={() => setAddingChild(false)}
+          >
+            Cancel
+          </button>
+        </form>
+      )}
+
+      {children.length > 0 && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 6,
+            marginLeft: 20,
+            paddingLeft: 10,
+            borderLeft: '1px solid rgba(190, 201, 192, 0.45)',
+          }}
+        >
+          {children.map((child) => (
+            <SubtaskItem
+              key={child.id}
+              subtask={child}
+              depth={depth + 1}
+              onToggle={onToggle}
+              onUpdate={onUpdate}
+              onDelete={onDelete}
+              onAddChild={onAddChild}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -126,6 +257,9 @@ export function TaskDetailDrawer({
   projectId,
   listId,
   task,
+  members = [],
+  lists = [],
+  onMoveTask,
   onClose,
   onUpdateTask,
   onDeleteTask,
@@ -164,8 +298,8 @@ export function TaskDetailDrawer({
 
   const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
   const commentList = Array.isArray(task.commentList) ? task.commentList : [];
-  const completedSubtasks = subtasks.filter((s) => s.done).length;
-  const selectedMember = TEAM_MEMBERS.find((m) => m.id === task.assigneeId);
+  const subtaskTotals = countSubtasksInTree(subtasks);
+  const selectedMember = members.find((m) => m.id === task.assigneeId);
 
   function commitTitle() {
     const trimmed = titleDraft.trim();
@@ -393,6 +527,30 @@ export function TaskDetailDrawer({
               border: '1px solid rgba(190, 201, 192, 0.35)',
             }}
           >
+            {/* Move Between Lists */}
+            {lists.length > 1 && onMoveTask && (
+              <div className="modal-field" style={{ marginBottom: 0 }}>
+                <label htmlFor="drawer-list">List</label>
+                <select
+                  id="drawer-list"
+                  value={listId || ''}
+                  onChange={(e) => {
+                    const targetListId = e.target.value;
+                    if (targetListId && targetListId !== listId) {
+                      onMoveTask(projectId, listId, task.id, targetListId, null, 'end');
+                    }
+                  }}
+                  style={{ background: 'var(--surface-lowest)' }}
+                >
+                  {lists.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             {/* Assignee */}
             <div className="modal-field" style={{ marginBottom: 0 }}>
               <label htmlFor="drawer-assignee">Assignee</label>
@@ -436,7 +594,7 @@ export function TaskDetailDrawer({
                 )}
                 <select
                   id="drawer-assignee"
-                  value={task.assigneeId || ''}
+                  value={selectedMember ? selectedMember.id : ''}
                   onChange={(e) =>
                     onUpdateTask?.(projectId, listId, task.id, {
                       assigneeId: e.target.value,
@@ -445,7 +603,7 @@ export function TaskDetailDrawer({
                   style={{ background: 'var(--surface-lowest)' }}
                 >
                   <option value="">Unassigned</option>
-                  {TEAM_MEMBERS.map((member) => (
+                  {members.map((member) => (
                     <option key={member.id} value={member.id}>
                       {member.name}
                     </option>
@@ -550,9 +708,9 @@ export function TaskDetailDrawer({
               >
                 Sub-tasks
               </h3>
-              {subtasks.length > 0 && (
+              {subtaskTotals.total > 0 && (
                 <span style={{ fontSize: '0.78rem', color: 'var(--outline)' }}>
-                  {completedSubtasks}/{subtasks.length} completed
+                  {subtaskTotals.done}/{subtaskTotals.total} completed
                 </span>
               )}
             </div>
@@ -575,6 +733,9 @@ export function TaskDetailDrawer({
                     }
                     onDelete={(subId) =>
                       onDeleteSubtask?.(projectId, listId, task.id, subId)
+                    }
+                    onAddChild={(parentSubId, payload) =>
+                      onAddSubtask?.(projectId, listId, task.id, payload, parentSubId)
                     }
                   />
                 ))

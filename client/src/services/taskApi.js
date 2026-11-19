@@ -67,7 +67,8 @@ export async function signupOrganization(payload) {
   }
   if (data.token) {
     setAuthToken(data.token);
-    setStoredUser(data.user);
+    const fullUser = data.user?.organization ? data.user : { ...data.user, organization: data.organization };
+    setStoredUser(fullUser);
   }
   return data;
 }
@@ -84,7 +85,8 @@ export async function loginUser(payload) {
   }
   if (data.token) {
     setAuthToken(data.token);
-    setStoredUser(data.user);
+    const fullUser = data.user?.organization ? data.user : { ...data.user, organization: data.organization };
+    setStoredUser(fullUser);
   }
   return data;
 }
@@ -137,6 +139,16 @@ export async function updateSuperadminOrgStatus(orgId, status) {
     throw new Error(data.error || 'Failed to update organization status');
   }
   return data;
+}
+
+export async function fetchSuperadminSystemStatus() {
+  const [healthRes, dbRes] = await Promise.all([
+    fetch('http://localhost:3001/health'),
+    fetch(`${API_BASE}/database/status`, { headers: getAuthHeaders() }),
+  ]);
+  const health = healthRes.ok ? await healthRes.json() : null;
+  const database = dbRes.ok ? await dbRes.json() : null;
+  return { health, database };
 }
 
 // -----------------------------------------------------------------------------
@@ -215,6 +227,104 @@ export function computeTrashExpiry(deletedAtISO, bufferDays = 30) {
   };
 }
 
+export function normalizeSubtasks(subtasks) {
+  if (!Array.isArray(subtasks)) return [];
+  return subtasks.filter(Boolean).map((s) => ({
+    ...s,
+    done: Boolean(s.done),
+    subtasks: normalizeSubtasks(s.subtasks),
+  }));
+}
+
+export function subtaskTreeMatchesQuery(subtasks, query) {
+  if (!query || !Array.isArray(subtasks) || subtasks.length === 0) return false;
+  for (const s of subtasks) {
+    if (!s) continue;
+    if (String(s.title || '').toLowerCase().includes(query)) return true;
+    if (Array.isArray(s.subtasks) && s.subtasks.length > 0) {
+      if (subtaskTreeMatchesQuery(s.subtasks, query)) return true;
+    }
+  }
+  return false;
+}
+
+export function toggleSubtaskInTree(subtasks, targetId) {
+  if (!Array.isArray(subtasks)) return [];
+  return subtasks.map((s) => {
+    if (s.id === targetId) {
+      return { ...s, done: !s.done };
+    }
+    if (Array.isArray(s.subtasks) && s.subtasks.length > 0) {
+      return { ...s, subtasks: toggleSubtaskInTree(s.subtasks, targetId) };
+    }
+    return s;
+  });
+}
+
+export function addSubtaskInTree(subtasks, parentSubtaskId, newSub) {
+  const list = Array.isArray(subtasks) ? subtasks : [];
+  if (!parentSubtaskId) {
+    return [...list, { ...newSub, subtasks: Array.isArray(newSub.subtasks) ? newSub.subtasks : [] }];
+  }
+  return list.map((s) => {
+    if (s.id === parentSubtaskId) {
+      return {
+        ...s,
+        subtasks: [
+          ...(Array.isArray(s.subtasks) ? s.subtasks : []),
+          { ...newSub, subtasks: Array.isArray(newSub.subtasks) ? newSub.subtasks : [] },
+        ],
+      };
+    }
+    if (Array.isArray(s.subtasks) && s.subtasks.length > 0) {
+      return { ...s, subtasks: addSubtaskInTree(s.subtasks, parentSubtaskId, newSub) };
+    }
+    return s;
+  });
+}
+
+export function updateSubtaskInTree(subtasks, targetId, patch) {
+  if (!Array.isArray(subtasks)) return [];
+  return subtasks.map((s) => {
+    if (s.id === targetId) {
+      return { ...s, ...patch };
+    }
+    if (Array.isArray(s.subtasks) && s.subtasks.length > 0) {
+      return { ...s, subtasks: updateSubtaskInTree(s.subtasks, targetId, patch) };
+    }
+    return s;
+  });
+}
+
+export function deleteSubtaskInTree(subtasks, targetId) {
+  if (!Array.isArray(subtasks)) return [];
+  return subtasks
+    .filter((s) => s.id !== targetId)
+    .map((s) =>
+      Array.isArray(s.subtasks) && s.subtasks.length > 0
+        ? { ...s, subtasks: deleteSubtaskInTree(s.subtasks, targetId) }
+        : s
+    );
+}
+
+export function countSubtasksInTree(subtasks) {
+  if (!Array.isArray(subtasks) || subtasks.length === 0) {
+    return { total: 0, done: 0 };
+  }
+  let total = 0;
+  let done = 0;
+  for (const s of subtasks) {
+    total += 1;
+    if (s.done) done += 1;
+    if (Array.isArray(s.subtasks) && s.subtasks.length > 0) {
+      const child = countSubtasksInTree(s.subtasks);
+      total += child.total;
+      done += child.done;
+    }
+  }
+  return { total, done };
+}
+
 export function normalizeWorkspace(ws) {
   const base = ws && Array.isArray(ws.projects) ? ws : INITIAL_WORKSPACE;
   const defaultProfile = {
@@ -239,15 +349,20 @@ export function normalizeWorkspace(ws) {
 
   return {
     ...base,
+    members: Array.isArray(base.members) ? base.members : [],
     userProfile: base.userProfile || defaultProfile,
     trashItems: activeTrash,
     projects: (base.projects || []).map((p) => ({
       ...p,
+      pinned: Boolean(p.pinned),
+      docs: Array.isArray(p.docs) ? p.docs : [],
+      folders: Array.isArray(p.folders) ? p.folders : [],
+      scheduleEvents: Array.isArray(p.scheduleEvents) ? p.scheduleEvents : [],
       lists: (p.lists || []).map((l) => ({
         ...l,
         todos: (l.todos || []).map((t) => ({
           ...t,
-          subtasks: Array.isArray(t.subtasks) ? t.subtasks : [],
+          subtasks: normalizeSubtasks(t.subtasks),
           commentList: Array.isArray(t.commentList) ? t.commentList : [],
         })),
       })),
@@ -388,4 +503,44 @@ export function countListTodos(list) {
   const done = todos.filter((t) => t.done).length;
   const pct = total === 0 ? 0 : Math.round((done / total) * 100);
   return { total, done, pct };
+}
+
+export function countProjectDocs(project) {
+  const docs = Array.isArray(project?.docs) ? project.docs : [];
+  const folders = Array.isArray(project?.folders) ? project.folders : [];
+  return {
+    total: docs.length + folders.length,
+    items: docs.length,
+    folders: folders.length,
+  };
+}
+
+export function parseDueDateToIso(dueDate) {
+  const ts = parseDueDateValue(dueDate);
+  if (!Number.isFinite(ts) || ts >= Number.POSITIVE_INFINITY - 1) return '';
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return '';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function countProjectSchedule(project) {
+  const events = Array.isArray(project?.scheduleEvents) ? project.scheduleEvents : [];
+  const todayIso = getTodayDateInputValue();
+  const upcomingEvents = events.filter((ev) => (ev.endDate || ev.startDate || '') >= todayIso);
+  let datedTodos = 0;
+  for (const list of project?.lists || []) {
+    for (const todo of list.todos || []) {
+      if (!todo.done && parseDueDateToIso(todo.dueDate)) {
+        datedTodos += 1;
+      }
+    }
+  }
+  return {
+    total: events.length,
+    upcoming: upcomingEvents.length,
+    datedTodos,
+  };
 }

@@ -11,6 +11,7 @@ import {
   getUserByToken,
   listAllOrganizations,
   setOrganizationStatus,
+  getOrgMembers,
   getOrgWorkspace,
   saveOrgWorkspace,
   getUserRoutines,
@@ -66,7 +67,10 @@ function requireApprovedOrg(req, res, next) {
     return res.status(401).json({ error: 'AUTHENTICATION_REQUIRED', message: 'Please log in to continue.' });
   }
   if (req.user.role === 'SUPERADMIN') {
-    return next();
+    return res.status(403).json({
+      error: 'SUPERADMIN_WORKSPACE_FORBIDDEN',
+      message: 'Superadmin accounts are restricted to the Admin Portal and cannot manage organization workspaces or projects.',
+    });
   }
   const status = req.user.organization?.status;
   if (status !== 'ACTIVE') {
@@ -95,7 +99,7 @@ app.get('/health', async (req, res) => {
   const dbActive = await checkDatabaseConnection();
   res.json({
     status: 'ok',
-    service: 'TaskManager Multi-Tenant Backend',
+    service: 'WorkBoard Multi-Tenant Backend',
     timestamp: new Date().toISOString(),
     databaseConnected: dbActive,
     databaseEngine: 'PostgreSQL 18 (Local)',
@@ -201,8 +205,15 @@ app.post('/api/admin/organizations/:orgId/status', requireSuperadmin, async (req
 // Get complete workspace state
 app.get('/api/workspace', async (req, res) => {
   if (req.user) {
-    // If user's organization is pending approval and not a superadmin
-    if (req.user.organization?.status !== 'ACTIVE' && req.user.role !== 'SUPERADMIN') {
+    if (req.user.role === 'SUPERADMIN') {
+      return res.status(403).json({
+        error: 'SUPERADMIN_WORKSPACE_FORBIDDEN',
+        message: 'Superadmin accounts are restricted to the Admin Portal and do not manage organization workspaces or projects.',
+      });
+    }
+
+    // If user's organization is pending or rejected
+    if (req.user.organization?.status !== 'ACTIVE') {
       return res.status(403).json({
         error: 'ORGANIZATION_PENDING_APPROVAL',
         message: 'Your organization is awaiting approval by the platform administrator.',
@@ -212,10 +223,14 @@ app.get('/api/workspace', async (req, res) => {
       });
     }
 
-    const orgWs = await getOrgWorkspace(req.user.orgId);
+    const [orgWs, orgMembers] = await Promise.all([
+      getOrgWorkspace(req.user.orgId),
+      getOrgMembers(req.user.orgId),
+    ]);
     if (orgWs) {
       return res.json({
         ...orgWs,
+        members: orgMembers,
         userName: req.user.name,
         userProfile: {
           id: req.user.id,
@@ -248,8 +263,15 @@ app.put('/api/workspace', async (req, res) => {
   }
 
   if (req.user) {
-    // Enforce approval gate: PENDING orgs cannot save or modify data!
-    if (req.user.organization?.status !== 'ACTIVE' && req.user.role !== 'SUPERADMIN') {
+    if (req.user.role === 'SUPERADMIN') {
+      return res.status(403).json({
+        error: 'SUPERADMIN_WORKSPACE_FORBIDDEN',
+        message: 'Superadmin accounts are restricted to the Admin Portal and cannot create or modify projects.',
+      });
+    }
+
+    // Enforce approval gate: PENDING/REJECTED orgs cannot save or modify data!
+    if (req.user.organization?.status !== 'ACTIVE') {
       return res.status(403).json({
         error: 'ORGANIZATION_PENDING_APPROVAL',
         message: 'Actions are restricted while your organization is awaiting superadmin approval.',
@@ -270,7 +292,13 @@ app.put('/api/workspace', async (req, res) => {
 
 app.get('/api/routines', async (req, res) => {
   if (req.user) {
-    if (req.user.organization?.status !== 'ACTIVE' && req.user.role !== 'SUPERADMIN') {
+    if (req.user.role === 'SUPERADMIN') {
+      return res.status(403).json({
+        error: 'SUPERADMIN_WORKSPACE_FORBIDDEN',
+        message: 'Superadmin accounts are restricted to the Admin Portal.',
+      });
+    }
+    if (req.user.organization?.status !== 'ACTIVE') {
       return res.status(403).json({
         error: 'ORGANIZATION_PENDING_APPROVAL',
         message: 'Routines are unavailable until organization is approved.',
@@ -284,7 +312,13 @@ app.get('/api/routines', async (req, res) => {
 
 app.put('/api/routines', async (req, res) => {
   if (req.user) {
-    if (req.user.organization?.status !== 'ACTIVE' && req.user.role !== 'SUPERADMIN') {
+    if (req.user.role === 'SUPERADMIN') {
+      return res.status(403).json({
+        error: 'SUPERADMIN_WORKSPACE_FORBIDDEN',
+        message: 'Superadmin accounts are restricted to the Admin Portal.',
+      });
+    }
+    if (req.user.organization?.status !== 'ACTIVE') {
       return res.status(403).json({
         error: 'ORGANIZATION_PENDING_APPROVAL',
         message: 'Actions are restricted while organization is awaiting approval.',
@@ -314,7 +348,7 @@ app.patch('/api/user/profile', async (req, res) => {
 // -----------------------------------------------------------------------------
 
 app.listen(port, async () => {
-  console.log(`TaskManager Multi-Tenant Backend running on http://localhost:${port}`);
+  console.log(`WorkBoard Multi-Tenant Backend running on http://localhost:${port}`);
   try {
     await initDatabase();
     await syncFromDatabaseIfAvailable();

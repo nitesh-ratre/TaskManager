@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { fetchCurrentUser, clearSession } from '../services/taskApi.js';
 import { PixelMagnet } from './PixelMagnet.jsx';
 
-export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
+export function PendingApprovalPage({ user, onStatusChanged, onUserUpdated, onLogout }) {
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState('');
 
   const org = user?.organization || {};
+  const isRejected = org.status === 'REJECTED';
 
   async function handleCheckStatus() {
     setChecking(true);
@@ -18,7 +19,11 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
         setTimeout(() => {
           if (onStatusChanged) onStatusChanged(freshUser);
         }, 800);
+      } else if (freshUser && freshUser.organization?.status === 'REJECTED') {
+        if (onUserUpdated) onUserUpdated(freshUser);
+        setMessage('Your organization registration was rejected by the platform administrator.');
       } else {
+        if (freshUser && onUserUpdated) onUserUpdated(freshUser);
         setMessage('Your organization is still pending approval. Please check back shortly.');
       }
     } catch {
@@ -62,40 +67,63 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
         <div className="auth-header">
           <div
             className="auth-logo-badge"
-            style={{
-              background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.12) 100%)',
-              border: '1px solid rgba(245, 158, 11, 0.4)',
-              boxShadow: '0 0 24px rgba(245, 158, 11, 0.25)',
-              color: '#fbbf24',
-            }}
+            style={
+              isRejected
+                ? {
+                    background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.25) 0%, rgba(185, 28, 28, 0.12) 100%)',
+                    border: '1px solid rgba(239, 68, 68, 0.45)',
+                    boxShadow: '0 0 24px rgba(239, 68, 68, 0.25)',
+                    color: '#f87171',
+                  }
+                : {
+                    background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.12) 100%)',
+                    border: '1px solid rgba(245, 158, 11, 0.4)',
+                    boxShadow: '0 0 24px rgba(245, 158, 11, 0.25)',
+                    color: '#fbbf24',
+                  }
+            }
           >
             <span className="material-symbols-outlined" style={{ fontSize: 30 }}>
-              hourglass_top
+              {isRejected ? 'block' : 'hourglass_top'}
             </span>
           </div>
 
           <div>
             <div
               className="auth-badge-pill"
-              style={{
-                background: 'rgba(245, 158, 11, 0.12)',
-                borderColor: 'rgba(245, 158, 11, 0.3)',
-                color: '#fde68a',
-              }}
+              style={
+                isRejected
+                  ? {
+                      background: 'rgba(239, 68, 68, 0.14)',
+                      borderColor: 'rgba(239, 68, 68, 0.35)',
+                      color: '#fecaca',
+                    }
+                  : {
+                      background: 'rgba(245, 158, 11, 0.12)',
+                      borderColor: 'rgba(245, 158, 11, 0.3)',
+                      color: '#fde68a',
+                    }
+              }
             >
               <span
                 className="status-pulse-dot"
-                style={{ background: '#f59e0b', boxShadow: '0 0 8px #f59e0b' }}
+                style={
+                  isRejected
+                    ? { background: '#ef4444', boxShadow: '0 0 8px #ef4444' }
+                    : { background: '#f59e0b', boxShadow: '0 0 8px #f59e0b' }
+                }
               ></span>
-              <span>Pending Superadmin Verification</span>
+              <span>{isRejected ? 'Organization Request Rejected' : 'Pending Superadmin Verification'}</span>
             </div>
           </div>
 
           <h1 style={{ fontSize: '1.65rem', margin: '8px 0 6px', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em' }}>
-            Awaiting Platform Approval
+            {isRejected ? 'Organization Access Denied' : 'Awaiting Platform Approval'}
           </h1>
           <p style={{ margin: 0, fontSize: '0.88rem', color: '#94a3b8' }}>
-            Your organization is registered but restricted from workspace activity until approved
+            {isRejected
+              ? 'A platform superadmin rejected your organization registration request'
+              : 'Your organization is registered but restricted from workspace activity until approved'}
           </p>
         </div>
 
@@ -116,27 +144,50 @@ export function PendingApprovalPage({ user, onStatusChanged, onLogout }) {
             <span className="summary-label">Current Status:</span>
             <span
               className="pill-tag"
-              style={{
-                background: 'rgba(245, 158, 11, 0.18)',
-                color: '#fde68a',
-                border: '1px solid rgba(245, 158, 11, 0.35)',
-                fontWeight: 600,
-                fontSize: '0.74rem',
-                padding: '3px 8px',
-                borderRadius: '6px',
-              }}
+              style={
+                isRejected
+                  ? {
+                      background: 'rgba(239, 68, 68, 0.18)',
+                      color: '#fecaca',
+                      border: '1px solid rgba(239, 68, 68, 0.4)',
+                      fontWeight: 600,
+                      fontSize: '0.74rem',
+                      padding: '3px 8px',
+                      borderRadius: '6px',
+                    }
+                  : {
+                      background: 'rgba(245, 158, 11, 0.18)',
+                      color: '#fde68a',
+                      border: '1px solid rgba(245, 158, 11, 0.35)',
+                      fontWeight: 600,
+                      fontSize: '0.74rem',
+                      padding: '3px 8px',
+                      borderRadius: '6px',
+                    }
+              }
             >
-              PENDING APPROVAL
+              {isRejected ? 'REJECTED' : 'PENDING APPROVAL'}
             </span>
           </div>
         </div>
 
         <div className="pending-explanation-text">
           <p style={{ margin: '0 0 8px 0' }}>
-            <strong style={{ color: '#f1f5f9' }}>Access Restricted:</strong> Direct workspace activity, projects, routines, and to-do creation are locked until a platform <strong style={{ color: '#34d399' }}>Superadmin</strong> verifies and activates your organization.
+            <strong style={{ color: '#f1f5f9' }}>Access Restricted:</strong>{' '}
+            {isRejected ? (
+              <>
+                Workspace access for this organization has been declined by a platform{' '}
+                <strong style={{ color: '#f87171' }}>Superadmin</strong>. Please contact platform support if you believe this was an error.
+              </>
+            ) : (
+              <>
+                Direct workspace activity, projects, routines, and to-do creation are locked until a platform{' '}
+                <strong style={{ color: '#34d399' }}>Superadmin</strong> verifies and activates your organization.
+              </>
+            )}
           </p>
           <p style={{ margin: 0, fontSize: '0.82rem', color: '#94a3b8' }}>
-            You can wait on this screen and click below to check if your account has been approved in the database or admin panel.
+            You can wait on this screen and click below to check if your account status has been updated by the Superadmin.
           </p>
         </div>
 

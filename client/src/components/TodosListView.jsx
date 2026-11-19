@@ -1,27 +1,12 @@
 import { useMemo, useState } from 'react';
-import { TEAM_MEMBERS } from '../data/seedData.js';
-import { countListTodos, formatDateInputDisplay, getTodayDateInputValue } from '../services/taskApi.js';
-
-function parseDueDateValue(dueDate) {
-  if (!dueDate || !String(dueDate).trim()) return Number.POSITIVE_INFINITY;
-  const raw = String(dueDate).trim();
-  const lower = raw.toLowerCase();
-
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const dayMs = 24 * 60 * 60 * 1000;
-
-  if (lower.includes('overdue')) return startOfToday - dayMs;
-  if (lower === 'today') return startOfToday;
-  if (lower === 'tomorrow') return startOfToday + dayMs;
-  if (lower === 'next week') return startOfToday + 7 * dayMs;
-
-  const hasYear = /\b\d{4}\b/.test(raw);
-  const parsed = Date.parse(hasYear ? raw : `${raw}, ${now.getFullYear()}`);
-  if (!Number.isNaN(parsed)) return parsed;
-
-  return Number.MAX_SAFE_INTEGER;
-}
+import {
+  countListTodos,
+  countSubtasksInTree,
+  formatDateInputDisplay,
+  getTodayDateInputValue,
+  parseDueDateValue,
+  subtaskTreeMatchesQuery,
+} from '../services/taskApi.js';
 
 function isDueSoon(todo) {
   if (todo.dueUrgent) return true;
@@ -31,7 +16,7 @@ function isDueSoon(todo) {
     return true;
   }
   const ts = parseDueDateValue(todo.dueDate);
-  if (!Number.isFinite(ts) || ts === Number.MAX_SAFE_INTEGER) return false;
+  if (!Number.isFinite(ts) || ts >= Number.POSITIVE_INFINITY - 1) return false;
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
@@ -41,6 +26,7 @@ function isDueSoon(todo) {
 export function TodosListView({
   project,
   list,
+  members = [],
   onBackHome,
   onBackToCards,
   onToggleTodo,
@@ -48,6 +34,7 @@ export function TodosListView({
   onAddTodo,
   onAddSubtask,
   onReorderTodos,
+  onMoveTodo,
   onOpenTaskDetail,
   onDeleteTodo,
   onDeleteSubtask,
@@ -57,13 +44,7 @@ export function TodosListView({
   const [dueFilter, setDueFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortByDue, setSortByDue] = useState(false);
-  const [expandedParents, setExpandedParents] = useState(() => {
-    const map = {};
-    for (const todo of list.todos || []) {
-      if (todo.subtasks?.length) map[todo.id] = true;
-    }
-    return map;
-  });
+  const [expandedParents, setExpandedParents] = useState({});
 
   // Drag & move state
   const [draggedTodoId, setDraggedTodoId] = useState(null);
@@ -78,9 +59,9 @@ export function TodosListView({
   // Inline composer state
   const [composerOpen, setComposerOpen] = useState(true);
   const [newTitle, setNewTitle] = useState('');
-  const [newAssignee, setNewAssignee] = useState('liam');
+  const [newAssignee, setNewAssignee] = useState('');
   const [newDueDate, setNewDueDate] = useState(() => getTodayDateInputValue());
-  const [notifyAssignee, setNotifyAssignee] = useState(true);
+  const [notifyAssignee, setNotifyAssignee] = useState(false);
   const [indentAsSubtask, setIndentAsSubtask] = useState(false);
   const [showCompleted, setShowCompleted] = useState(true);
 
@@ -90,7 +71,11 @@ export function TodosListView({
   const remaining = useMemo(() => {
     const items = (list.todos || []).filter((t) => {
       if (t.done) return false;
-      if (assigneeFilter !== 'all' && t.assigneeId !== assigneeFilter) return false;
+      if (assigneeFilter === 'unassigned') {
+        if (members.some((m) => m.id === t.assigneeId)) return false;
+      } else if (assigneeFilter !== 'all' && t.assigneeId !== assigneeFilter) {
+        return false;
+      }
 
       if (dueFilter === 'urgent' && !isDueSoon(t)) return false;
       if (dueFilter === 'has_date' && (!t.dueDate || !String(t.dueDate).trim())) return false;
@@ -99,9 +84,7 @@ export function TodosListView({
       if (normalizedQuery) {
         const titleMatch = String(t.title || '').toLowerCase().includes(normalizedQuery);
         const noteMatch = String(t.note || '').toLowerCase().includes(normalizedQuery);
-        const subMatch = (t.subtasks || []).some((s) =>
-          String(s.title || '').toLowerCase().includes(normalizedQuery)
-        );
+        const subMatch = subtaskTreeMatchesQuery(t.subtasks, normalizedQuery);
         if (!titleMatch && !noteMatch && !subMatch) return false;
       }
 
@@ -117,18 +100,21 @@ export function TodosListView({
       });
     }
     return items;
-  }, [list.todos, assigneeFilter, dueFilter, normalizedQuery, sortByDue]);
+  }, [list.todos, members, assigneeFilter, dueFilter, normalizedQuery, sortByDue]);
 
   const completed = useMemo(() => {
     return (list.todos || []).filter((t) => {
       if (!t.done) return false;
       if (!normalizedQuery) return true;
-      return String(t.title || '').toLowerCase().includes(normalizedQuery);
+      return (
+        String(t.title || '').toLowerCase().includes(normalizedQuery) ||
+        subtaskTreeMatchesQuery(t.subtasks, normalizedQuery)
+      );
     });
   }, [list.todos, normalizedQuery]);
 
   function toggleExpand(todoId) {
-    setExpandedParents((prev) => ({ ...prev, [todoId]: !prev[todoId] }));
+    setExpandedParents((prev) => ({ ...prev, [todoId]: !(prev[todoId] !== false) }));
   }
 
   function commitReorderedRemaining(reorderedRemainingIds) {
@@ -214,19 +200,204 @@ export function TodosListView({
     setMovingTodoId(null);
   }
 
-  function handleInlineSubtaskSubmit(e, parentTodoId) {
+  function handleInlineSubtaskSubmit(e, parentTodoId, parentSubtaskId = null) {
     e.preventDefault();
     const trimmed = subtaskDraft.trim();
     if (!trimmed) return;
-    onAddSubtask(project.id, list.id, parentTodoId, {
-      title: trimmed,
-      assigneeId: '',
-      dueDate: formatDateInputDisplay(subtaskDueDate),
-    });
-    setExpandedParents((prev) => ({ ...prev, [parentTodoId]: true }));
+    onAddSubtask(
+      project.id,
+      list.id,
+      parentTodoId,
+      {
+        title: trimmed,
+        assigneeId: '',
+        dueDate: formatDateInputDisplay(subtaskDueDate),
+      },
+      parentSubtaskId
+    );
+    setExpandedParents((prev) => ({
+      ...prev,
+      [parentTodoId]: true,
+      ...(parentSubtaskId ? { [parentSubtaskId]: true } : {}),
+    }));
     setSubtaskDraft('');
     setSubtaskDueDate(getTodayDateInputValue());
     setAddingSubtaskFor(null);
+  }
+
+  function renderSubtaskNodes(todoId, nodes, depth = 1) {
+    return nodes.map((sub) => {
+      const subAssignee = members.find((m) => m.id === sub.assigneeId);
+      const childSubtasks = Array.isArray(sub.subtasks) ? sub.subtasks : [];
+      const hasChildren = childSubtasks.length > 0;
+      const isChildExpanded = expandedParents[sub.id] !== false;
+      const composerKey = `${todoId}::${sub.id}`;
+
+      return (
+        <div key={sub.id} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div className="subtask-row">
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                cursor: 'pointer',
+              }}
+            >
+              {hasChildren && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedParents((prev) => ({ ...prev, [sub.id]: !isChildExpanded }));
+                  }}
+                  aria-label="Toggle nested sub-tasks"
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    padding: 0,
+                    color: 'var(--outline)',
+                    display: 'inline-flex',
+                  }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                    {isChildExpanded ? 'expand_more' : 'chevron_right'}
+                  </span>
+                </button>
+              )}
+              <button
+                type="button"
+                className={`todo-checkbox ${sub.done ? 'checked' : ''}`}
+                onClick={() => onToggleSubtask(project.id, list.id, todoId, sub.id)}
+              >
+                {sub.done && (
+                  <span className="material-symbols-outlined" style={{ fontSize: 12 }}>
+                    check
+                  </span>
+                )}
+              </button>
+              <span
+                className={sub.done ? 'todo-text-done' : ''}
+                onClick={() => onToggleSubtask(project.id, list.id, todoId, sub.id)}
+              >
+                {sub.title}
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {sub.dueDate && <span className="pill-tag">{sub.dueDate}</span>}
+              {subAssignee && (
+                <span className="pill-tag">
+                  {subAssignee.initials} {subAssignee.name}
+                </span>
+              )}
+              <button
+                type="button"
+                className="pill-tag"
+                style={{ border: 'none', cursor: 'pointer', fontSize: '0.7rem', padding: '2px 7px' }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAddingSubtaskFor((curr) => (curr === composerKey ? null : composerKey));
+                  setSubtaskDraft('');
+                  setExpandedParents((prev) => ({ ...prev, [sub.id]: true }));
+                }}
+                title="Add nested sub-task"
+              >
+                + Sub-task
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDeleteSubtask?.(project.id, list.id, todoId, sub.id);
+                }}
+                aria-label={`Delete sub-task ${sub.title}`}
+                title="Delete sub-task"
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: 2,
+                  color: 'var(--outline)',
+                  display: 'inline-flex',
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  close
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {addingSubtaskFor === composerKey && (
+            <form
+              onSubmit={(e) => handleInlineSubtaskSubmit(e, todoId, sub.id)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                marginLeft: 24,
+                paddingLeft: 12,
+                borderLeft: '1px solid rgba(190, 201, 192, 0.5)',
+                flexWrap: 'wrap',
+              }}
+            >
+              <input
+                type="text"
+                autoFocus
+                className="filter-select"
+                style={{ flex: '1 1 180px', padding: '5px 10px', fontSize: '0.82rem' }}
+                placeholder={`Add nested sub-task under "${sub.title}"...`}
+                value={subtaskDraft}
+                onChange={(e) => setSubtaskDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setAddingSubtaskFor(null);
+                    setSubtaskDraft('');
+                  }
+                }}
+              />
+              <input
+                type="date"
+                className="filter-select"
+                style={{ padding: '4px 8px', fontSize: '0.78rem' }}
+                value={subtaskDueDate}
+                onChange={(e) => setSubtaskDueDate(e.target.value)}
+              />
+              <button type="submit" className="btn btn-primary btn-sm">
+                Add
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setAddingSubtaskFor(null);
+                  setSubtaskDraft('');
+                }}
+              >
+                Cancel
+              </button>
+            </form>
+          )}
+
+          {hasChildren && isChildExpanded && (
+            <div
+              style={{
+                marginLeft: 22,
+                paddingLeft: 14,
+                borderLeft: '1px solid rgba(190, 201, 192, 0.45)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 4,
+              }}
+            >
+              {renderSubtaskNodes(todoId, childSubtasks, depth + 1)}
+            </div>
+          )}
+        </div>
+      );
+    });
   }
 
   function handleComposerSubmit(e) {
@@ -252,13 +423,14 @@ export function TodosListView({
       });
     }
 
-    if (notifyAssignee) {
+    if (notifyAssignee && newAssignee) {
       const assigneeName =
-        TEAM_MEMBERS.find((m) => m.id === newAssignee)?.name || 'Team';
+        members.find((m) => m.id === newAssignee)?.name || 'Team';
       onNotify?.(`Notified ${assigneeName} about "${title}"`);
     }
 
     setNewTitle('');
+    setNewAssignee('');
     setNewDueDate(getTodayDateInputValue());
   }
 
@@ -356,7 +528,8 @@ export function TodosListView({
             aria-label="Filter by assignee"
           >
             <option value="all">Assigned to: Anyone</option>
-            {TEAM_MEMBERS.map((m) => (
+            <option value="unassigned">Assigned to: Unassigned</option>
+            {members.map((m) => (
               <option key={m.id} value={m.id}>
                 Assigned to: {m.name}
               </option>
@@ -448,9 +621,9 @@ export function TodosListView({
       {/* Remaining Task Rows */}
       <section aria-label="Remaining tasks">
         {remaining.map((todo, idx) => {
-          const assignee = TEAM_MEMBERS.find((m) => m.id === todo.assigneeId);
+          const assignee = members.find((m) => m.id === todo.assigneeId);
           const hasSubtasks = (todo.subtasks || []).length > 0;
-          const isExpanded = !!expandedParents[todo.id];
+          const isExpanded = expandedParents[todo.id] !== false;
           const isMoving =
             !!todo.moving || draggedTodoId === todo.id || movingTodoId === todo.id;
           const isDragOver = dragOverTodoId === todo.id && draggedTodoId !== todo.id;
@@ -545,7 +718,7 @@ export function TodosListView({
 
                   {hasSubtasks && (
                     <span className="pill-tag" style={{ fontSize: '0.7rem' }}>
-                      {todo.subtasks.length} sub-tasks
+                      {countSubtasksInTree(todo.subtasks).total} sub-tasks
                     </span>
                   )}
                 </div>
@@ -709,75 +882,7 @@ export function TodosListView({
 
               {(hasSubtasks && isExpanded) || addingSubtaskFor === todo.id ? (
                 <div className="subtask-tree">
-                  {hasSubtasks &&
-                    isExpanded &&
-                    todo.subtasks.map((sub) => {
-                      const subAssignee = TEAM_MEMBERS.find((m) => m.id === sub.assigneeId);
-                      return (
-                        <div key={sub.id} className="subtask-row">
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 9,
-                              cursor: 'pointer',
-                            }}
-                            onClick={() => onToggleSubtask(project.id, list.id, todo.id, sub.id)}
-                          >
-                            <button
-                              type="button"
-                              className={`todo-checkbox ${sub.done ? 'checked' : ''}`}
-                            >
-                              {sub.done && (
-                                <span
-                                  className="material-symbols-outlined"
-                                  style={{ fontSize: 12 }}
-                                >
-                                  check
-                                </span>
-                              )}
-                            </button>
-                            <span className={sub.done ? 'todo-text-done' : ''}>
-                              {sub.title}
-                            </span>
-                          </div>
-
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {sub.dueDate && <span className="pill-tag">{sub.dueDate}</span>}
-                            {subAssignee ? (
-                              <span className="pill-tag">
-                                {subAssignee.initials} {subAssignee.name}
-                              </span>
-                            ) : (
-                              <span style={{ fontSize: '0.74rem', color: 'var(--outline)' }}>
-                                Unassigned
-                              </span>
-                            )}
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onDeleteSubtask?.(project.id, list.id, todo.id, sub.id);
-                              }}
-                              aria-label={`Delete sub-task ${sub.title}`}
-                              title="Delete sub-task"
-                              style={{
-                                border: 'none',
-                                background: 'transparent',
-                                cursor: 'pointer',
-                                padding: 2,
-                                color: 'var(--outline)',
-                                display: 'inline-flex',
-                              }}
-                            >
-                              <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
-                                close
-                              </span>
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
+                  {hasSubtasks && isExpanded && renderSubtaskNodes(todo.id, todo.subtasks, 1)}
 
                   {addingSubtaskFor === todo.id && (
                     <form
@@ -798,6 +903,12 @@ export function TodosListView({
                         placeholder="Add a sub-task..."
                         value={subtaskDraft}
                         onChange={(e) => setSubtaskDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') {
+                            setAddingSubtaskFor(null);
+                            setSubtaskDraft('');
+                          }
+                        }}
                       />
                       <input
                         type="date"
@@ -845,19 +956,22 @@ export function TodosListView({
 
             <div className="composer-controls">
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-                <select
-                  className="filter-select"
-                  style={{ padding: '4px 10px', fontSize: '0.76rem' }}
-                  value={newAssignee}
-                  onChange={(e) => setNewAssignee(e.target.value)}
-                >
-                  <option value="">Unassigned</option>
-                  {TEAM_MEMBERS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.initials} {m.name}
-                    </option>
-                  ))}
-                </select>
+                {members.length > 0 && (
+                  <select
+                    className="filter-select"
+                    style={{ padding: '4px 10px', fontSize: '0.76rem' }}
+                    value={newAssignee}
+                    onChange={(e) => setNewAssignee(e.target.value)}
+                    aria-label="Assign to"
+                  >
+                    <option value="">Unassigned</option>
+                    {members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.initials} {m.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
 
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <input

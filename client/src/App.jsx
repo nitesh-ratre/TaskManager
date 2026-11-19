@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from './components/AppShell.jsx';
 import { MonthlyRoutineChecklist } from './components/MonthlyRoutineChecklist.jsx';
 import { ProfileModal } from './components/ProfileModal.jsx';
+import { ProjectDocsView } from './components/ProjectDocsView.jsx';
+import { ProjectDocFullView } from './components/ProjectDocFullView.jsx';
+import { ProjectHubView } from './components/ProjectHubView.jsx';
+import { ProjectScheduleView } from './components/ProjectScheduleView.jsx';
+import { ProjectToolBar } from './components/ProjectToolBar.jsx';
 import { ProjectsDashboard } from './components/ProjectsDashboard.jsx';
 import { TaskDetailDrawer } from './components/TaskDetailDrawer.jsx';
 import { TodosCardsView } from './components/TodosCardsView.jsx';
@@ -19,6 +24,10 @@ import {
   getStoredUser,
   fetchCurrentUser,
   clearSession,
+  toggleSubtaskInTree,
+  addSubtaskInTree,
+  updateSubtaskInTree,
+  deleteSubtaskInTree,
 } from './services/taskApi.js';
 
 function parseHash(projects) {
@@ -46,7 +55,24 @@ function parseHash(projects) {
         const list = project.lists.find((l) => l.id === parts[3]);
         if (list) return { screen: 'list', projectId: project.id, listId: list.id, nav: 'home' };
       }
-      return { screen: 'cards', projectId: project.id, listId: null, nav: 'home' };
+      if (parts[2] === 'todos') {
+        return { screen: 'cards', projectId: project.id, listId: null, nav: 'home' };
+      }
+      if (parts[2] === 'docs' && parts[3]) {
+        return {
+          screen: parts[3] === 'new' ? 'doc-edit' : 'doc-detail',
+          projectId: project.id,
+          docId: parts[3],
+          nav: 'home',
+        };
+      }
+      if (parts[2] === 'docs') {
+        return { screen: 'docs', projectId: project.id, listId: null, nav: 'home' };
+      }
+      if (parts[2] === 'schedule') {
+        return { screen: 'schedule', projectId: project.id, listId: null, nav: 'home' };
+      }
+      return { screen: 'project-hub', projectId: project.id, listId: null, nav: 'home' };
     }
   }
   if (['lineup', 'pings', 'hey', 'activity', 'find'].includes(parts[0])) {
@@ -66,6 +92,11 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState('');
   const toastTimerRef = useRef(null);
 
+  const isSuperadmin = currentUser?.role === 'SUPERADMIN';
+  const isActiveOrgUser = Boolean(
+    currentUser && !isSuperadmin && currentUser.organization?.status === 'ACTIVE'
+  );
+
   // Validate authentication session on mount
   useEffect(() => {
     fetchCurrentUser().then((user) => {
@@ -74,20 +105,21 @@ export default function App() {
     });
   }, []);
 
+  // Only persist & sync organization workspace for approved organization users (never for Superadmin)
   useEffect(() => {
+    if (!isActiveOrgUser) return;
     saveWorkspace(workspace);
     syncRemoteWorkspace(workspace);
-  }, [workspace]);
+  }, [workspace, isActiveOrgUser]);
 
-  // Initial pull from Node backend if online
+  // Initial pull from Node backend if online (organization users only)
   useEffect(() => {
+    if (!currentUser || isSuperadmin) return;
     let cancelled = false;
     fetchRemoteWorkspace().then((remote) => {
       if (cancelled) return;
       if (remote?.isPendingApproval) {
-        if (currentUser?.role !== 'SUPERADMIN') {
-          navigate({ screen: 'pending-approval', nav: 'pending-approval' });
-        }
+        navigate({ screen: 'pending-approval', nav: 'pending-approval' });
         return;
       }
       if (remote && Array.isArray(remote.projects)) {
@@ -97,7 +129,27 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [currentUser]);
+  }, [currentUser, isSuperadmin]);
+
+  // Enforce role-based hash routing (Superadmin -> #/admin only; Org users -> never #/admin)
+  useEffect(() => {
+    if (authChecking || !currentUser) return;
+    if (isSuperadmin) {
+      if (route.screen !== 'admin') {
+        navigate({ screen: 'admin', projectId: null, listId: null, nav: 'admin' });
+      }
+      return;
+    }
+    if (currentUser.organization?.status !== 'ACTIVE') {
+      if (route.screen !== 'pending-approval') {
+        navigate({ screen: 'pending-approval', projectId: null, listId: null, nav: 'pending-approval' });
+      }
+      return;
+    }
+    if (['admin', 'login', 'signup', 'pending-approval'].includes(route.screen)) {
+      navigate({ screen: 'dashboard', projectId: null, listId: null, nav: 'home' });
+    }
+  }, [authChecking, currentUser, isSuperadmin, route.screen]);
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseHash(workspace.projects));
@@ -119,8 +171,16 @@ export default function App() {
       window.location.hash = '#/routines';
     } else if (next.screen === 'dashboard') {
       window.location.hash = '#/home';
+    } else if (next.screen === 'project-hub') {
+      window.location.hash = `#/projects/${next.projectId}`;
     } else if (next.screen === 'cards') {
       window.location.hash = `#/projects/${next.projectId}/todos`;
+    } else if (next.screen === 'doc-detail' || next.screen === 'doc-edit') {
+      window.location.hash = `#/projects/${next.projectId}/docs/${next.docId || 'new'}`;
+    } else if (next.screen === 'docs') {
+      window.location.hash = `#/projects/${next.projectId}/docs`;
+    } else if (next.screen === 'schedule') {
+      window.location.hash = `#/projects/${next.projectId}/schedule`;
     } else if (next.screen === 'list') {
       window.location.hash = `#/projects/${next.projectId}/todos/${next.listId}`;
     } else if (next.screen === 'secondary') {
@@ -139,8 +199,16 @@ export default function App() {
     }
   }
 
-  function handleOpenProject(projectId) {
-    navigate({ screen: 'cards', projectId, listId: null, nav: 'home' });
+  function handleOpenProject(projectId, tool = 'hub') {
+    if (tool === 'todos') {
+      navigate({ screen: 'cards', projectId, listId: null, nav: 'home' });
+    } else if (tool === 'docs') {
+      navigate({ screen: 'docs', projectId, listId: null, nav: 'home' });
+    } else if (tool === 'schedule') {
+      navigate({ screen: 'schedule', projectId, listId: null, nav: 'home' });
+    } else {
+      navigate({ screen: 'project-hub', projectId, listId: null, nav: 'home' });
+    }
   }
 
   function handleOpenList(projectId, listId) {
@@ -192,9 +260,7 @@ export default function App() {
                 if (t.id !== todoId) return t;
                 return {
                   ...t,
-                  subtasks: (t.subtasks || []).map((s) =>
-                    s.id === subtaskId ? { ...s, done: !s.done } : s
-                  ),
+                  subtasks: toggleSubtaskInTree(t.subtasks || [], subtaskId),
                 };
               }),
             };
@@ -206,7 +272,7 @@ export default function App() {
 
   function handleAddTodo(projectId, listId, payload) {
     const newTodo = {
-      id: `todo-${Date.now()}`,
+      id: `todo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title: payload.title,
       note: '',
       done: false,
@@ -230,13 +296,15 @@ export default function App() {
     }));
   }
 
-  function handleAddSubtask(projectId, listId, todoId, payload) {
+  function handleAddSubtask(projectId, listId, todoId, payload, parentSubtaskId = null) {
+    const targetParentId = parentSubtaskId || payload.parentSubtaskId || null;
     const newSub = {
-      id: `sub-${Date.now()}`,
+      id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title: payload.title,
       done: false,
       assigneeId: payload.assigneeId || '',
       dueDate: payload.dueDate || '',
+      subtasks: [],
     };
     setWorkspace((prev) => ({
       ...prev,
@@ -251,7 +319,7 @@ export default function App() {
               ...l,
               todos: l.todos.map((t) =>
                 t.id === todoId
-                  ? { ...t, subtasks: [...(t.subtasks || []), newSub] }
+                  ? { ...t, subtasks: addSubtaskInTree(t.subtasks || [], targetParentId, newSub) }
                   : t
               ),
             };
@@ -297,12 +365,17 @@ export default function App() {
       id: projectId,
       title: payload.title,
       description: payload.description,
+      coverImage: payload.coverImage || '',
+      pinned: false,
       status: 'In Progress',
       statusTone: 'green',
       highlightType: 'tags',
       tags: [{ label: 'New Project', tone: 'neutral' }],
-      members: ['alex'],
+      members: currentUser?.id ? [currentUser.id] : [],
       activeAgo: 'Active just now',
+      docs: [],
+      folders: [],
+      scheduleEvents: [],
       lists: [
         {
           id: `kickoff-${Date.now()}`,
@@ -319,7 +392,7 @@ export default function App() {
               id: `t-${Date.now()}`,
               title: 'Define project scope & first milestone',
               done: false,
-              assigneeId: 'alex',
+              assigneeId: '',
               dueDate: 'Tomorrow',
               dueUrgent: true,
               comments: 0,
@@ -329,11 +402,193 @@ export default function App() {
         },
       ],
     };
+    setWorkspace((prev) => {
+      const pinned = prev.projects.filter((p) => p.pinned);
+      const unpinned = prev.projects.filter((p) => !p.pinned);
+      return {
+        ...prev,
+        projects: [...pinned, newProject, ...unpinned],
+      };
+    });
+    handleOpenProject(projectId, 'hub');
+  }
+
+  // Docs & Files handlers (per project)
+  function handleAddDocItem(projectId, payload) {
+    const newItem = {
+      id: `doc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      ...payload,
+    };
     setWorkspace((prev) => ({
       ...prev,
-      projects: [newProject, ...prev.projects],
+      projects: prev.projects.map((p) =>
+        p.id === projectId
+          ? { ...p, activeAgo: 'Active just now', docs: [newItem, ...(p.docs || [])] }
+          : p
+      ),
     }));
-    handleOpenProject(projectId);
+    handleNotify(
+      payload.kind === 'file'
+        ? `Uploaded "${payload.title}"`
+        : payload.kind === 'link'
+        ? `Linked "${payload.title}"`
+        : `Posted "${payload.title}"`
+    );
+  }
+
+  function handleUpdateDocItem(projectId, docId, updates) {
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) =>
+        p.id === projectId
+          ? {
+              ...p,
+              activeAgo: 'Active just now',
+              docs: (p.docs || []).map((d) => (d.id === docId ? { ...d, ...updates } : d)),
+            }
+          : p
+      ),
+    }));
+    handleNotify('Document updated');
+  }
+
+  function handleDeleteDocItem(projectId, docId) {
+    let removedTitle = '';
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => {
+        if (p.id !== projectId) return p;
+        const target = (p.docs || []).find((d) => d.id === docId);
+        if (target) removedTitle = target.title;
+        return {
+          ...p,
+          activeAgo: 'Active just now',
+          docs: (p.docs || []).filter((d) => d.id !== docId),
+        };
+      }),
+    }));
+    if (removedTitle) {
+      handleNotify(`Removed "${removedTitle}"`);
+    }
+  }
+
+  function handleReorderDocItems(projectId, nextDocs) {
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) =>
+        p.id === projectId
+          ? {
+              ...p,
+              activeAgo: 'Active just now',
+              docs: nextDocs,
+            }
+          : p
+      ),
+    }));
+  }
+
+  function handleCreateFolder(projectId, payload) {
+    const newFolder = {
+      id: `folder-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: payload.name,
+      description: payload.description || '',
+      color: payload.color || '#006946',
+      createdBy: payload.createdBy || workspace.userName || 'Alex',
+      createdAt: new Date().toISOString(),
+    };
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) =>
+        p.id === projectId
+          ? { ...p, activeAgo: 'Active just now', folders: [...(p.folders || []), newFolder] }
+          : p
+      ),
+    }));
+    handleNotify(`Created folder "${payload.name}"`);
+  }
+
+  function handleDeleteFolder(projectId, folderId) {
+    let removedName = '';
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => {
+        if (p.id !== projectId) return p;
+        const target = (p.folders || []).find((f) => f.id === folderId);
+        if (target) removedName = target.name;
+        return {
+          ...p,
+          activeAgo: 'Active just now',
+          folders: (p.folders || []).filter((f) => f.id !== folderId),
+          // Keep docs inside the deleted folder safe at root
+          docs: (p.docs || []).map((d) =>
+            d.folderId === folderId ? { ...d, folderId: null } : d
+          ),
+        };
+      }),
+    }));
+    if (removedName) {
+      handleNotify(`Deleted folder "${removedName}"`);
+    }
+  }
+
+  // Schedule handlers (per project)
+  function handleAddScheduleEvent(projectId, payload) {
+    const newEvent = {
+      id: `event-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      ...payload,
+      createdAt: new Date().toISOString(),
+    };
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) =>
+        p.id === projectId
+          ? {
+              ...p,
+              activeAgo: 'Active just now',
+              scheduleEvents: [...(p.scheduleEvents || []), newEvent],
+            }
+          : p
+      ),
+    }));
+    handleNotify(`Scheduled "${payload.title}"`);
+  }
+
+  function handleUpdateScheduleEvent(projectId, eventId, updates) {
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) =>
+        p.id === projectId
+          ? {
+              ...p,
+              activeAgo: 'Active just now',
+              scheduleEvents: (p.scheduleEvents || []).map((ev) =>
+                ev.id === eventId ? { ...ev, ...updates } : ev
+              ),
+            }
+          : p
+      ),
+    }));
+    handleNotify('Event updated');
+  }
+
+  function handleDeleteScheduleEvent(projectId, eventId) {
+    let removedTitle = '';
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => {
+        if (p.id !== projectId) return p;
+        const target = (p.scheduleEvents || []).find((ev) => ev.id === eventId);
+        if (target) removedTitle = target.title;
+        return {
+          ...p,
+          activeAgo: 'Active just now',
+          scheduleEvents: (p.scheduleEvents || []).filter((ev) => ev.id !== eventId),
+        };
+      }),
+    }));
+    if (removedTitle) {
+      handleNotify(`Removed "${removedTitle}" from Schedule`);
+    }
   }
 
   function handleNotify(message) {
@@ -469,9 +724,7 @@ export default function App() {
                 if (t.id !== todoId) return t;
                 return {
                   ...t,
-                  subtasks: (t.subtasks || []).map((s) =>
-                    s.id === subtaskId ? { ...s, ...patch } : s
-                  ),
+                  subtasks: updateSubtaskInTree(t.subtasks || [], subtaskId, patch),
                 };
               }),
             };
@@ -497,7 +750,7 @@ export default function App() {
                 if (t.id !== todoId) return t;
                 return {
                   ...t,
-                  subtasks: (t.subtasks || []).filter((s) => s.id !== subtaskId),
+                  subtasks: deleteSubtaskInTree(t.subtasks || [], subtaskId),
                 };
               }),
             };
@@ -537,6 +790,92 @@ export default function App() {
         };
       }),
     }));
+  }
+
+  function handleMoveTodo(
+    projectId,
+    sourceListId,
+    todoId,
+    targetListId,
+    targetTodoId = null,
+    position = 'before'
+  ) {
+    if (!projectId || !sourceListId || !todoId || !targetListId) return;
+    if (sourceListId === targetListId && todoId === targetTodoId) return;
+
+    const currentProject = (workspace.projects || []).find((p) => p.id === projectId);
+    const currentSourceList = (currentProject?.lists || []).find((l) => l.id === sourceListId);
+    const currentTargetList = (currentProject?.lists || []).find((l) => l.id === targetListId);
+    const currentMovingTodo = (currentSourceList?.todos || []).find((t) => t.id === todoId);
+    const movedTitle = currentMovingTodo?.title || '';
+    const targetListTitle = currentTargetList?.title || '';
+
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => {
+        if (p.id !== projectId) return p;
+        const sourceList = (p.lists || []).find((l) => l.id === sourceListId);
+        const targetList = (p.lists || []).find((l) => l.id === targetListId);
+        if (!sourceList || !targetList) return p;
+
+        const movingTodo = (sourceList.todos || []).find((t) => t.id === todoId);
+        if (!movingTodo) return p;
+
+        // Same-list reorder
+        if (sourceListId === targetListId) {
+          const withoutMoved = (sourceList.todos || []).filter((t) => t.id !== todoId);
+          let insertIdx = withoutMoved.length;
+          if (targetTodoId) {
+            const idx = withoutMoved.findIndex((t) => t.id === targetTodoId);
+            if (idx !== -1) {
+              insertIdx = position === 'after' ? idx + 1 : idx;
+            }
+          }
+          const nextTodos = [...withoutMoved];
+          nextTodos.splice(insertIdx, 0, movingTodo);
+          return {
+            ...p,
+            activeAgo: 'Active just now',
+            lists: p.lists.map((l) => (l.id === sourceListId ? { ...l, todos: nextTodos } : l)),
+          };
+        }
+
+        // Cross-list move
+        return {
+          ...p,
+          activeAgo: 'Active just now',
+          lists: p.lists.map((l) => {
+            if (l.id === sourceListId) {
+              return { ...l, todos: (l.todos || []).filter((t) => t.id !== todoId) };
+            }
+            if (l.id === targetListId) {
+              const targetTodos = [...(l.todos || [])];
+              let insertIdx = targetTodos.length;
+              if (targetTodoId) {
+                const idx = targetTodos.findIndex((t) => t.id === targetTodoId);
+                if (idx !== -1) {
+                  insertIdx = position === 'after' ? idx + 1 : idx;
+                }
+              }
+              targetTodos.splice(insertIdx, 0, movingTodo);
+              return { ...l, todos: targetTodos };
+            }
+            return l;
+          }),
+        };
+      }),
+    }));
+
+    if (sourceListId !== targetListId) {
+      setSelectedTaskRef((curr) =>
+        curr && curr.projectId === projectId && curr.todoId === todoId
+          ? { ...curr, listId: targetListId }
+          : curr
+      );
+      if (movedTitle && targetListTitle) {
+        handleNotify(`Moved "${movedTitle}" to ${targetListTitle}`);
+      }
+    }
   }
 
   function handleUpdateList(projectId, listId, updates) {
@@ -600,6 +939,80 @@ export default function App() {
       ),
     }));
     handleNotify('Project updated');
+  }
+
+  function handleTogglePinProject(projectId) {
+    const current = (workspace.projects || []).find((p) => p.id === projectId);
+    if (!current) return;
+    const nextPinned = !current.pinned;
+    setWorkspace((prev) => {
+      const target = prev.projects.find((p) => p.id === projectId);
+      if (!target) return prev;
+      const updated = { ...target, pinned: nextPinned };
+      const rest = prev.projects.filter((p) => p.id !== projectId);
+      const pinned = rest.filter((p) => p.pinned);
+      const unpinned = rest.filter((p) => !p.pinned);
+      const nextProjects = nextPinned
+        ? [...pinned, updated, ...unpinned]
+        : [...pinned, updated, ...unpinned];
+      return { ...prev, projects: nextProjects };
+    });
+    handleNotify(nextPinned ? `Pinned "${current.title}"` : `Unpinned "${current.title}"`);
+  }
+
+  function handleReorderProjects(
+    sourceProjectId,
+    targetProjectId = null,
+    position = 'before',
+    targetPinned = null
+  ) {
+    if (!sourceProjectId) return;
+    if (sourceProjectId === targetProjectId && targetPinned === null) return;
+
+    const currentSource = (workspace.projects || []).find((p) => p.id === sourceProjectId);
+    const currentTarget = targetProjectId
+      ? (workspace.projects || []).find((p) => p.id === targetProjectId)
+      : null;
+    if (!currentSource) return;
+
+    const resolvedPinned =
+      typeof targetPinned === 'boolean'
+        ? targetPinned
+        : currentTarget
+          ? Boolean(currentTarget.pinned)
+          : Boolean(currentSource.pinned);
+    const pinChanged = Boolean(currentSource.pinned) !== resolvedPinned;
+
+    setWorkspace((prev) => {
+      const moving = prev.projects.find((p) => p.id === sourceProjectId);
+      if (!moving) return prev;
+
+      const updatedMoving = { ...moving, pinned: resolvedPinned };
+      const remaining = prev.projects.filter((p) => p.id !== sourceProjectId);
+      const pinned = remaining.filter((p) => p.pinned);
+      const unpinned = remaining.filter((p) => !p.pinned);
+      const bucket = resolvedPinned ? [...pinned] : [...unpinned];
+
+      let insertIdx = bucket.length;
+      if (targetProjectId) {
+        const idx = bucket.findIndex((p) => p.id === targetProjectId);
+        if (idx !== -1) {
+          insertIdx = position === 'after' ? idx + 1 : idx;
+        }
+      }
+      bucket.splice(insertIdx, 0, updatedMoving);
+
+      return {
+        ...prev,
+        projects: resolvedPinned ? [...bucket, ...unpinned] : [...pinned, ...bucket],
+      };
+    });
+
+    if (pinChanged) {
+      handleNotify(
+        resolvedPinned ? `Pinned "${currentSource.title}"` : `Unpinned "${currentSource.title}"`
+      );
+    }
   }
 
   function handleDeleteProject(projectId) {
@@ -709,7 +1122,7 @@ export default function App() {
       name: member.name,
       email: `${member.id}@${workspace.workspaceName.toLowerCase().replace(/\s+/g, '')}.cc`,
       title: `${member.name} • Team Contributor`,
-      bio: 'Collaborating in Acme Studio Basecamp.',
+      bio: 'Collaborating in WorkBoard.',
       initials: member.initials,
       color: member.color,
       timezone: 'America/New_York (GMT-5)',
@@ -736,6 +1149,26 @@ export default function App() {
     (t) => t.id === selectedTaskRef?.todoId
   );
 
+  const orgMembers = useMemo(() => {
+    if (Array.isArray(workspace.members) && workspace.members.length > 0) {
+      return workspace.members;
+    }
+    if (currentUser && currentUser.role !== 'SUPERADMIN') {
+      return [
+        {
+          id: currentUser.id,
+          name: currentUser.name,
+          email: currentUser.email,
+          initials:
+            currentUser.initials ||
+            (currentUser.name ? currentUser.name.trim().slice(0, 2).toUpperCase() : 'U'),
+          color: currentUser.avatarColor || '#006946',
+        },
+      ];
+    }
+    return [];
+  }, [workspace.members, currentUser]);
+
   // 1. Loading Splash
   if (authChecking) {
     return (
@@ -746,10 +1179,16 @@ export default function App() {
               terrain
             </span>
           </div>
-          <p style={{ margin: 0, fontWeight: 500 }}>Connecting to TaskManager...</p>
+          <p style={{ margin: 0, fontWeight: 500, color: '#cbd5e1' }}>Connecting to WorkBoard...</p>
         </div>
       </div>
     );
+  }
+
+  function handleLogout() {
+    clearSession();
+    setCurrentUser(null);
+    navigate({ screen: 'login', projectId: null, listId: null, nav: 'login' });
   }
 
   // 2. Unauthenticated Flow (Signup or Login)
@@ -758,10 +1197,11 @@ export default function App() {
       return (
         <SignupPage
           onRegistered={(user, org) => {
-            setCurrentUser(user);
-            navigate({ screen: 'pending-approval', nav: 'pending-approval' });
+            const fullUser = user?.organization ? user : { ...user, organization: org };
+            setCurrentUser(fullUser);
+            navigate({ screen: 'pending-approval', projectId: null, listId: null, nav: 'pending-approval' });
           }}
-          onNavigateToLogin={() => navigate({ screen: 'login', nav: 'login' })}
+          onNavigateToLogin={() => navigate({ screen: 'login', projectId: null, listId: null, nav: 'login' })}
         />
       );
     }
@@ -769,41 +1209,40 @@ export default function App() {
       <LoginPage
         onLoggedIn={(user) => {
           setCurrentUser(user);
-          if (user.role === 'SUPERADMIN' || user.organization?.status === 'ACTIVE') {
-            navigate({ screen: 'dashboard', nav: 'home' });
+          if (user.role === 'SUPERADMIN') {
+            navigate({ screen: 'admin', projectId: null, listId: null, nav: 'admin' });
+          } else if (user.organization?.status === 'ACTIVE') {
+            navigate({ screen: 'dashboard', projectId: null, listId: null, nav: 'home' });
           } else {
-            navigate({ screen: 'pending-approval', nav: 'pending-approval' });
+            navigate({ screen: 'pending-approval', projectId: null, listId: null, nav: 'pending-approval' });
           }
         }}
-        onNavigateToSignup={() => navigate({ screen: 'signup', nav: 'signup' })}
+        onNavigateToSignup={() => navigate({ screen: 'signup', projectId: null, listId: null, nav: 'signup' })}
       />
     );
   }
 
-  // 3. Strict Approval Gate: Block pending organizations from workspace
-  if (currentUser.organization?.status !== 'ACTIVE' && currentUser.role !== 'SUPERADMIN') {
-    return (
-      <PendingApprovalPage
-        user={currentUser}
-        onStatusChanged={(freshUser) => {
-          setCurrentUser(freshUser);
-          navigate({ screen: 'dashboard', nav: 'home' });
-        }}
-        onLogout={() => {
-          clearSession();
-          setCurrentUser(null);
-          navigate({ screen: 'login', nav: 'login' });
-        }}
-      />
-    );
-  }
-
-  // 4. Superadmin Console Screen
-  if (route.screen === 'admin' && currentUser.role === 'SUPERADMIN') {
+  // 3. Dedicated Superadmin Portal (Admin functionalities ONLY — no project workspace access)
+  if (isSuperadmin) {
     return (
       <SuperadminPanel
         currentUser={currentUser}
-        onBackToWorkspace={() => navigate({ screen: 'dashboard', nav: 'home' })}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // 4. Strict Approval Gate: Block pending or rejected organizations from workspace
+  if (currentUser.organization?.status !== 'ACTIVE') {
+    return (
+      <PendingApprovalPage
+        user={currentUser}
+        onUserUpdated={(freshUser) => setCurrentUser(freshUser)}
+        onStatusChanged={(freshUser) => {
+          setCurrentUser(freshUser);
+          navigate({ screen: 'dashboard', projectId: null, listId: null, nav: 'home' });
+        }}
+        onLogout={handleLogout}
       />
     );
   }
@@ -818,22 +1257,20 @@ export default function App() {
       onJumpToList={handleOpenList}
       onOpenTrash={() => setTrashOpen(true)}
       onOpenProfile={(tab = 'profile') => setProfileModalState({ isOpen: true, tab })}
-      onOpenAdminPanel={() => navigate({ screen: 'admin', nav: 'admin' })}
-      onLogout={() => {
-        clearSession();
-        setCurrentUser(null);
-        navigate({ screen: 'login', nav: 'login' });
-      }}
+      onLogout={handleLogout}
       narrow={route.screen === 'list'}
     >
       {route.screen === 'dashboard' && (
         <ProjectsDashboard
           workspace={workspace}
+          members={orgMembers}
           onOpenProject={handleOpenProject}
           onOpenLaunchChecklist={handleOpenLaunchChecklist}
           onCreateProject={handleCreateProject}
           onUpdateProject={handleUpdateProject}
           onDeleteProject={handleDeleteProject}
+          onTogglePinProject={handleTogglePinProject}
+          onReorderProjects={handleReorderProjects}
           onSelectNav={handleSelectNav}
         />
       )}
@@ -842,36 +1279,135 @@ export default function App() {
         <MonthlyRoutineChecklist onNavigate={(path) => handleSelectNav(path || 'home')} />
       )}
 
-      {route.screen === 'cards' && activeProject && (
-        <TodosCardsView
+      {route.screen === 'project-hub' && activeProject && (
+        <ProjectHubView
           project={activeProject}
+          members={orgMembers}
           onBackHome={() => handleSelectNav('home')}
+          onSelectTool={(tool) => handleOpenProject(activeProject.id, tool)}
           onOpenList={(listId) => handleOpenList(activeProject.id, listId)}
-          onToggleTodo={handleToggleTodo}
-          onAddTodo={handleAddTodo}
-          onCreateList={handleCreateList}
-          onUpdateList={handleUpdateList}
-          onDeleteList={handleDeleteList}
-          onOpenTaskDetail={handleOpenTaskDetail}
         />
       )}
 
+      {route.screen === 'cards' && activeProject && (
+        <>
+          <ProjectToolBar
+            project={activeProject}
+            activeTool="todos"
+            onBackHome={() => handleSelectNav('home')}
+            onSelectTool={(tool) => handleOpenProject(activeProject.id, tool)}
+          />
+          <TodosCardsView
+            project={activeProject}
+            members={orgMembers}
+            onBackHome={() => handleOpenProject(activeProject.id, 'hub')}
+            onOpenList={(listId) => handleOpenList(activeProject.id, listId)}
+            onToggleTodo={handleToggleTodo}
+            onToggleSubtask={handleToggleSubtask}
+            onAddTodo={handleAddTodo}
+            onAddSubtask={handleAddSubtask}
+            onUpdateSubtask={handleUpdateSubtask}
+            onDeleteTodo={handleDeleteTask}
+            onDeleteSubtask={handleDeleteSubtask}
+            onMoveTodo={handleMoveTodo}
+            onCreateList={handleCreateList}
+            onUpdateList={handleUpdateList}
+            onDeleteList={handleDeleteList}
+            onOpenTaskDetail={handleOpenTaskDetail}
+          />
+        </>
+      )}
+
+      {route.screen === 'docs' && activeProject && (
+        <>
+          <ProjectToolBar
+            project={activeProject}
+            activeTool="docs"
+            onBackHome={() => handleSelectNav('home')}
+            onSelectTool={(tool) => handleOpenProject(activeProject.id, tool)}
+          />
+          <ProjectDocsView
+            project={activeProject}
+            currentUser={currentUser}
+            onAddDocItem={handleAddDocItem}
+            onUpdateDocItem={handleUpdateDocItem}
+            onDeleteDocItem={handleDeleteDocItem}
+            onCreateFolder={handleCreateFolder}
+            onDeleteFolder={handleDeleteFolder}
+            onNotify={handleNotify}
+            onReorderDocItems={handleReorderDocItems}
+            onOpenDoc={(docId) => navigate({ screen: 'doc-detail', projectId: activeProject.id, docId, nav: 'home' })}
+            onWriteDoc={() => navigate({ screen: 'doc-edit', projectId: activeProject.id, docId: 'new', nav: 'home' })}
+          />
+        </>
+      )}
+
+      {(route.screen === 'doc-detail' || route.screen === 'doc-edit') && activeProject && (
+        <>
+          <ProjectToolBar
+            project={activeProject}
+            activeTool="docs"
+            onBackHome={() => handleSelectNav('home')}
+            onSelectTool={(tool) => handleOpenProject(activeProject.id, tool)}
+          />
+          <ProjectDocFullView
+            project={activeProject}
+            docId={route.docId}
+            currentUser={currentUser}
+            onBackToDocs={() => navigate({ screen: 'docs', projectId: activeProject.id, listId: null, nav: 'home' })}
+            onAddDocItem={handleAddDocItem}
+            onUpdateDocItem={handleUpdateDocItem}
+            onDeleteDocItem={handleDeleteDocItem}
+            onNotify={handleNotify}
+          />
+        </>
+      )}
+
+      {route.screen === 'schedule' && activeProject && (
+        <>
+          <ProjectToolBar
+            project={activeProject}
+            activeTool="schedule"
+            onBackHome={() => handleSelectNav('home')}
+            onSelectTool={(tool) => handleOpenProject(activeProject.id, tool)}
+          />
+          <ProjectScheduleView
+            project={activeProject}
+            members={orgMembers}
+            onAddEvent={handleAddScheduleEvent}
+            onUpdateEvent={handleUpdateScheduleEvent}
+            onDeleteEvent={handleDeleteScheduleEvent}
+            onOpenTaskDetail={handleOpenTaskDetail}
+          />
+        </>
+      )}
+
       {route.screen === 'list' && activeProject && activeList && (
-        <TodosListView
-          project={activeProject}
-          list={activeList}
-          onBackHome={() => handleSelectNav('home')}
-          onBackToCards={() => handleOpenProject(activeProject.id)}
-          onToggleTodo={handleToggleTodo}
-          onToggleSubtask={handleToggleSubtask}
-          onAddTodo={handleAddTodo}
-          onAddSubtask={handleAddSubtask}
-          onReorderTodos={handleReorderTodos}
-          onOpenTaskDetail={handleOpenTaskDetail}
-          onDeleteTodo={handleDeleteTask}
-          onDeleteSubtask={handleDeleteSubtask}
-          onNotify={handleNotify}
-        />
+        <>
+          <ProjectToolBar
+            project={activeProject}
+            activeTool="todos"
+            onBackHome={() => handleSelectNav('home')}
+            onSelectTool={(tool) => handleOpenProject(activeProject.id, tool)}
+          />
+          <TodosListView
+            project={activeProject}
+            list={activeList}
+            members={orgMembers}
+            onBackHome={() => handleSelectNav('home')}
+            onBackToCards={() => handleOpenProject(activeProject.id, 'todos')}
+            onToggleTodo={handleToggleTodo}
+            onToggleSubtask={handleToggleSubtask}
+            onAddTodo={handleAddTodo}
+            onAddSubtask={handleAddSubtask}
+            onReorderTodos={handleReorderTodos}
+            onMoveTodo={handleMoveTodo}
+            onOpenTaskDetail={handleOpenTaskDetail}
+            onDeleteTodo={handleDeleteTask}
+            onDeleteSubtask={handleDeleteSubtask}
+            onNotify={handleNotify}
+          />
+        </>
       )}
 
       {route.screen === 'secondary' && (
@@ -904,6 +1440,11 @@ export default function App() {
         projectId={selectedTaskRef?.projectId}
         listId={selectedTaskRef?.listId}
         task={selectedTask}
+        members={orgMembers}
+        lists={
+          (workspace.projects.find((p) => p.id === selectedTaskRef?.projectId)?.lists || [])
+        }
+        onMoveTask={handleMoveTodo}
         onClose={() => setSelectedTaskRef(null)}
         onUpdateTask={handleUpdateTask}
         onDeleteTask={handleDeleteTask}

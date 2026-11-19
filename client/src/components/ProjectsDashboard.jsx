@@ -1,10 +1,14 @@
-import { useState } from 'react';
-import { HQ_TOOLS, TEAM_MEMBERS } from '../data/seedData.js';
-import { countProjectTodos } from '../services/taskApi.js';
+import { useEffect, useRef, useState } from 'react';
+import { HQ_TOOLS } from '../data/seedData.js';
+import {
+  countProjectDocs,
+  countProjectSchedule,
+  countProjectTodos,
+} from '../services/taskApi.js';
 
 function HillChartSvg() {
   return (
-    <svg viewBox="0 0 260 44" style={{ width: '100%', height: 40, overflow: 'visible' }}>
+    <svg viewBox="0 0 260 44" style={{ width: '100%', height: 24, overflow: 'visible' }}>
       <line x1="8" y1="36" x2="252" y2="36" stroke="#bec9c0" strokeWidth="1" strokeDasharray="3 3" />
       <path
         d="M 12 36 C 65 36, 92 8, 130 8 C 168 8, 195 36, 248 36"
@@ -28,11 +32,14 @@ const PRESET_COVERS = [
 
 export function ProjectsDashboard({
   workspace,
+  members: orgMembers = [],
   onOpenProject,
   onOpenLaunchChecklist,
   onCreateProject,
   onUpdateProject,
   onDeleteProject,
+  onTogglePinProject,
+  onReorderProjects,
   onSelectNav,
 }) {
   const [viewMode, setViewMode] = useState('grid');
@@ -52,14 +59,163 @@ export function ProjectsDashboard({
   });
   const [editingImageProject, setEditingImageProject] = useState(null);
   const [editImageUrl, setEditImageUrl] = useState('');
+  const [draggedProjectId, setDraggedProjectId] = useState(null);
+  const [dropTarget, setDropTarget] = useState(null);
+  const [dropSection, setDropSection] = useState(null);
+  const [justMovedProjectId, setJustMovedProjectId] = useState(null);
+  const draggedProjectIdRef = useRef(null);
+  const justDraggedRef = useRef(false);
+  const movePulseTimerRef = useRef(null);
 
-  const featuredProject = workspace.projects[0];
+  const allProjects = workspace.projects || [];
+  const pinnedProjects = allProjects.filter((p) => p.pinned);
+  const unpinnedProjects = allProjects.filter((p) => !p.pinned);
+  const orderedProjects = [...pinnedProjects, ...unpinnedProjects];
+
+  const featuredProject = orderedProjects[0];
   const featuredPending = featuredProject
     ? featuredProject.lists.reduce(
         (acc, list) => acc + list.todos.filter((t) => !t.done).length,
         0
       )
     : 0;
+
+  useEffect(() => {
+    function handleDocumentClick() {
+      setOpenMenuProjectId(null);
+    }
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        setOpenMenuProjectId(null);
+        setShowNewModal(false);
+        setProjectToDelete(null);
+        setEditingImageProject(null);
+        setEditingProject(null);
+      }
+    }
+    document.addEventListener('click', handleDocumentClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('click', handleDocumentClick);
+      document.removeEventListener('keydown', handleKeyDown);
+      if (movePulseTimerRef.current) clearTimeout(movePulseTimerRef.current);
+    };
+  }, []);
+
+  function pulseMovedProject(projectId) {
+    setJustMovedProjectId(projectId);
+    if (movePulseTimerRef.current) clearTimeout(movePulseTimerRef.current);
+    movePulseTimerRef.current = setTimeout(() => {
+      setJustMovedProjectId(null);
+    }, 650);
+  }
+
+  function clearDragState() {
+    draggedProjectIdRef.current = null;
+    setDraggedProjectId(null);
+    setDropTarget(null);
+    setDropSection(null);
+  }
+
+  function handleProjectDragStart(e, projectId) {
+    if (e.target?.closest?.('input, textarea, select, .dropdown-menu')) {
+      e.preventDefault();
+      return;
+    }
+    setOpenMenuProjectId(null);
+    draggedProjectIdRef.current = projectId;
+    setDraggedProjectId(projectId);
+    justDraggedRef.current = true;
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', projectId);
+    }
+  }
+
+  function computeDropPosition(e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (viewMode === 'list') {
+      return e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+    }
+    return e.clientX < rect.left + rect.width / 2 ? 'before' : 'after';
+  }
+
+  function handleProjectDragOver(e, targetProjectId) {
+    const activeDragId = draggedProjectIdRef.current || draggedProjectId;
+    if (!activeDragId) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    setDropSection(null);
+    if (activeDragId === targetProjectId) {
+      if (dropTarget) setDropTarget(null);
+      return;
+    }
+    const position = computeDropPosition(e);
+    if (!dropTarget || dropTarget.projectId !== targetProjectId || dropTarget.position !== position) {
+      setDropTarget({ projectId: targetProjectId, position });
+    }
+  }
+
+  function handleProjectDrop(e, targetProject) {
+    e.preventDefault();
+    e.stopPropagation();
+    const sourceId =
+      draggedProjectIdRef.current || draggedProjectId || e.dataTransfer?.getData('text/plain');
+    const position = computeDropPosition(e);
+    clearDragState();
+    setTimeout(() => {
+      justDraggedRef.current = false;
+    }, 0);
+    if (!sourceId || sourceId === targetProject.id) return;
+    onReorderProjects?.(sourceId, targetProject.id, position, Boolean(targetProject.pinned));
+    pulseMovedProject(sourceId);
+  }
+
+  function handleSectionDragOver(e, sectionKey) {
+    const activeDragId = draggedProjectIdRef.current || draggedProjectId;
+    if (!activeDragId) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    if (dropSection !== sectionKey) setDropSection(sectionKey);
+  }
+
+  function handleSectionDrop(e, targetPinned) {
+    const activeDragId =
+      draggedProjectIdRef.current || draggedProjectId || e.dataTransfer?.getData('text/plain');
+    if (!activeDragId) return;
+    e.preventDefault();
+    clearDragState();
+    setTimeout(() => {
+      justDraggedRef.current = false;
+    }, 0);
+    onReorderProjects?.(activeDragId, null, 'after', targetPinned);
+    pulseMovedProject(activeDragId);
+  }
+
+  function handleProjectDragEnd() {
+    clearDragState();
+    setTimeout(() => {
+      justDraggedRef.current = false;
+    }, 60);
+  }
+
+  function handleReorderKeyDown(e, project, groupList) {
+    const isPrev = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+    const isNext = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+    if (!isPrev && !isNext) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const idx = groupList.findIndex((p) => p.id === project.id);
+    if (idx === -1) return;
+    if (isPrev && idx > 0) {
+      onReorderProjects?.(project.id, groupList[idx - 1].id, 'before', Boolean(project.pinned));
+      pulseMovedProject(project.id);
+    } else if (isNext && idx < groupList.length - 1) {
+      onReorderProjects?.(project.id, groupList[idx + 1].id, 'after', Boolean(project.pinned));
+      pulseMovedProject(project.id);
+    }
+  }
 
   function handleCreateSubmit(e) {
     e.preventDefault();
@@ -115,6 +271,396 @@ export function ProjectsDashboard({
       coverImage: editProjectForm.coverImage.trim(),
     });
     setEditingProject(null);
+  }
+
+  function renderProjectCard(project, groupList) {
+    const stats = countProjectTodos(project);
+    const docStats = countProjectDocs(project);
+    const schedStats = countProjectSchedule(project);
+    const members = (project.members || [])
+      .map((id) => orgMembers.find((m) => m.id === id))
+      .filter(Boolean);
+    const visibleMembers = members.slice(0, 3);
+    const extraCount = Math.max(0, members.length - 3);
+    const isDragging = draggedProjectId === project.id;
+    const isDropBefore =
+      dropTarget?.projectId === project.id && dropTarget?.position === 'before';
+    const isDropAfter =
+      dropTarget?.projectId === project.id && dropTarget?.position === 'after';
+    const isJustMoved = justMovedProjectId === project.id;
+    const canDrag = allProjects.length > 1;
+
+    let cardClass = 'project-card';
+    if (project.pinned) cardClass += ' is-pinned';
+    if (openMenuProjectId === project.id) cardClass += ' is-menu-open';
+    if (isDragging) cardClass += ' is-dragging';
+    if (isDropBefore) cardClass += viewMode === 'list' ? ' drop-before-row' : ' drop-before-col';
+    if (isDropAfter) cardClass += viewMode === 'list' ? ' drop-after-row' : ' drop-after-col';
+    if (isJustMoved) cardClass += ' is-just-moved';
+
+    return (
+      <article
+        key={project.id}
+        className={cardClass}
+        draggable={canDrag}
+        tabIndex={0}
+        onDragStart={(e) => handleProjectDragStart(e, project.id)}
+        onDragOver={(e) => handleProjectDragOver(e, project.id)}
+        onDrop={(e) => handleProjectDrop(e, project)}
+        onDragEnd={handleProjectDragEnd}
+        onClick={() => {
+          if (justDraggedRef.current) return;
+          onOpenProject(project.id, 'hub');
+        }}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onOpenProject(project.id, 'hub');
+          }
+        }}
+      >
+        <div className="project-card-main">
+          {project.coverImage && (
+            <div className="project-card-cover">
+              <img
+                src={project.coverImage}
+                alt={`${project.title} cover`}
+                loading="lazy"
+                draggable={false}
+              />
+            </div>
+          )}
+
+          <div className="project-card-head">
+            <div className="project-card-head-left">
+              {canDrag && (
+                <button
+                  type="button"
+                  className="project-drag-handle"
+                  title="Drag to reorder (or press arrow keys)"
+                  aria-label={`Reorder ${project.title}. Drag or use arrow keys.`}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => handleReorderKeyDown(e, project, groupList)}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                    drag_indicator
+                  </span>
+                </button>
+              )}
+              <span className={`status-badge ${project.statusTone || 'green'}`}>
+                <span className="status-dot" />
+                {project.status}
+              </span>
+            </div>
+
+            <div className="project-card-actions" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className={`project-pin-btn ${project.pinned ? 'is-pinned' : ''}`}
+                title={project.pinned ? 'Unpin project' : 'Pin project to top'}
+                aria-label={project.pinned ? `Unpin ${project.title}` : `Pin ${project.title}`}
+                aria-pressed={Boolean(project.pinned)}
+                onClick={() => {
+                  setOpenMenuProjectId(null);
+                  onTogglePinProject?.(project.id);
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  push_pin
+                </span>
+              </button>
+
+              <div style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  className="project-menu-btn"
+                  title="Project options"
+                  aria-label={`Options for ${project.title}`}
+                  aria-expanded={openMenuProjectId === project.id}
+                  onClick={() =>
+                    setOpenMenuProjectId((id) => (id === project.id ? null : project.id))
+                  }
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                    more_horiz
+                  </span>
+                </button>
+
+                {openMenuProjectId === project.id && (
+                  <div
+                    className="dropdown-menu"
+                    style={{
+                      position: 'absolute',
+                      right: 0,
+                      top: '100%',
+                      minWidth: 195,
+                      zIndex: 25,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => {
+                        setOpenMenuProjectId(null);
+                        onOpenProject(project.id, 'hub');
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                        open_in_new
+                      </span>
+                      Open Project Hub
+                    </button>
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => {
+                        setOpenMenuProjectId(null);
+                        onTogglePinProject?.(project.id);
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                        push_pin
+                      </span>
+                      {project.pinned ? 'Unpin Project' : 'Pin to Top'}
+                    </button>
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => {
+                        setOpenMenuProjectId(null);
+                        onOpenProject(project.id, 'todos');
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                        checklist
+                      </span>
+                      To-dos
+                    </button>
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => {
+                        setOpenMenuProjectId(null);
+                        onOpenProject(project.id, 'docs');
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                        folder_open
+                      </span>
+                      Docs &amp; Files
+                    </button>
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => {
+                        setOpenMenuProjectId(null);
+                        onOpenProject(project.id, 'schedule');
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                        calendar_month
+                      </span>
+                      Schedule
+                    </button>
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => {
+                        setOpenMenuProjectId(null);
+                        openEditProjectModal(project);
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                        edit
+                      </span>
+                      Edit Project Details
+                    </button>
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => {
+                        setOpenMenuProjectId(null);
+                        setEditingImageProject(project);
+                        setEditImageUrl(project.coverImage || '');
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                        image
+                      </span>
+                      {project.coverImage ? 'Change Cover Image' : 'Add Cover Image'}
+                    </button>
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      style={{ color: 'var(--error)' }}
+                      onClick={() => {
+                        setOpenMenuProjectId(null);
+                        setProjectToDelete(project);
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                        delete
+                      </span>
+                      Move to Trash (30 days)
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <h3 className="project-title" title={project.title}>
+            {project.title}
+          </h3>
+          <p className="project-desc" title={project.description}>
+            {project.description}
+          </p>
+
+          {project.highlightType === 'hill' && (
+            <div className="project-highlight-box compact">
+              <div className="hill-labels">
+                <span>Figuring it out</span>
+                <span className="center">Hill Chart</span>
+                <span>Getting it done</span>
+              </div>
+              <HillChartSvg />
+            </div>
+          )}
+
+          {project.highlightType === 'quote' && (
+            <div className="project-highlight-box compact project-highlight-quote">
+              <span
+                className="material-symbols-outlined"
+                style={{ color: 'var(--outline)', fontSize: 15, flexShrink: 0, marginTop: 1 }}
+              >
+                chat_bubble_outline
+              </span>
+              <div style={{ minWidth: 0 }}>
+                {project.highlightAuthor && (
+                  <div className="project-highlight-meta">{project.highlightAuthor}</div>
+                )}
+                <div className="project-highlight-text">{project.highlightText}</div>
+              </div>
+            </div>
+          )}
+
+          {project.highlightType === 'tags' && (project.tags || []).length > 0 && (
+            <div className="project-tags-row">
+              {(project.tags || []).slice(0, 3).map((tag) => (
+                <span
+                  key={tag.label}
+                  className={`tag-chip ${tag.tone === 'amber' ? 'amber' : ''}`}
+                >
+                  {tag.label}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {project.highlightType === 'stat' && (
+            <div className="project-highlight-box compact project-highlight-stat">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                <span
+                  className="material-symbols-outlined"
+                  style={{ color: 'var(--primary)', fontSize: 16, flexShrink: 0 }}
+                >
+                  {project.highlightIcon || 'insights'}
+                </span>
+                <span className="project-highlight-text">{project.highlightText}</span>
+              </div>
+              {project.highlightMeta && (
+                <span className="project-highlight-meta" style={{ flexShrink: 0 }}>
+                  {project.highlightMeta}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="project-card-bottom">
+          <div className="project-progress-block">
+            <div className="progress-meta">
+              <span>To-dos</span>
+              <span className="tabular-nums">
+                {stats.done}/{stats.total} ({stats.pct}%)
+              </span>
+            </div>
+            <div className="progress-track">
+              <div
+                className={`progress-fill ${project.statusTone === 'amber' ? 'amber' : ''}`}
+                style={{ width: `${stats.pct}%` }}
+              />
+            </div>
+          </div>
+
+          <div
+            className="project-card-tools"
+            onClick={(e) => e.stopPropagation()}
+            role="group"
+            aria-label={`${project.title} tools`}
+          >
+            <button
+              type="button"
+              className="project-card-tool-btn"
+              onClick={() => onOpenProject(project.id, 'todos')}
+              title="Open To-dos"
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
+                checklist
+              </span>
+              <span>To-dos</span>
+              <span className="project-card-tool-count tabular-nums">{stats.total}</span>
+            </button>
+
+            <button
+              type="button"
+              className="project-card-tool-btn"
+              onClick={() => onOpenProject(project.id, 'docs')}
+              title="Open Docs & Files"
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
+                folder_open
+              </span>
+              <span>Docs</span>
+              <span className="project-card-tool-count tabular-nums">{docStats.total}</span>
+            </button>
+
+            <button
+              type="button"
+              className="project-card-tool-btn"
+              onClick={() => onOpenProject(project.id, 'schedule')}
+              title="Open Schedule"
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
+                calendar_month
+              </span>
+              <span>Schedule</span>
+              <span className="project-card-tool-count tabular-nums">
+                {schedStats.upcoming + schedStats.datedTodos}
+              </span>
+            </button>
+          </div>
+
+          <div className="project-card-foot">
+            <div className="avatar-stack">
+              {visibleMembers.map((m) => (
+                <span
+                  key={m.id}
+                  className="mini-avatar"
+                  style={{ background: m.color }}
+                  title={m.name}
+                >
+                  {m.initials}
+                </span>
+              ))}
+              {extraCount > 0 && <span className="mini-avatar more">+{extraCount}</span>}
+            </div>
+            <span className="active-ago">{project.activeAgo}</span>
+          </div>
+        </div>
+      </article>
+    );
   }
 
   return (
@@ -240,325 +786,114 @@ export function ProjectsDashboard({
       <div className="section-bar">
         <div className="section-title-group">
           <h2>Teams &amp; Projects</h2>
-          <span className="pill-tag">{workspace.projects.length} active</span>
+          <span className="pill-tag tabular-nums">{allProjects.length} active</span>
+          {pinnedProjects.length > 0 && (
+            <span className="pill-tag pill-tag-pinned tabular-nums">
+              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
+                push_pin
+              </span>
+              {pinnedProjects.length} pinned
+            </span>
+          )}
         </div>
 
-        <div className="segmented-toggle" role="group" aria-label="Project layout">
-          <button
-            type="button"
-            className={`segmented-btn ${viewMode === 'grid' ? 'active' : ''}`}
-            onClick={() => setViewMode('grid')}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-              grid_view
+        <div className="section-bar-controls">
+          {allProjects.length > 1 && (
+            <span className="projects-reorder-hint">
+              <span className="material-symbols-outlined" style={{ fontSize: 14 }}>
+                drag_indicator
+              </span>
+              Drag to reorder
             </span>
-          </button>
-          <button
-            type="button"
-            className={`segmented-btn ${viewMode === 'list' ? 'active' : ''}`}
-            onClick={() => setViewMode('list')}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-              view_list
-            </span>
-          </button>
+          )}
+          <div className="segmented-toggle" role="group" aria-label="Project layout">
+            <button
+              type="button"
+              className={`segmented-btn ${viewMode === 'grid' ? 'active' : ''}`}
+              onClick={() => setViewMode('grid')}
+              aria-label="Grid view"
+              aria-pressed={viewMode === 'grid'}
+              title="Compact grid view"
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                grid_view
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`segmented-btn ${viewMode === 'list' ? 'active' : ''}`}
+              onClick={() => setViewMode('list')}
+              aria-label="List view"
+              aria-pressed={viewMode === 'list'}
+              title="Compact list view"
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                view_list
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <section className={viewMode === 'grid' ? 'projects-grid' : 'projects-list-stack'}>
-        {workspace.projects.map((project) => {
-          const stats = countProjectTodos(project);
-          const members = (project.members || [])
-            .map((id) => TEAM_MEMBERS.find((m) => m.id === id))
-            .filter(Boolean);
-          const visibleMembers = members.slice(0, 3);
-          const extraCount = Math.max(0, members.length - 3);
-
-          return (
-            <article
-              key={project.id}
-              className="project-card"
-              onClick={() => onOpenProject(project.id)}
-            >
-              <div>
-                {project.coverImage && (
-                  <div
-                    style={{
-                      width: '100%',
-                      height: 120,
-                      borderRadius: 12,
-                      overflow: 'hidden',
-                      marginBottom: 14,
-                      position: 'relative',
-                      background: 'var(--surface-container)',
-                    }}
-                  >
-                    <img
-                      src={project.coverImage}
-                      alt={`${project.title} cover`}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        display: 'block',
-                      }}
-                      loading="lazy"
-                    />
-                  </div>
-                )}
-
-                <div className="project-card-head" style={{ position: 'relative' }}>
-                  <span className={`status-badge ${project.statusTone || 'green'}`}>
-                    <span className="status-dot" />
-                    {project.status}
-                  </span>
-
-                  <div style={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className="btn-icon"
-                      style={{ padding: 4, borderRadius: 6 }}
-                      title="Project options"
-                      aria-label={`Options for ${project.title}`}
-                      onClick={() =>
-                        setOpenMenuProjectId((id) => (id === project.id ? null : project.id))
-                      }
-                    >
-                      <span
-                        className="material-symbols-outlined"
-                        style={{ color: 'var(--outline)', fontSize: 18 }}
-                      >
-                        more_horiz
-                      </span>
-                    </button>
-
-                    {openMenuProjectId === project.id && (
-                      <div
-                        className="dropdown-menu"
-                        style={{
-                          position: 'absolute',
-                          right: 0,
-                          top: '100%',
-                          minWidth: 195,
-                          zIndex: 25,
-                        }}
-                      >
-                        <button
-                          type="button"
-                          className="dropdown-item"
-                          onClick={() => {
-                            setOpenMenuProjectId(null);
-                            onOpenProject(project.id);
-                          }}
-                        >
-                          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                            open_in_new
-                          </span>
-                          Open Project
-                        </button>
-                        <button
-                          type="button"
-                          className="dropdown-item"
-                          onClick={() => {
-                            setOpenMenuProjectId(null);
-                            openEditProjectModal(project);
-                          }}
-                        >
-                          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                            edit
-                          </span>
-                          Edit Project Details
-                        </button>
-                        <button
-                          type="button"
-                          className="dropdown-item"
-                          onClick={() => {
-                            setOpenMenuProjectId(null);
-                            setEditingImageProject(project);
-                            setEditImageUrl(project.coverImage || '');
-                          }}
-                        >
-                          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                            image
-                          </span>
-                          {project.coverImage ? 'Change Cover Image' : 'Add Cover Image'}
-                        </button>
-                        <button
-                          type="button"
-                          className="dropdown-item"
-                          style={{ color: 'var(--error)' }}
-                          onClick={() => {
-                            setOpenMenuProjectId(null);
-                            setProjectToDelete(project);
-                          }}
-                        >
-                          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                            delete
-                          </span>
-                          Move to Trash (30 days)
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <h3 className="project-title">{project.title}</h3>
-                <p className="project-desc">{project.description}</p>
-
-                {project.highlightType === 'hill' && (
-                  <div className="project-highlight-box">
-                    <div className="hill-labels">
-                      <span>Figuring it out</span>
-                      <span className="center">Hill Chart</span>
-                      <span>Getting it done</span>
-                    </div>
-                    <HillChartSvg />
-                  </div>
-                )}
-
-                {project.highlightType === 'quote' && (
-                  <div
-                    className="project-highlight-box"
-                    style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}
-                  >
-                    <span
-                      className="material-symbols-outlined"
-                      style={{ color: 'var(--outline)', fontSize: 18, marginTop: 2 }}
-                    >
-                      chat_bubble_outline
-                    </span>
-                    <div>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--outline)' }}>
-                        {project.highlightAuthor}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.8rem',
-                          fontWeight: 500,
-                          color: 'var(--on-surface)',
-                          marginTop: 2,
-                        }}
-                      >
-                        {project.highlightText}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {project.highlightType === 'tags' && (
-                  <div className="project-tags-row">
-                    {(project.tags || []).map((tag) => (
-                      <span
-                        key={tag.label}
-                        className={`tag-chip ${tag.tone === 'amber' ? 'amber' : ''}`}
-                      >
-                        {tag.label}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {project.highlightType === 'stat' && (
-                  <div
-                    className="project-highlight-box"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 10,
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span
-                        className="material-symbols-outlined"
-                        style={{ color: 'var(--primary)', fontSize: 19 }}
-                      >
-                        {project.highlightIcon || 'insights'}
-                      </span>
-                      <div>
-                        {project.highlightKicker && (
-                          <div style={{ fontSize: '0.7rem', color: 'var(--outline)' }}>
-                            {project.highlightKicker}
-                          </div>
-                        )}
-                        <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>
-                          {project.highlightText}
-                        </div>
-                      </div>
-                    </div>
-                    {project.highlightMeta && (
-                      <span style={{ fontSize: '0.72rem', color: 'var(--outline)' }}>
-                        {project.highlightMeta}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <div className="progress-meta">
-                  <span>To-dos</span>
-                  <span>
-                    {stats.done} of {stats.total} done ({stats.pct}%)
-                  </span>
-                </div>
-                <div className="progress-track">
-                  <div
-                    className={`progress-fill ${
-                      project.statusTone === 'amber' ? 'amber' : ''
-                    }`}
-                    style={{ width: `${stats.pct}%` }}
-                  />
-                </div>
-
-                <div className="project-card-foot">
-                  <div className="avatar-stack">
-                    {visibleMembers.map((m) => (
-                      <span
-                        key={m.id}
-                        className="mini-avatar"
-                        style={{ background: m.color }}
-                        title={m.name}
-                      >
-                        {m.initials}
-                      </span>
-                    ))}
-                    {extraCount > 0 && (
-                      <span className="mini-avatar more">+{extraCount}</span>
-                    )}
-                  </div>
-                  <span className="active-ago">{project.activeAgo}</span>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-
-        <button
-          type="button"
-          className="new-project-card"
-          onClick={() => setShowNewModal(true)}
-        >
-          <div className="plus-circle">
-            <span className="material-symbols-outlined" style={{ fontSize: 22 }}>
-              add
+      {pinnedProjects.length > 0 && (
+        <div className="projects-group-block">
+          <div className="projects-group-label">
+            <span className="material-symbols-outlined" style={{ fontSize: 14, color: 'var(--primary)' }}>
+              push_pin
             </span>
+            <span>Pinned</span>
+            <span className="projects-group-count tabular-nums">{pinnedProjects.length}</span>
           </div>
-          <div className="serif" style={{ fontSize: '1.15rem', fontWeight: 500 }}>
-            Make a new project
-          </div>
-          <p
-            style={{
-              margin: '6px 0 0',
-              fontSize: '0.8rem',
-              color: 'var(--outline)',
-              maxWidth: 220,
-            }}
+          <section
+            className={`${viewMode === 'grid' ? 'projects-grid' : 'projects-list-stack'} ${
+              dropSection === 'pinned' ? 'is-section-drop-target' : ''
+            }`}
+            aria-label="Pinned projects"
+            onDragOver={(e) => handleSectionDragOver(e, 'pinned')}
+            onDrop={(e) => handleSectionDrop(e, true)}
           >
-            Set up message boards, to-dos, and shared file vaults.
-          </p>
-        </button>
-      </section>
+            {pinnedProjects.map((project) => renderProjectCard(project, pinnedProjects))}
+          </section>
+        </div>
+      )}
+
+      <div className="projects-group-block">
+        {pinnedProjects.length > 0 && (
+          <div className="projects-group-label">
+            <span>All Other Projects</span>
+            <span className="projects-group-count tabular-nums">{unpinnedProjects.length}</span>
+          </div>
+        )}
+
+        <section
+          className={`${viewMode === 'grid' ? 'projects-grid' : 'projects-list-stack'} ${
+            dropSection === 'unpinned' ? 'is-section-drop-target' : ''
+          }`}
+          aria-label={pinnedProjects.length > 0 ? 'Other projects' : 'Teams and projects'}
+          onDragOver={(e) => handleSectionDragOver(e, 'unpinned')}
+          onDrop={(e) => handleSectionDrop(e, false)}
+        >
+          {unpinnedProjects.map((project) => renderProjectCard(project, unpinnedProjects))}
+
+          <button
+            type="button"
+            className={`new-project-card ${viewMode === 'list' ? 'is-list-mode' : ''}`}
+            onClick={() => setShowNewModal(true)}
+          >
+            <div className="plus-circle">
+              <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                add
+              </span>
+            </div>
+            <div className="new-project-card-copy">
+              <div className="serif new-project-card-title">Make a new project</div>
+              <p className="new-project-card-sub">
+                Message boards, to-dos, and shared file vaults.
+              </p>
+            </div>
+          </button>
+        </section>
+      </div>
 
       {/* Jump Directly to Work Banner */}
       {featuredProject && (
@@ -614,7 +949,7 @@ export function ProjectsDashboard({
             <button
               type="button"
               className="btn btn-soft btn-sm"
-              onClick={() => onOpenProject(featuredProject.id)}
+              onClick={() => onOpenProject(featuredProject.id, 'todos')}
             >
               <span>Open To-dos</span>
               <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
