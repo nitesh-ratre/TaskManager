@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { signupOrganization } from '../services/taskApi.js';
-import { PixelMagnet } from './PixelMagnet.jsx';
+import { AuthBrandShowcase } from './AuthBrandShowcase.jsx';
 
 export function SignupPage({ onRegistered, onNavigateToLogin }) {
   const [orgName, setOrgName] = useState('');
@@ -56,32 +56,11 @@ export function SignupPage({ onRegistered, onNavigateToLogin }) {
   }
 
   return (
-    <PixelMagnet
-      className="auth-page-container"
-      height="100dvh"
-      backgroundColor="transparent"
-      color="#16a34a"
-      hotColor="#bbf7d0"
-      count={52}
-      seed={2}
-      resolution={210}
-      flow="contract"
-      speed={0.95}
-      spread={0.9}
-      sizeSpread={1.0}
-      falloff={1.05}
-      falloffCurve={0.5}
-      blendMode="additive"
-      opacity={0.9}
-      cursorInteraction={true}
-      follow={10.5}
-      velocityActivation={true}
-      velocityScale={1.4}
-      idleStrength={0.28}
-      decay={1.2}
-    >
-      <div className="auth-card auth-card-wide">
-        {/* Minimalist Segmented Pill Toggle */}
+    <div className="auth-split-shell">
+      <AuthBrandShowcase mode="auth" />
+      <main className="auth-split-main">
+        <div className="auth-card auth-card-wide auth-card-porcelain">
+          {/* Minimalist Segmented Pill Toggle */}
         <div className="auth-mode-switcher">
           <button
             type="button"
@@ -294,6 +273,7 @@ export function SignupPage({ onRegistered, onNavigateToLogin }) {
           </button>
         </div>
       </div>
-    </PixelMagnet>
+      </main>
+    </div>
   );
 }

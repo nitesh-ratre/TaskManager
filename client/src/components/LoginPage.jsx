@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { loginUser } from '../services/taskApi.js';
-import { PixelMagnet } from './PixelMagnet.jsx';
+import { AuthBrandShowcase } from './AuthBrandShowcase.jsx';
 
 export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
   const [email, setEmail] = useState('');
@@ -38,31 +38,11 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
   }
 
   return (
-    <PixelMagnet
-      className="auth-page-container"
-      height="100dvh"
-      backgroundColor="transparent"
-      color="#16a34a"
-      hotColor="#bbf7d0"
-      count={52}
-      resolution={210}
-      flow="contract"
-      speed={0.95}
-      spread={0.9}
-      sizeSpread={1.0}
-      falloff={1.05}
-      falloffCurve={0.5}
-      blendMode="additive"
-      opacity={0.9}
-      cursorInteraction={true}
-      follow={10.5}
-      velocityActivation={true}
-      velocityScale={1.4}
-      idleStrength={0.28}
-      decay={1.2}
-    >
-      <div className="auth-card">
-        {/* Minimalist Segmented Pill Toggle (Option 2 layout) */}
+    <div className="auth-split-shell">
+      <AuthBrandShowcase mode="auth" />
+      <main className="auth-split-main">
+        <div className="auth-card auth-card-porcelain">
+          {/* Minimalist Segmented Pill Toggle */}
         <div className="auth-mode-switcher">
           <button
             type="button"
@@ -90,7 +70,7 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
         {/* Luminous Header & Gateway Indicator (Option 3 aesthetic) */}
         <div className="auth-header">
           <div className="auth-logo-badge">
-            <span className="material-symbols-outlined" style={{ fontSize: 28, color: '#34d399' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 28, color: '#2563eb' }}>
               security
             </span>
           </div>
@@ -199,6 +179,7 @@ export function LoginPage({ onLoggedIn, onNavigateToSignup }) {
           </button>
         </div>
       </div>
-    </PixelMagnet>
+      </main>
+    </div>
   );
 }

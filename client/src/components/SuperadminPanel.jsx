@@ -141,7 +141,7 @@ export function SuperadminPanel({ currentUser, onLogout }) {
             >
               <span
                 className="material-symbols-outlined"
-                style={{ color: 'var(--primary)', fontSize: 24 }}
+                style={{ color: '#60a5fa', fontSize: 24 }}
               >
                 admin_panel_settings
               </span>
@@ -183,7 +183,7 @@ export function SuperadminPanel({ currentUser, onLogout }) {
                   width: 30,
                   height: 30,
                   fontSize: '0.72rem',
-                  background: currentUser?.avatarColor || '#0f172a',
+                  background: currentUser?.avatarColor || '#2563eb',
                 }}
               >
                 {currentUser?.initials || 'SA'}
