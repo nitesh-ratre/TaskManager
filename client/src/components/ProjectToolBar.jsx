@@ -1,4 +1,5 @@
 import {
+  countProjectChecklists,
   countProjectDocs,
   countProjectSchedule,
   countProjectTodos,
@@ -6,11 +7,12 @@ import {
 
 export function ProjectToolBar({
   project,
-  activeTool = 'hub', // 'hub' | 'todos' | 'docs' | 'schedule'
+  activeTool = 'hub', // 'hub' | 'todos' | 'checklist' | 'docs' | 'schedule'
   onBackHome,
   onSelectTool,
 }) {
   const todoStats = countProjectTodos(project);
+  const checklistStats = countProjectChecklists(project);
   const docStats = countProjectDocs(project);
   const scheduleStats = countProjectSchedule(project);
 
@@ -26,6 +28,12 @@ export function ProjectToolBar({
       label: 'To-dos',
       icon: 'checklist',
       count: `${todoStats.done}/${todoStats.total}`,
+    },
+    {
+      id: 'checklist',
+      label: 'Checklist',
+      icon: 'fact_check',
+      count: `${checklistStats.completedItems}/${checklistStats.totalItems}`,
     },
     {
       id: 'docs',

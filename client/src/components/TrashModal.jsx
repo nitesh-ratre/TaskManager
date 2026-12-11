@@ -26,12 +26,19 @@ export function TrashModal({
   const rawItems = Array.isArray(trashItems) ? trashItems : [];
   const items = rawItems.filter((item) => {
     if (filterType === 'all') return true;
+    if (filterType === 'task') return item.type === 'task' || item.type === 'todo';
+    if (filterType === 'checklists') {
+      return item.type === 'checklist' || item.type === 'checklist-item';
+    }
     return item.type === filterType;
   });
 
   const projectCount = rawItems.filter((i) => i.type === 'project').length;
   const listCount = rawItems.filter((i) => i.type === 'list').length;
   const taskCount = rawItems.filter((i) => i.type === 'task' || i.type === 'todo').length;
+  const checklistCount = rawItems.filter(
+    (i) => i.type === 'checklist' || i.type === 'checklist-item'
+  ).length;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -164,6 +171,14 @@ export function TrashModal({
           >
             Tasks ({taskCount})
           </button>
+          <button
+            type="button"
+            className={`pill-tag ${filterType === 'checklists' ? 'amber' : ''}`}
+            style={{ border: 'none', cursor: 'pointer' }}
+            onClick={() => setFilterType('checklists')}
+          >
+            Checklists ({checklistCount})
+          </button>
         </div>
 
         {/* Body */}
@@ -201,6 +216,8 @@ export function TrashModal({
               const isProject = item.type === 'project';
               const isList = item.type === 'list';
               const isTask = item.type === 'task' || item.type === 'todo';
+              const isChecklistBoard = item.type === 'checklist';
+              const isChecklistItem = item.type === 'checklist-item';
               const title =
                 item.title ||
                 item.task?.title ||
@@ -209,7 +226,7 @@ export function TrashModal({
                 'Untitled item';
               const location =
                 item.originalLocation ||
-                [item.projectTitle, item.listTitle].filter(Boolean).join(' / ') ||
+                [item.projectTitle, item.listTitle, item.checklistTitle].filter(Boolean).join(' / ') ||
                 'Workspace';
 
               const { daysRemaining, expiryDateString } = computeTrashExpiry(item.deletedAt, 30);
@@ -224,6 +241,12 @@ export function TrashModal({
                 badgeTone = 'amber';
               } else if (isTask) {
                 badgeLabel = 'Task';
+                badgeTone = 'neutral';
+              } else if (isChecklistBoard) {
+                badgeLabel = 'Checklist';
+                badgeTone = 'amber';
+              } else if (isChecklistItem) {
+                badgeLabel = 'Checklist Point';
                 badgeTone = 'neutral';
               }
 

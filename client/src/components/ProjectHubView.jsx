@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import {
+  countChecklistBoard,
+  countProjectChecklists,
   countProjectDocs,
   countProjectSchedule,
   countProjectTodos,
@@ -35,10 +37,25 @@ export function ProjectHubView({
   onBackHome,
   onSelectTool,
   onOpenList,
+  onOpenChecklist,
 }) {
   const todoStats = countProjectTodos(project);
+  const checklistStats = countProjectChecklists(project);
   const docStats = countProjectDocs(project);
   const scheduleStats = countProjectSchedule(project);
+
+  const checklistPreview = useMemo(() => {
+    return (project.checklists || []).slice(0, 4).map((board) => {
+      const s = countChecklistBoard(board);
+      return {
+        id: board.id,
+        title: board.title,
+        completedItems: s.completedItems,
+        totalItems: s.totalItems,
+        pct: s.pct,
+      };
+    });
+  }, [project.checklists]);
 
   const projectMembers = useMemo(() => {
     const ids = Array.isArray(project.members) ? project.members : [];
@@ -158,7 +175,7 @@ export function ProjectHubView({
       <section className="proj-hub-sheet" aria-label={`${project.title} project home`}>
         <header className="proj-hub-header">
           <div className="proj-hub-title-block">
-            <h1 className="proj-hub-title serif">{project.title}</h1>
+            <h1 className="proj-hub-title">{project.title}</h1>
             {project.description && (
               <p className="proj-hub-desc">{project.description}</p>
             )}
@@ -170,7 +187,7 @@ export function ProjectHubView({
                 <span
                   key={m.id}
                   className="mini-avatar"
-                  style={{ background: m.color || '#006946' }}
+                  style={{ background: m.color || '#2563eb' }}
                   title={m.name}
                 >
                   {m.initials}
@@ -221,9 +238,9 @@ export function ProjectHubView({
               </span>
             </div>
 
-            <div className="proj-tool-progress">
+            <div className="proj-tool-progress" role="progressbar" aria-valuenow={todoStats.pct} aria-valuemin={0} aria-valuemax={100}>
               <div
-                className="proj-tool-progress-fill"
+                className="proj-tool-progress-fill todos"
                 style={{ width: `${todoStats.pct}%` }}
               />
             </div>
@@ -264,6 +281,91 @@ export function ProjectHubView({
 
             <div className="proj-tool-card-foot">
               <span>Open To-dos</span>
+              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                arrow_forward
+              </span>
+            </div>
+          </article>
+
+          {/* 1b. Checklist */}
+          <article
+            className="proj-tool-card"
+            onClick={() => onSelectTool('checklist')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onSelectTool('checklist');
+              }
+            }}
+            aria-label={`Open Checklist (${checklistStats.completedItems} of ${checklistStats.totalItems} items completed)`}
+          >
+            <div className="proj-tool-card-head">
+              <div className="proj-tool-card-title-wrap">
+                <span className="proj-tool-icon checklist">
+                  <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+                    fact_check
+                  </span>
+                </span>
+                <div>
+                  <h2 className="proj-tool-card-title">Checklist</h2>
+                  <div className="proj-tool-card-sub">
+                    {checklistStats.completedItems} / {checklistStats.totalItems} done ({checklistStats.pct}%)
+                  </div>
+                </div>
+              </div>
+              <span className="proj-tool-pill">
+                {checklistStats.completedItems}/{checklistStats.totalItems}
+              </span>
+            </div>
+
+            <div
+              className="proj-tool-progress"
+              role="progressbar"
+              aria-valuenow={checklistStats.pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="proj-tool-progress-fill checklist"
+                style={{ width: `${checklistStats.pct}%` }}
+              />
+            </div>
+
+            <div className="proj-tool-card-body">
+              {checklistPreview.length > 0 ? (
+                <ul className="proj-tool-preview-list">
+                  {checklistPreview.map((board) => (
+                    <li
+                      key={board.id}
+                      className="proj-tool-preview-row is-clickable"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenChecklist ? onOpenChecklist(board.id) : onSelectTool('checklist');
+                      }}
+                    >
+                      <span className="proj-preview-check" aria-hidden="true" />
+                      <div className="proj-preview-text">
+                        <span className="proj-preview-title">{board.title}</span>
+                        <span className="proj-preview-meta">
+                          {board.completedItems}/{board.totalItems} · {board.pct}%
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="proj-tool-empty">
+                  <p>
+                    Maintain syllabus topics, project readiness points, and 3-state progress separately from To-dos.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="proj-tool-card-foot">
+              <span>Open Checklist</span>
               <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
                 arrow_forward
               </span>
