@@ -1,40 +1,85 @@
-import { useEffect, useRef, useState } from 'react';
-import { HQ_TOOLS } from '../data/seedData.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  buildDefaultHq,
+  computeRoutinesStreak,
   countProjectDocs,
   countProjectSchedule,
   countProjectTodos,
+  fetchRemoteRoutines,
+  formatDateInputDisplay,
+  getMyTasksItems,
+  getRecentScheduleItems,
 } from '../services/taskApi.js';
 
-function HillChartSvg() {
-  return (
-    <svg viewBox="0 0 260 44" style={{ width: '100%', height: 24, overflow: 'visible' }}>
-      <line x1="8" y1="36" x2="252" y2="36" stroke="#bec9c0" strokeWidth="1" strokeDasharray="3 3" />
-      <path
-        d="M 12 36 C 65 36, 92 8, 130 8 C 168 8, 195 36, 248 36"
-        fill="none"
-        stroke="#bec9c0"
-        strokeWidth="2"
-      />
-      <circle cx="84" cy="21" r="4.5" fill="#feb235" stroke="#ffffff" strokeWidth="1.5" />
-      <circle cx="130" cy="8" r="5" fill="#006946" stroke="#ffffff" strokeWidth="1.5" />
-      <circle cx="176" cy="21" r="4.5" fill="#006946" stroke="#ffffff" strokeWidth="1.5" />
-    </svg>
-  );
+const PRESET_COVERS = [
+  {
+    label: 'Studio Minimal',
+    url: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=720&q=80',
+  },
+  {
+    label: 'Architecture',
+    url: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=720&q=80',
+  },
+  {
+    label: 'Mobile Workspace',
+    url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=720&q=80',
+  },
+  {
+    label: 'Design Tokens',
+    url: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=720&q=80',
+  },
+];
+
+const RING_CIRCUMFERENCE = 97.4;
+
+function resolveCardTone(project) {
+  const tone = String(project?.statusTone || '').toLowerCase();
+  const status = String(project?.status || '').toLowerCase();
+  if (tone === 'amber' || status.includes('risk') || status.includes('review') || status.includes('attention')) {
+    return 'amber';
+  }
+  if (tone === 'neutral' || status.includes('progress') || status.includes('planning') || status.includes('prep')) {
+    return 'indigo';
+  }
+  if (status.includes('track') || tone === 'green') {
+    return 'green';
+  }
+  return 'indigo';
 }
 
-const PRESET_COVERS = [
-  { label: 'Studio Minimal', url: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=720&q=80' },
-  { label: 'Architecture', url: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=720&q=80' },
-  { label: 'Mobile Workspace', url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=720&q=80' },
-  { label: 'Design Tokens', url: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=720&q=80' },
-];
+function CircularProgressRing({ pct, tone }) {
+  const safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+  const offset = (RING_CIRCUMFERENCE * (1 - safePct / 100)).toFixed(1);
+  return (
+    <div className="bento-ring-wrap" aria-label={`${safePct}% complete`}>
+      <svg className="bento-ring-svg" viewBox="0 0 36 36" aria-hidden="true">
+        <circle className="bento-ring-track" cx="18" cy="18" fill="none" r="15.5" strokeWidth="3" />
+        <circle
+          className={`bento-ring-fill is-${tone}`}
+          cx="18"
+          cy="18"
+          fill="none"
+          r="15.5"
+          strokeDasharray={RING_CIRCUMFERENCE}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          strokeWidth="3"
+        />
+      </svg>
+      <span className="bento-ring-label tabular-nums">{safePct}%</span>
+    </div>
+  );
+}
 
 export function ProjectsDashboard({
   workspace,
   members: orgMembers = [],
+  currentUser = null,
   onOpenProject,
   onOpenLaunchChecklist,
+  onCreateHq,
+  onUpdateHq,
+  onDeleteHq,
   onCreateProject,
   onUpdateProject,
   onDeleteProject,
@@ -42,8 +87,29 @@ export function ProjectsDashboard({
   onReorderProjects,
   onSelectNav,
 }) {
-  const [viewMode, setViewMode] = useState('grid');
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
+  const [hqFilter, setHqFilter] = useState(() => {
+    const list = Array.isArray(workspace.headquarters) ? workspace.headquarters : null;
+    if (!list) return 'pinned';
+    return list.some((h) => h.pinned !== false) ? 'pinned' : 'all';
+  });
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'green' | 'indigo' | 'amber'
+  const [projectFilterQuery, setProjectFilterQuery] = useState('');
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
+
+  const [routineStreak, setRoutineStreak] = useState(() => computeRoutinesStreak());
+
   const [showNewModal, setShowNewModal] = useState(false);
+  const [hqModalState, setHqModalState] = useState(null); // { mode: 'create' } | { mode: 'edit', hq }
+  const [hqForm, setHqForm] = useState({
+    title: '',
+    badge: 'Company-wide',
+    description: '',
+    announcement: '',
+    pinned: true,
+  });
+  const [openHqMenuId, setOpenHqMenuId] = useState(null);
+
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [newCoverImage, setNewCoverImage] = useState('');
@@ -57,8 +123,7 @@ export function ProjectsDashboard({
     statusTone: 'green',
     coverImage: '',
   });
-  const [editingImageProject, setEditingImageProject] = useState(null);
-  const [editImageUrl, setEditImageUrl] = useState('');
+
   const [draggedProjectId, setDraggedProjectId] = useState(null);
   const [dropTarget, setDropTarget] = useState(null);
   const [dropSection, setDropSection] = useState(null);
@@ -66,30 +131,113 @@ export function ProjectsDashboard({
   const draggedProjectIdRef = useRef(null);
   const justDraggedRef = useRef(false);
   const movePulseTimerRef = useRef(null);
+  const filterWrapRef = useRef(null);
 
   const allProjects = workspace.projects || [];
-  const pinnedProjects = allProjects.filter((p) => p.pinned);
-  const unpinnedProjects = allProjects.filter((p) => !p.pinned);
-  const orderedProjects = [...pinnedProjects, ...unpinnedProjects];
+  const myTasksSummary = useMemo(
+    () =>
+      getMyTasksItems({
+        projects: allProjects,
+        members: orgMembers,
+        currentUser,
+        userProfile: workspace.userProfile,
+        userName: workspace.userName,
+        dateScope: 'today_yesterday',
+        assigneeScope: 'mine',
+      }).summary,
+    [allProjects, orgMembers, currentUser, workspace.userProfile, workspace.userName]
+  );
 
-  const featuredProject = orderedProjects[0];
-  const featuredPending = featuredProject
-    ? featuredProject.lists.reduce(
-        (acc, list) => acc + list.todos.filter((t) => !t.done).length,
-        0
-      )
-    : 0;
+  const recentSchedules = useMemo(() => getRecentScheduleItems(workspace), [workspace]);
+
+  const workspaceTotals = useMemo(() => {
+    let totalDocs = 0;
+    let totalSchedules = (workspace.globalScheduleEvents || []).length;
+    for (const proj of allProjects) {
+      totalDocs += countProjectDocs(proj).total;
+      const s = countProjectSchedule(proj);
+      totalSchedules += s.total + s.datedTodos;
+    }
+    return { totalDocs, totalSchedules };
+  }, [allProjects, workspace.globalScheduleEvents]);
+
+  const filteredProjects = useMemo(() => {
+    const q = projectFilterQuery.trim().toLowerCase();
+    return allProjects.filter((p) => {
+      if (statusFilter !== 'all' && resolveCardTone(p) !== statusFilter) {
+        return false;
+      }
+      if (q) {
+        const matchTitle = String(p.title || '').toLowerCase().includes(q);
+        const matchDesc = String(p.description || '').toLowerCase().includes(q);
+        if (!matchTitle && !matchDesc) return false;
+      }
+      return true;
+    });
+  }, [allProjects, statusFilter, projectFilterQuery]);
+
+  const pinnedProjects = filteredProjects.filter((p) => p.pinned);
+  const unpinnedProjects = filteredProjects.filter((p) => !p.pinned);
+
+  const headquartersList = useMemo(() => {
+    const raw = Array.isArray(workspace.headquarters)
+      ? workspace.headquarters
+      : [buildDefaultHq(workspace.workspaceName, workspace.announcement)];
+    return raw.map((hq, idx) => ({
+      ...hq,
+      pinned: hq.pinned !== undefined ? Boolean(hq.pinned) : idx === 0,
+    }));
+  }, [workspace.headquarters, workspace.workspaceName, workspace.announcement]);
+
+  const displayedHqs = useMemo(() => {
+    if (hqFilter === 'pinned') {
+      return headquartersList.filter((hq) => hq.pinned);
+    }
+    return headquartersList;
+  }, [headquartersList, hqFilter]);
+
+  const displayNameRaw =
+    workspace.userProfile?.name || workspace.userName || currentUser?.name || 'Nitesh';
+  const firstName = String(displayNameRaw).trim().split(/\s+/)[0] || 'Nitesh';
+  const todayLabel = useMemo(
+    () =>
+      new Date().toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+      }),
+    []
+  );
 
   useEffect(() => {
-    function handleDocumentClick() {
+    let cancelled = false;
+    fetchRemoteRoutines().then((remote) => {
+      if (cancelled) return;
+      if (Array.isArray(remote) && remote.length > 0) {
+        setRoutineStreak(computeRoutinesStreak(remote));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    function handleDocumentClick(e) {
       setOpenMenuProjectId(null);
+      setOpenHqMenuId(null);
+      if (filterWrapRef.current && !filterWrapRef.current.contains(e.target)) {
+        setFilterMenuOpen(false);
+      }
     }
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
         setOpenMenuProjectId(null);
+        setOpenHqMenuId(null);
+        setFilterMenuOpen(false);
         setShowNewModal(false);
+        setHqModalState(null);
         setProjectToDelete(null);
-        setEditingImageProject(null);
         setEditingProject(null);
       }
     }
@@ -217,6 +365,46 @@ export function ProjectsDashboard({
     }
   }
 
+  function openCreateHqModal() {
+    setHqForm({
+      title: '',
+      badge: 'Company-wide',
+      description: '',
+      announcement: '',
+      pinned: true,
+    });
+    setHqModalState({ mode: 'create' });
+  }
+
+  function openEditHqModal(hq) {
+    setHqForm({
+      title: hq.title || '',
+      badge: hq.badge || 'Company-wide',
+      description: hq.description || '',
+      announcement: hq.announcement || '',
+      pinned: hq.pinned !== false,
+    });
+    setHqModalState({ mode: 'edit', hq });
+  }
+
+  function handleHqSubmit(e) {
+    e.preventDefault();
+    if (!hqForm.title.trim()) return;
+    const payload = {
+      title: hqForm.title.trim(),
+      badge: hqForm.badge.trim() || 'Company-wide',
+      description: hqForm.description.trim(),
+      announcement: hqForm.announcement.trim(),
+      pinned: Boolean(hqForm.pinned),
+    };
+    if (hqModalState?.mode === 'edit' && hqModalState.hq) {
+      onUpdateHq?.(hqModalState.hq.id, payload);
+    } else {
+      onCreateHq?.(payload);
+    }
+    setHqModalState(null);
+  }
+
   function handleCreateSubmit(e) {
     e.preventDefault();
     if (!newTitle.trim()) return;
@@ -231,7 +419,7 @@ export function ProjectsDashboard({
     setShowNewModal(false);
   }
 
-  function handleImageUpload(e, isEdit = false, isProjectEdit = false) {
+  function handleImageUpload(e, isProjectEdit = false) {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -239,8 +427,6 @@ export function ProjectsDashboard({
       if (typeof reader.result === 'string') {
         if (isProjectEdit) {
           setEditProjectForm((prev) => ({ ...prev, coverImage: reader.result }));
-        } else if (isEdit) {
-          setEditImageUrl(reader.result);
         } else {
           setNewCoverImage(reader.result);
         }
@@ -277,11 +463,15 @@ export function ProjectsDashboard({
     const stats = countProjectTodos(project);
     const docStats = countProjectDocs(project);
     const schedStats = countProjectSchedule(project);
+    const schedTotal = schedStats.upcoming + schedStats.datedTodos;
+    const tone = resolveCardTone(project);
+
     const members = (project.members || [])
       .map((id) => orgMembers.find((m) => m.id === id))
       .filter(Boolean);
     const visibleMembers = members.slice(0, 3);
     const extraCount = Math.max(0, members.length - 3);
+
     const isDragging = draggedProjectId === project.id;
     const isDropBefore =
       dropTarget?.projectId === project.id && dropTarget?.position === 'before';
@@ -290,8 +480,7 @@ export function ProjectsDashboard({
     const isJustMoved = justMovedProjectId === project.id;
     const canDrag = allProjects.length > 1;
 
-    let cardClass = 'project-card';
-    if (project.pinned) cardClass += ' is-pinned';
+    let cardClass = `bento-card bento-project-card ${viewMode === 'list' ? 'is-list-mode' : ''}`;
     if (openMenuProjectId === project.id) cardClass += ' is-menu-open';
     if (isDragging) cardClass += ' is-dragging';
     if (isDropBefore) cardClass += viewMode === 'list' ? ' drop-before-row' : ' drop-before-col';
@@ -320,26 +509,33 @@ export function ProjectsDashboard({
           }
         }}
       >
-        <div className="project-card-main">
+        {/* Top Pastel Gradient Header */}
+        <div className={`bento-project-banner is-${tone}`}>
           {project.coverImage && (
-            <div className="project-card-cover">
-              <img
-                src={project.coverImage}
-                alt={`${project.title} cover`}
-                loading="lazy"
-                draggable={false}
-              />
-            </div>
+            <img
+              className="bento-project-banner-cover"
+              src={project.coverImage}
+              alt=""
+              loading="lazy"
+              draggable={false}
+            />
           )}
 
-          <div className="project-card-head">
-            <div className="project-card-head-left">
+          <div className="bento-project-banner-left">
+            <span className={`bento-status-pill is-${tone}`}>{project.status || 'Active'}</span>
+          </div>
+
+          <div className="bento-project-banner-right">
+            <div
+              className="bento-card-hover-controls"
+              onClick={(e) => e.stopPropagation()}
+            >
               {canDrag && (
                 <button
                   type="button"
-                  className="project-drag-handle"
+                  className="bento-mini-icon-btn"
                   title="Drag to reorder (or press arrow keys)"
-                  aria-label={`Reorder ${project.title}. Drag or use arrow keys.`}
+                  aria-label={`Reorder ${project.title}`}
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => handleReorderKeyDown(e, project, groupList)}
                 >
@@ -348,25 +544,24 @@ export function ProjectsDashboard({
                   </span>
                 </button>
               )}
-              <span className={`status-badge ${project.statusTone || 'green'}`}>
-                <span className="status-dot" />
-                {project.status}
-              </span>
-            </div>
 
-            <div className="project-card-actions" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
-                className={`project-pin-btn ${project.pinned ? 'is-pinned' : ''}`}
-                title={project.pinned ? 'Unpin project' : 'Pin project to top'}
+                className={`bento-mini-icon-btn ${project.pinned ? 'is-active' : ''}`}
+                title={project.pinned ? 'Unpin project' : 'Pin project'}
                 aria-label={project.pinned ? `Unpin ${project.title}` : `Pin ${project.title}`}
-                aria-pressed={Boolean(project.pinned)}
                 onClick={() => {
                   setOpenMenuProjectId(null);
                   onTogglePinProject?.(project.id);
                 }}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                <span
+                  className="material-symbols-outlined"
+                  style={{
+                    fontSize: 15,
+                    fontVariationSettings: project.pinned ? "'FILL' 1" : "'FILL' 0",
+                  }}
+                >
                   push_pin
                 </span>
               </button>
@@ -374,7 +569,7 @@ export function ProjectsDashboard({
               <div style={{ position: 'relative' }}>
                 <button
                   type="button"
-                  className="project-menu-btn"
+                  className="bento-mini-icon-btn"
                   title="Project options"
                   aria-label={`Options for ${project.title}`}
                   aria-expanded={openMenuProjectId === project.id}
@@ -393,24 +588,11 @@ export function ProjectsDashboard({
                     style={{
                       position: 'absolute',
                       right: 0,
-                      top: '100%',
+                      top: 'calc(100% + 4px)',
                       minWidth: 195,
-                      zIndex: 25,
+                      zIndex: 35,
                     }}
                   >
-                    <button
-                      type="button"
-                      className="dropdown-item"
-                      onClick={() => {
-                        setOpenMenuProjectId(null);
-                        onOpenProject(project.id, 'hub');
-                      }}
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                        open_in_new
-                      </span>
-                      Open Project Hub
-                    </button>
                     <button
                       type="button"
                       className="dropdown-item"
@@ -429,45 +611,6 @@ export function ProjectsDashboard({
                       className="dropdown-item"
                       onClick={() => {
                         setOpenMenuProjectId(null);
-                        onOpenProject(project.id, 'todos');
-                      }}
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                        checklist
-                      </span>
-                      To-dos
-                    </button>
-                    <button
-                      type="button"
-                      className="dropdown-item"
-                      onClick={() => {
-                        setOpenMenuProjectId(null);
-                        onOpenProject(project.id, 'docs');
-                      }}
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                        folder_open
-                      </span>
-                      Docs &amp; Files
-                    </button>
-                    <button
-                      type="button"
-                      className="dropdown-item"
-                      onClick={() => {
-                        setOpenMenuProjectId(null);
-                        onOpenProject(project.id, 'schedule');
-                      }}
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                        calendar_month
-                      </span>
-                      Schedule
-                    </button>
-                    <button
-                      type="button"
-                      className="dropdown-item"
-                      onClick={() => {
-                        setOpenMenuProjectId(null);
                         openEditProjectModal(project);
                       }}
                     >
@@ -475,20 +618,6 @@ export function ProjectsDashboard({
                         edit
                       </span>
                       Edit Project Details
-                    </button>
-                    <button
-                      type="button"
-                      className="dropdown-item"
-                      onClick={() => {
-                        setOpenMenuProjectId(null);
-                        setEditingImageProject(project);
-                        setEditImageUrl(project.coverImage || '');
-                      }}
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                        image
-                      </span>
-                      {project.coverImage ? 'Change Cover Image' : 'Add Cover Image'}
                     </button>
                     <button
                       type="button"
@@ -508,470 +637,761 @@ export function ProjectsDashboard({
                 )}
               </div>
             </div>
+
+            <CircularProgressRing pct={stats.pct} tone={tone} />
           </div>
-
-          <h3 className="project-title" title={project.title}>
-            {project.title}
-          </h3>
-          <p className="project-desc" title={project.description}>
-            {project.description}
-          </p>
-
-          {project.highlightType === 'hill' && (
-            <div className="project-highlight-box compact">
-              <div className="hill-labels">
-                <span>Figuring it out</span>
-                <span className="center">Hill Chart</span>
-                <span>Getting it done</span>
-              </div>
-              <HillChartSvg />
-            </div>
-          )}
-
-          {project.highlightType === 'quote' && (
-            <div className="project-highlight-box compact project-highlight-quote">
-              <span
-                className="material-symbols-outlined"
-                style={{ color: 'var(--outline)', fontSize: 15, flexShrink: 0, marginTop: 1 }}
-              >
-                chat_bubble_outline
-              </span>
-              <div style={{ minWidth: 0 }}>
-                {project.highlightAuthor && (
-                  <div className="project-highlight-meta">{project.highlightAuthor}</div>
-                )}
-                <div className="project-highlight-text">{project.highlightText}</div>
-              </div>
-            </div>
-          )}
-
-          {project.highlightType === 'tags' && (project.tags || []).length > 0 && (
-            <div className="project-tags-row">
-              {(project.tags || []).slice(0, 3).map((tag) => (
-                <span
-                  key={tag.label}
-                  className={`tag-chip ${tag.tone === 'amber' ? 'amber' : ''}`}
-                >
-                  {tag.label}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {project.highlightType === 'stat' && (
-            <div className="project-highlight-box compact project-highlight-stat">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                <span
-                  className="material-symbols-outlined"
-                  style={{ color: 'var(--primary)', fontSize: 16, flexShrink: 0 }}
-                >
-                  {project.highlightIcon || 'insights'}
-                </span>
-                <span className="project-highlight-text">{project.highlightText}</span>
-              </div>
-              {project.highlightMeta && (
-                <span className="project-highlight-meta" style={{ flexShrink: 0 }}>
-                  {project.highlightMeta}
-                </span>
-              )}
-            </div>
-          )}
         </div>
 
-        <div className="project-card-bottom">
-          <div className="project-progress-block">
-            <div className="progress-meta">
-              <span>To-dos</span>
-              <span className="tabular-nums">
-                {stats.done}/{stats.total} ({stats.pct}%)
-              </span>
-            </div>
-            <div className="progress-track">
-              <div
-                className={`progress-fill ${project.statusTone === 'amber' ? 'amber' : ''}`}
-                style={{ width: `${stats.pct}%` }}
-              />
-            </div>
+        {/* Card Body */}
+        <div className="bento-project-body">
+          <div className="bento-project-copy">
+            <h4 className="bento-project-title" title={project.title}>
+              {project.title}
+            </h4>
+            <p className="bento-project-desc" title={project.description}>
+              {project.description}
+            </p>
           </div>
 
-          <div
-            className="project-card-tools"
-            onClick={(e) => e.stopPropagation()}
-            role="group"
-            aria-label={`${project.title} tools`}
-          >
-            <button
-              type="button"
-              className="project-card-tool-btn"
-              onClick={() => onOpenProject(project.id, 'todos')}
-              title="Open To-dos"
+          <div className="bento-project-foot">
+            <div
+              className="bento-project-stats"
+              onClick={(e) => e.stopPropagation()}
+              role="group"
+              aria-label={`${project.title} tools`}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
-                checklist
-              </span>
-              <span>To-dos</span>
-              <span className="project-card-tool-count tabular-nums">{stats.total}</span>
-            </button>
+              <button
+                type="button"
+                className="bento-stat-link"
+                onClick={() => onOpenProject(project.id, 'todos')}
+                title="Open To-dos"
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  check_circle
+                </span>
+                <span className="tabular-nums">{stats.total}</span>
+              </button>
 
-            <button
-              type="button"
-              className="project-card-tool-btn"
-              onClick={() => onOpenProject(project.id, 'docs')}
-              title="Open Docs & Files"
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
-                folder_open
-              </span>
-              <span>Docs</span>
-              <span className="project-card-tool-count tabular-nums">{docStats.total}</span>
-            </button>
+              <button
+                type="button"
+                className="bento-stat-link"
+                onClick={() => onOpenProject(project.id, 'docs')}
+                title="Open Docs & Files"
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  description
+                </span>
+                <span className="tabular-nums">{docStats.total}</span>
+              </button>
 
-            <button
-              type="button"
-              className="project-card-tool-btn"
-              onClick={() => onOpenProject(project.id, 'schedule')}
-              title="Open Schedule"
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
-                calendar_month
-              </span>
-              <span>Schedule</span>
-              <span className="project-card-tool-count tabular-nums">
-                {schedStats.upcoming + schedStats.datedTodos}
-              </span>
-            </button>
-          </div>
+              <button
+                type="button"
+                className="bento-stat-link"
+                onClick={() => onOpenProject(project.id, 'schedule')}
+                title="Open Schedule"
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  event
+                </span>
+                <span className="tabular-nums">{schedTotal}</span>
+              </button>
+            </div>
 
-          <div className="project-card-foot">
-            <div className="avatar-stack">
+            <div className="bento-avatar-stack">
               {visibleMembers.map((m) => (
                 <span
                   key={m.id}
-                  className="mini-avatar"
+                  className="bento-avatar-chip"
                   style={{ background: m.color }}
                   title={m.name}
                 >
                   {m.initials}
                 </span>
               ))}
-              {extraCount > 0 && <span className="mini-avatar more">+{extraCount}</span>}
+              {extraCount > 0 && <span className="bento-avatar-chip is-more">+{extraCount}</span>}
             </div>
-            <span className="active-ago">{project.activeAgo}</span>
           </div>
         </div>
       </article>
     );
   }
 
+  const nextGlobalEventTitle =
+    recentSchedules[0]?.title || null;
+
   return (
-    <div>
-      {/* Greeting Header */}
-      <div className="greeting-row">
-        <div>
-          <div className="date-kicker">
-            <span className="date-kicker-dot" />
-            <span>Tuesday, Oct 24</span>
-            <span style={{ color: 'var(--outline-variant)' }}>•</span>
-            <span>Good morning</span>
-          </div>
-          <h1 className="greeting-title">Welcome back, {workspace.userName}.</h1>
-        </div>
-
-        <div className="header-actions">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => onSelectNav?.('routines')}
-            title="Open Monthly Routine Checklist"
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--primary)' }}>
-              event_repeat
-            </span>
-            Routines
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setViewMode((v) => (v === 'grid' ? 'list' : 'grid'))}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-              tune
-            </span>
-            Customize home
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => setShowNewModal(true)}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-              add
-            </span>
-            New Project
-          </button>
-        </div>
-      </div>
-
-      {/* Acme Studio HQ Banner */}
-      <section className="hq-card" aria-label="Company headquarters">
-        <div className="hq-top">
-          <div className="hq-brand">
-            <div className="hq-icon">
-              <span className="material-symbols-outlined" style={{ fontSize: 22 }}>
-                apartment
-              </span>
-            </div>
+    <div className="bento-dashboard">
+      {/* 1. Welcome Back & Recent Schedules Hero Card */}
+      <section className="bento-card bento-hero-card">
+        <div className="bento-hero-top">
+          <div className="bento-hero-left">
             <div>
-              <div className="hq-title-row">
-                <h2>{workspace.workspaceName} HQ</h2>
-                <span className="pill-tag">Company-wide</span>
-              </div>
-              <p className="hq-desc">
-                The town square for our 28 teammates. Core policies, announcements,
-                watercooler chats, and official roadmaps.
+              <p className="bento-hero-kicker">
+                {todayLabel} • {workspace.workspaceName}
               </p>
+              <h1 className="bento-hero-title">Welcome back, {firstName}</h1>
             </div>
-          </div>
 
-          <button
-            type="button"
-            className="announcement-box"
-            onClick={() => onSelectNav('hey')}
-          >
-            <span
-              className="material-symbols-outlined"
-              style={{ color: 'var(--secondary)', fontSize: 20 }}
-            >
-              campaign
-            </span>
-            <div style={{ textAlign: 'left' }}>
-              <div className="announcement-kicker">Latest Announcement</div>
-              <div className="announcement-text">{workspace.announcement}</div>
-            </div>
-            <span
-              className="material-symbols-outlined"
-              style={{ color: 'var(--outline)', fontSize: 18 }}
-            >
-              arrow_forward
-            </span>
-          </button>
-        </div>
-
-        <div className="hq-tools-grid">
-          {HQ_TOOLS.map((tool) => (
-            <button
-              key={tool.id}
-              type="button"
-              className="hq-tool-tile"
-              onClick={() =>
-                onSelectNav(tool.id === 'campfire' ? 'pings' : 'activity')
-              }
-            >
-              <span
-                className="material-symbols-outlined"
-                style={{ color: 'var(--primary)', fontSize: 19 }}
+            <div className="bento-stats-pills">
+              <button
+                type="button"
+                className="bento-stat-pill"
+                onClick={() => onSelectNav?.('my-tasks')}
+                title="Open My Tasks (Today & Yesterday)"
               >
-                {tool.icon}
-              </span>
-              <div>
-                <div className="hq-tool-name">{tool.name}</div>
-                <div className="hq-tool-sub">{tool.subtitle}</div>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
+                <span className="bento-pill-dot is-indigo" />
+                <span className="tabular-nums">{myTasksSummary.pending} Pending Tasks</span>
+              </button>
 
-      {/* Teams & Projects Section */}
-      <div className="section-bar">
-        <div className="section-title-group">
-          <h2>Teams &amp; Projects</h2>
-          <span className="pill-tag tabular-nums">{allProjects.length} active</span>
-          {pinnedProjects.length > 0 && (
-            <span className="pill-tag pill-tag-pinned tabular-nums">
-              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
-                push_pin
+              <span className="bento-stat-pill is-static">
+                <span className="bento-pill-dot is-emerald" />
+                <span className="tabular-nums">{allProjects.length} Active Projects</span>
               </span>
-              {pinnedProjects.length} pinned
-            </span>
-          )}
-        </div>
 
-        <div className="section-bar-controls">
-          {allProjects.length > 1 && (
-            <span className="projects-reorder-hint">
-              <span className="material-symbols-outlined" style={{ fontSize: 14 }}>
-                drag_indicator
-              </span>
-              Drag to reorder
-            </span>
-          )}
-          <div className="segmented-toggle" role="group" aria-label="Project layout">
+              <button
+                type="button"
+                className="bento-stat-pill is-streak"
+                onClick={() => onSelectNav?.('routines')}
+                title="Open Monthly Routine Checklist"
+              >
+                <span
+                  className="material-symbols-outlined"
+                  style={{
+                    fontSize: 16,
+                    color: '#684000',
+                    fontVariationSettings: "'FILL' 1",
+                  }}
+                >
+                  local_fire_department
+                </span>
+                <span className="tabular-nums">{routineStreak}-day Streak</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="bento-hero-actions">
             <button
               type="button"
-              className={`segmented-btn ${viewMode === 'grid' ? 'active' : ''}`}
-              onClick={() => setViewMode('grid')}
-              aria-label="Grid view"
-              aria-pressed={viewMode === 'grid'}
-              title="Compact grid view"
+              className="bento-btn-primary"
+              onClick={() => setShowNewModal(true)}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                grid_view
-              </span>
-            </button>
-            <button
-              type="button"
-              className={`segmented-btn ${viewMode === 'list' ? 'active' : ''}`}
-              onClick={() => setViewMode('list')}
-              aria-label="List view"
-              aria-pressed={viewMode === 'list'}
-              title="Compact list view"
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                view_list
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {pinnedProjects.length > 0 && (
-        <div className="projects-group-block">
-          <div className="projects-group-label">
-            <span className="material-symbols-outlined" style={{ fontSize: 14, color: 'var(--primary)' }}>
-              push_pin
-            </span>
-            <span>Pinned</span>
-            <span className="projects-group-count tabular-nums">{pinnedProjects.length}</span>
-          </div>
-          <section
-            className={`${viewMode === 'grid' ? 'projects-grid' : 'projects-list-stack'} ${
-              dropSection === 'pinned' ? 'is-section-drop-target' : ''
-            }`}
-            aria-label="Pinned projects"
-            onDragOver={(e) => handleSectionDragOver(e, 'pinned')}
-            onDrop={(e) => handleSectionDrop(e, true)}
-          >
-            {pinnedProjects.map((project) => renderProjectCard(project, pinnedProjects))}
-          </section>
-        </div>
-      )}
-
-      <div className="projects-group-block">
-        {pinnedProjects.length > 0 && (
-          <div className="projects-group-label">
-            <span>All Other Projects</span>
-            <span className="projects-group-count tabular-nums">{unpinnedProjects.length}</span>
-          </div>
-        )}
-
-        <section
-          className={`${viewMode === 'grid' ? 'projects-grid' : 'projects-list-stack'} ${
-            dropSection === 'unpinned' ? 'is-section-drop-target' : ''
-          }`}
-          aria-label={pinnedProjects.length > 0 ? 'Other projects' : 'Teams and projects'}
-          onDragOver={(e) => handleSectionDragOver(e, 'unpinned')}
-          onDrop={(e) => handleSectionDrop(e, false)}
-        >
-          {unpinnedProjects.map((project) => renderProjectCard(project, unpinnedProjects))}
-
-          <button
-            type="button"
-            className={`new-project-card ${viewMode === 'list' ? 'is-list-mode' : ''}`}
-            onClick={() => setShowNewModal(true)}
-          >
-            <div className="plus-circle">
               <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
                 add
               </span>
-            </div>
-            <div className="new-project-card-copy">
-              <div className="serif new-project-card-title">Make a new project</div>
-              <p className="new-project-card-sub">
-                Message boards, to-dos, and shared file vaults.
-              </p>
-            </div>
-          </button>
-        </section>
-      </div>
+              <span>New Project</span>
+            </button>
 
-      {/* Jump Directly to Work Banner */}
-      {featuredProject && (
-        <section className="jump-work-banner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 10,
-                background: 'rgba(154, 245, 198, 0.4)',
-                color: 'var(--primary)',
-                display: 'grid',
-                placeItems: 'center',
-              }}
+            <button
+              type="button"
+              className="bento-btn-secondary"
+              onClick={openCreateHqModal}
+              title="Create a new Headquarters space"
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
-                checklist
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 18, color: '#464555' }}
+              >
+                corporate_fare
               </span>
+              <span>New HQ</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Recent Schedules Bar */}
+        <div className="bento-schedules-bar">
+          <div className="bento-schedules-hdr">
+            <span className="bento-schedules-kicker">RECENT SCHEDULES</span>
+            <button
+              type="button"
+              className="bento-schedules-month-link"
+              onClick={() => onSelectNav?.('schedule')}
+            >
+              This Month
+            </button>
+          </div>
+
+          <div className="bento-schedules-row">
+            {recentSchedules.slice(0, 5).map((ev) => (
+              <button
+                key={ev.id}
+                type="button"
+                className="bento-schedule-chip"
+                onClick={() =>
+                  ev.projectId
+                    ? onOpenProject(ev.projectId, 'schedule')
+                    : onSelectNav?.('schedule')
+                }
+                title={`${ev.projectTitle} • ${ev.title}`}
+              >
+                <span className="bento-schedule-chip-date">
+                  {formatDateInputDisplay(ev.startDate) || 'Upcoming'}
+                  {ev.time ? ` • ${ev.time}` : ''}
+                </span>
+                <span className="bento-schedule-chip-title">{ev.title}</span>
+              </button>
+            ))}
+
+            <button
+              type="button"
+              className="bento-schedule-viewall"
+              onClick={() => onSelectNav?.('schedule')}
+            >
+              <span className="bento-schedule-viewall-top">
+                <span>View All</span>
+                <span className="material-symbols-outlined" style={{ fontSize: 12 }}>
+                  arrow_forward
+                </span>
+              </span>
+              <span className="bento-schedule-viewall-sub">See all schedules</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Multi-Headquarters Section */}
+      {headquartersList.length > 0 && (
+        <section className="bento-section">
+        <div className="bento-section-header">
+          <div>
+            <h2 className="bento-section-title">Headquarters</h2>
+            <p className="bento-section-sub">
+              Jump into company-wide announcements, discussions, and shared resources across your HQs.
+            </p>
+          </div>
+
+          <div className="bento-section-controls">
+            <div className="bento-segmented" role="group" aria-label="Headquarters filter">
+              <button
+                type="button"
+                className={`bento-seg-btn ${hqFilter === 'pinned' ? 'is-active' : ''}`}
+                onClick={() => setHqFilter('pinned')}
+              >
+                Pinned HQ&apos;s
+              </button>
+              <button
+                type="button"
+                className={`bento-seg-btn ${hqFilter === 'all' ? 'is-active' : ''}`}
+                onClick={() => setHqFilter('all')}
+              >
+                All HQ&apos;s
+              </button>
             </div>
-            <div>
-              <div
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                  color: 'var(--outline)',
+
+            <button
+              type="button"
+              className="bento-btn-primary is-sm"
+              onClick={openCreateHqModal}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                add
+              </span>
+              <span>New HQ</span>
+            </button>
+          </div>
+        </div>
+
+        {displayedHqs.length === 0 ? (
+          <div className="bento-card bento-empty-hq">
+            <p className="bento-section-sub" style={{ margin: 0 }}>
+              {hqFilter === 'pinned'
+                ? 'No pinned Headquarters yet.'
+                : 'No Headquarters spaces created yet.'}
+            </p>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {hqFilter === 'pinned' && headquartersList.length > 0 && (
+                <button
+                  type="button"
+                  className="bento-btn-secondary"
+                  onClick={() => setHqFilter('all')}
+                >
+                  View All HQ&apos;s
+                </button>
+              )}
+              <button type="button" className="bento-btn-primary" onClick={openCreateHqModal}>
+                Create HQ
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="bento-grid-3">
+            {displayedHqs.map((hq) => (
+              <article key={hq.id} className="bento-card bento-hq-card" aria-label={hq.title}>
+                <div className="bento-hq-top">
+                  <div className="bento-hq-title-row">
+                    <div className="bento-hq-title-group">
+                      <h3 className="bento-hq-title" title={hq.title}>
+                        {hq.title}
+                      </h3>
+                      {hq.pinned && (
+                        <span className="bento-hq-pinned-pill">
+                          <span
+                            className="material-symbols-outlined"
+                            style={{
+                              fontSize: 12,
+                              fontVariationSettings: "'FILL' 1",
+                            }}
+                          >
+                            push_pin
+                          </span>
+                          <span>Pinned</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      style={{ position: 'relative' }}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        className="bento-hq-more-btn"
+                        aria-label={`Options for ${hq.title}`}
+                        aria-expanded={openHqMenuId === hq.id}
+                        onClick={() =>
+                          setOpenHqMenuId((curr) => (curr === hq.id ? null : hq.id))
+                        }
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                          more_horiz
+                        </span>
+                      </button>
+
+                      {openHqMenuId === hq.id && (
+                        <div
+                          className="dropdown-menu"
+                          style={{
+                            position: 'absolute',
+                            right: 0,
+                            top: 'calc(100% + 4px)',
+                            minWidth: 185,
+                            zIndex: 35,
+                          }}
+                        >
+                          <button
+                            type="button"
+                            className="dropdown-item"
+                            onClick={() => {
+                              setOpenHqMenuId(null);
+                              onUpdateHq?.(hq.id, { pinned: !hq.pinned });
+                            }}
+                          >
+                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                              push_pin
+                            </span>
+                            {hq.pinned ? 'Unpin HQ' : 'Pin HQ'}
+                          </button>
+                          <button
+                            type="button"
+                            className="dropdown-item"
+                            onClick={() => {
+                              setOpenHqMenuId(null);
+                              openEditHqModal(hq);
+                            }}
+                          >
+                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                              edit
+                            </span>
+                            Edit Headquarters
+                          </button>
+                          <button
+                            type="button"
+                            className="dropdown-item"
+                            style={{ color: 'var(--error)' }}
+                            onClick={() => {
+                              setOpenHqMenuId(null);
+                              onDeleteHq?.(hq.id);
+                            }}
+                          >
+                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                              delete
+                            </span>
+                            Remove Headquarters
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Announcement Callout */}
+                  <button
+                    type="button"
+                    className="bento-hq-announcement"
+                    onClick={() => openEditHqModal(hq)}
+                    title="Click to update announcement"
+                  >
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: 18, color: '#3525cd', marginTop: 1, flexShrink: 0 }}
+                    >
+                      campaign
+                    </span>
+                    <div className="bento-hq-announcement-copy">
+                      <div className="bento-hq-announcement-label">Announcement</div>
+                      <div className="bento-hq-announcement-text">
+                        {hq.announcement || workspace.announcement || 'No announcements yet.'}
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* 2x2 HQ Tools Grid */}
+                  <div className="bento-hq-tools-grid">
+                    <button
+                      type="button"
+                      className="bento-hq-tool-tile"
+                      onClick={() => onSelectNav?.('pings')}
+                    >
+                      <div className="bento-hq-tool-top">
+                        <span
+                          className="material-symbols-outlined"
+                          style={{ fontSize: 18, color: '#684000' }}
+                        >
+                          forum
+                        </span>
+                        <span className="bento-hq-tool-count tabular-nums">
+                          {hq.campfireCount ?? 0}
+                        </span>
+                      </div>
+                      <span className="bento-hq-tool-name">Campfire</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="bento-hq-tool-tile"
+                      onClick={() => onSelectNav?.('hey')}
+                    >
+                      <div className="bento-hq-tool-top">
+                        <span
+                          className="material-symbols-outlined"
+                          style={{ fontSize: 18, color: '#3525cd' }}
+                        >
+                          article
+                        </span>
+                        <span className="bento-hq-tool-count tabular-nums">
+                          {hq.messageCount ?? (hq.announcement ? 1 : 0)}
+                        </span>
+                      </div>
+                      <span className="bento-hq-tool-name">Message Board</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="bento-hq-tool-tile"
+                      onClick={() => onSelectNav?.('activity')}
+                    >
+                      <div className="bento-hq-tool-top">
+                        <span
+                          className="material-symbols-outlined"
+                          style={{ fontSize: 18, color: '#006c49' }}
+                        >
+                          folder_open
+                        </span>
+                        <span className="bento-hq-tool-count tabular-nums">
+                          {hq.docsCount ?? workspaceTotals.totalDocs}
+                        </span>
+                      </div>
+                      <span className="bento-hq-tool-name">Docs</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="bento-hq-tool-tile"
+                      onClick={() => onSelectNav?.('schedule')}
+                    >
+                      <div className="bento-hq-tool-top">
+                        <span
+                          className="material-symbols-outlined"
+                          style={{ fontSize: 18, color: '#464555' }}
+                        >
+                          calendar_today
+                        </span>
+                        <span className="bento-hq-tool-count tabular-nums">
+                          {hq.scheduleCount ?? workspaceTotals.totalSchedules}
+                        </span>
+                      </div>
+                      <span className="bento-hq-tool-name">Schedule</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bento-hq-foot">
+                  <span className="bento-hq-foot-label">Upcoming Event</span>
+                  <span className="bento-hq-foot-value">
+                    {hq.upcomingEvent || nextGlobalEventTitle || hq.badge || 'Company-wide'}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+        </section>
+      )}
+
+      {/* 3. Teams & Projects Section */}
+      <section className="bento-section">
+        <div className="bento-section-header">
+          <div>
+            <h2 className="bento-section-title">Teams &amp; Projects</h2>
+            <p className="bento-section-sub">
+              Track active initiatives, milestones, and team ownership across {workspace.workspaceName}.
+            </p>
+          </div>
+
+          <div className="bento-section-controls">
+            <div className="bento-segmented" role="group" aria-label="Project layout">
+              <button
+                type="button"
+                className={`bento-seg-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
+                onClick={() => setViewMode('grid')}
+                aria-pressed={viewMode === 'grid'}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                  dashboard
+                </span>
+                <span>Bento Grid</span>
+              </button>
+              <button
+                type="button"
+                className={`bento-seg-btn ${viewMode === 'list' ? 'is-active' : ''}`}
+                onClick={() => setViewMode('list')}
+                aria-pressed={viewMode === 'list'}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                  view_list
+                </span>
+                <span>Compact List</span>
+              </button>
+            </div>
+
+            <div style={{ position: 'relative' }} ref={filterWrapRef}>
+              <button
+                type="button"
+                className={`bento-filter-btn ${
+                  statusFilter !== 'all' || projectFilterQuery.trim() ? 'is-active' : ''
+                }`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setFilterMenuOpen((o) => !o);
                 }}
               >
-                Jump Directly to Work
-              </div>
-              <div style={{ fontSize: '0.92rem', fontWeight: 600, marginTop: 2 }}>
-                {featuredProject.title} &rarr; To-dos list
-              </div>
+                <span className="material-symbols-outlined" style={{ fontSize: 16, color: '#464555' }}>
+                  filter_list
+                </span>
+                <span>Filter</span>
+              </button>
+
+              {filterMenuOpen && (
+                <div
+                  className="dropdown-menu bento-filter-popover"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="bento-filter-search-wrap">
+                    <input
+                      type="text"
+                      placeholder="Filter projects..."
+                      value={projectFilterQuery}
+                      onChange={(e) => setProjectFilterQuery(e.target.value)}
+                    />
+                  </div>
+                  <div className="bento-filter-chips">
+                    {[
+                      { id: 'all', label: 'All' },
+                      { id: 'green', label: 'On Track' },
+                      { id: 'indigo', label: 'In Progress' },
+                      { id: 'amber', label: 'At Risk' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className={`bento-filter-chip ${statusFilter === opt.id ? 'is-active' : ''}`}
+                        onClick={() => setStatusFilter(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
+        </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--outline)' }}>
-              {featuredPending} pending tasks due this week
+        {/* Pinned Group */}
+        {pinnedProjects.length > 0 && (
+          <div className="bento-projects-group">
+            <div className="bento-group-heading">
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 16, color: '#3525cd', fontVariationSettings: "'FILL' 1" }}
+              >
+                push_pin
+              </span>
+              <h3>PINNED</h3>
+            </div>
+
+            <div
+              className={`${viewMode === 'grid' ? 'bento-grid-3' : 'bento-list-stack'} ${
+                dropSection === 'pinned' ? 'is-section-drop-target' : ''
+              }`}
+              onDragOver={(e) => handleSectionDragOver(e, 'pinned')}
+              onDrop={(e) => handleSectionDrop(e, true)}
+            >
+              {pinnedProjects.map((project) => renderProjectCard(project, pinnedProjects))}
+            </div>
+          </div>
+        )}
+
+        {/* Active Projects Group */}
+        <div className="bento-projects-group">
+          <div className="bento-group-heading">
+            <span className="material-symbols-outlined" style={{ fontSize: 16, color: '#006c49' }}>
+              bolt
             </span>
+            <h3>ACTIVE PROJECTS</h3>
+          </div>
+
+          <div
+            className={`${viewMode === 'grid' ? 'bento-grid-3' : 'bento-list-stack'} ${
+              dropSection === 'unpinned' ? 'is-section-drop-target' : ''
+            }`}
+            onDragOver={(e) => handleSectionDragOver(e, 'unpinned')}
+            onDrop={(e) => handleSectionDrop(e, false)}
+          >
+            {unpinnedProjects.map((project) => renderProjectCard(project, unpinnedProjects))}
+
             <button
               type="button"
-              className="btn btn-soft btn-sm"
-              onClick={() => onSelectNav?.('routines')}
+              className={`bento-card bento-new-project-tile ${
+                viewMode === 'list' ? 'is-list-mode' : ''
+              }`}
+              onClick={() => setShowNewModal(true)}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                event_repeat
-              </span>
-              <span>Routines</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-soft btn-sm"
-              onClick={() => onOpenProject(featuredProject.id, 'todos')}
-            >
-              <span>Open To-dos</span>
-              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                arrow_forward
-              </span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => onOpenLaunchChecklist(featuredProject.id)}
-            >
-              Launch Checklist
+              <div className="bento-new-project-icon">
+                <span className="material-symbols-outlined" style={{ fontSize: 24 }}>
+                  add
+                </span>
+              </div>
+              <div className="bento-new-project-copy">
+                <p className="bento-new-project-title">+ New Project</p>
+                <p className="bento-new-project-sub">
+                  Start from a template or blank workspace
+                </p>
+              </div>
             </button>
           </div>
-        </section>
+        </div>
+      </section>
+
+      {/* Create / Edit Headquarters Modal */}
+      {hqModalState && (
+        <div className="modal-backdrop" onClick={() => setHqModalState(null)} role="dialog" aria-modal="true">
+          <div className="modal-panel" style={{ maxWidth: 500 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 22, color: '#4f46e5' }}>
+                  corporate_fare
+                </span>
+                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>
+                  {hqModalState.mode === 'edit' ? 'Edit Headquarters' : 'Create Headquarters'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="icon-circle-btn"
+                onClick={() => setHqModalState(null)}
+                aria-label="Close"
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                  close
+                </span>
+              </button>
+            </div>
+
+            <form onSubmit={handleHqSubmit}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: 12 }}>
+                <div className="modal-field">
+                  <label htmlFor="hq-title-input">Headquarters name</label>
+                  <input
+                    id="hq-title-input"
+                    type="text"
+                    required
+                    placeholder="e.g., Engineering & Infra HQ"
+                    value={hqForm.title}
+                    onChange={(e) => setHqForm((f) => ({ ...f, title: e.target.value }))}
+                    autoFocus
+                  />
+                </div>
+                <div className="modal-field">
+                  <label htmlFor="hq-badge-input">Scope badge</label>
+                  <input
+                    id="hq-badge-input"
+                    type="text"
+                    placeholder="Company-wide"
+                    value={hqForm.badge}
+                    onChange={(e) => setHqForm((f) => ({ ...f, badge: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              <div className="modal-field">
+                <label htmlFor="hq-desc-input">Town square purpose</label>
+                <textarea
+                  id="hq-desc-input"
+                  rows={2}
+                  placeholder="Core policies, cross-team roadmaps, and company announcements."
+                  value={hqForm.description}
+                  onChange={(e) => setHqForm((f) => ({ ...f, description: e.target.value }))}
+                />
+              </div>
+
+              <div className="modal-field">
+                <label htmlFor="hq-announcement-input">Latest announcement (Optional)</label>
+                <input
+                  id="hq-announcement-input"
+                  type="text"
+                  placeholder="e.g., Q3 Infrastructure freeze begins Friday 18:00 UTC"
+                  value={hqForm.announcement}
+                  onChange={(e) => setHqForm((f) => ({ ...f, announcement: e.target.value }))}
+                />
+              </div>
+
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontSize: '0.84rem',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  marginBottom: 8,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(hqForm.pinned)}
+                  onChange={(e) => setHqForm((f) => ({ ...f, pinned: e.target.checked }))}
+                />
+                <span>Pin this Headquarters</span>
+              </label>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 16 }}>
+                <button type="button" className="btn btn-secondary" onClick={() => setHqModalState(null)}>
+                  Cancel
+                </button>
+                <button type="submit" className="bento-btn-primary">
+                  {hqModalState.mode === 'edit' ? 'Save Headquarters' : 'Create Headquarters'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
 
       {/* New Project Modal */}
       {showNewModal && (
         <div className="modal-backdrop" onClick={() => setShowNewModal(false)}>
           <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
-            <h2 className="serif" style={{ margin: '0 0 14px', fontSize: '1.45rem' }}>
+            <h2 style={{ margin: '0 0 14px', fontSize: '1.3rem', fontWeight: 700 }}>
               Make a new project
             </h2>
             <form onSubmit={handleCreateSubmit}>
@@ -981,7 +1401,7 @@ export function ProjectsDashboard({
                   id="new-proj-title"
                   type="text"
                   required
-                  placeholder="e.g., Q1 Partner Portal"
+                  placeholder="e.g., Core Platform v4"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   autoFocus
@@ -1020,7 +1440,7 @@ export function ProjectsDashboard({
                       type="file"
                       accept="image/*"
                       style={{ display: 'none' }}
-                      onChange={(e) => handleImageUpload(e, false)}
+                      onChange={(e) => handleImageUpload(e)}
                     />
                   </label>
                 </div>
@@ -1078,7 +1498,7 @@ export function ProjectsDashboard({
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="bento-btn-primary">
                   Create Project
                 </button>
               </div>
@@ -1095,7 +1515,7 @@ export function ProjectsDashboard({
               <span className="material-symbols-outlined" style={{ fontSize: 24, color: 'var(--error)' }}>
                 delete_forever
               </span>
-              <h2 className="serif" style={{ margin: 0, fontSize: '1.35rem' }}>
+              <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>
                 Move Project to Trash?
               </h2>
             </div>
@@ -1152,131 +1572,16 @@ export function ProjectsDashboard({
         </div>
       )}
 
-      {/* Edit Cover Image Modal */}
-      {editingImageProject && (
-        <div className="modal-backdrop" onClick={() => setEditingImageProject(null)} role="dialog" aria-modal="true">
-          <div className="modal-panel" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span className="material-symbols-outlined" style={{ fontSize: 22, color: 'var(--primary)' }}>
-                  image
-                </span>
-                <h2 className="serif" style={{ margin: 0, fontSize: '1.35rem' }}>
-                  Cover Image for {editingImageProject.title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                className="icon-circle-btn"
-                onClick={() => setEditingImageProject(null)}
-                aria-label="Close"
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-                  close
-                </span>
-              </button>
-            </div>
-
-            <div className="modal-field">
-              <label>Image URL or File Upload</label>
-              <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                <input
-                  type="url"
-                  placeholder="https://images.unsplash.com/..."
-                  value={editImageUrl}
-                  onChange={(e) => setEditImageUrl(e.target.value)}
-                />
-                <label
-                  className="btn btn-secondary btn-sm"
-                  style={{ cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                >
-                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                    upload
-                  </span>
-                  Upload
-                  <input
-                    type="file"
-                    accept="image/*"
-                    style={{ display: 'none' }}
-                    onChange={(e) => handleImageUpload(e, true)}
-                  />
-                </label>
-              </div>
-
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-                <span style={{ fontSize: '0.72rem', color: 'var(--outline)' }}>Quick presets:</span>
-                {PRESET_COVERS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    className="pill-tag"
-                    style={{ border: 'none', cursor: 'pointer', fontSize: '0.7rem' }}
-                    onClick={() => setEditImageUrl(preset.url)}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-                {editImageUrl && (
-                  <button
-                    type="button"
-                    className="pill-tag"
-                    style={{ border: 'none', cursor: 'pointer', color: 'var(--error)', fontSize: '0.7rem' }}
-                    onClick={() => setEditImageUrl('')}
-                  >
-                    Remove Cover
-                  </button>
-                )}
-              </div>
-
-              {editImageUrl && (
-                <div
-                  style={{
-                    width: '100%',
-                    height: 140,
-                    borderRadius: 12,
-                    overflow: 'hidden',
-                    background: 'var(--surface-container)',
-                    marginBottom: 16,
-                  }}
-                >
-                  <img
-                    src={editImageUrl}
-                    alt="Cover preview"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                </div>
-              )}
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <button type="button" className="btn btn-secondary" onClick={() => setEditingImageProject(null)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  onUpdateProject?.(editingImageProject.id, { coverImage: editImageUrl.trim() });
-                  setEditingImageProject(null);
-                }}
-              >
-                Save Cover
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Edit Project Details Modal */}
       {editingProject && (
         <div className="modal-backdrop" onClick={() => setEditingProject(null)} role="dialog" aria-modal="true">
           <div className="modal-panel" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span className="material-symbols-outlined" style={{ fontSize: 22, color: 'var(--primary)' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 22, color: '#4f46e5' }}>
                   edit_note
                 </span>
-                <h2 className="serif" style={{ margin: 0, fontSize: '1.35rem' }}>
+                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>
                   Edit Project Details
                 </h2>
               </div>
@@ -1322,7 +1627,7 @@ export function ProjectsDashboard({
                     type="text"
                     value={editProjectForm.status}
                     onChange={(e) => setEditProjectForm({ ...editProjectForm, status: e.target.value })}
-                    placeholder="e.g. In Progress, Reviewing, SOC2 Prep"
+                    placeholder="e.g. On Track, In Progress, At Risk"
                   />
                 </div>
                 <div className="modal-field">
@@ -1332,9 +1637,9 @@ export function ProjectsDashboard({
                     value={editProjectForm.statusTone}
                     onChange={(e) => setEditProjectForm({ ...editProjectForm, statusTone: e.target.value })}
                   >
-                    <option value="green">Green (Active / Normal)</option>
-                    <option value="amber">Amber (Reviewing / Caution)</option>
-                    <option value="neutral">Neutral (Ongoing / Research)</option>
+                    <option value="green">On Track (Emerald)</option>
+                    <option value="neutral">In Progress (Indigo)</option>
+                    <option value="amber">At Risk (Amber)</option>
                   </select>
                 </div>
               </div>
@@ -1360,7 +1665,7 @@ export function ProjectsDashboard({
                       type="file"
                       accept="image/*"
                       style={{ display: 'none' }}
-                      onChange={(e) => handleImageUpload(e, false, true)}
+                      onChange={(e) => handleImageUpload(e, true)}
                     />
                   </label>
                 </div>
@@ -1418,7 +1723,7 @@ export function ProjectsDashboard({
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="bento-btn-primary">
                   Save Changes
                 </button>
               </div>

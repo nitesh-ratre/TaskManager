@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import {
   countSubtasksInTree,
   formatDateInputDisplay,
+  getRelativeDateInputValue,
   getTodayDateInputValue,
+  resolveTaskPriority,
 } from '../services/taskApi.js';
 
 function SubtaskItem({ subtask, depth = 0, onToggle, onUpdate, onDelete, onAddChild }) {
@@ -258,6 +260,7 @@ export function TaskDetailDrawer({
   listId,
   task,
   members = [],
+  defaultAssigneeId = '',
   lists = [],
   onMoveTask,
   onClose,
@@ -339,7 +342,7 @@ export function TaskDetailDrawer({
     if (!trimmed) return;
     onAddSubtask?.(projectId, listId, task.id, {
       title: trimmed,
-      assigneeId: '',
+      assigneeId: defaultAssigneeId,
       dueDate: formatDateInputDisplay(newSubtaskDueDate),
     });
     setNewSubtaskTitle('');
@@ -612,6 +615,26 @@ export function TaskDetailDrawer({
               </div>
             </div>
 
+            {/* Priority */}
+            <div className="modal-field" style={{ marginBottom: 0 }}>
+              <label htmlFor="drawer-priority">Priority</label>
+              <select
+                id="drawer-priority"
+                value={resolveTaskPriority(task)}
+                onChange={(e) =>
+                  onUpdateTask?.(projectId, listId, task.id, {
+                    priority: e.target.value,
+                    dueUrgent: e.target.value === 'high',
+                  })
+                }
+                style={{ background: 'var(--surface-lowest)' }}
+              >
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
             {/* Due Date */}
             <div className="modal-field" style={{ marginBottom: 0 }}>
               <label htmlFor="drawer-due-date">Due Date</label>
@@ -641,6 +664,13 @@ export function TaskDetailDrawer({
                   />
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => commitDueDate(getRelativeDateInputValue(-1), true)}
+                  >
+                    Yesterday
+                  </button>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"

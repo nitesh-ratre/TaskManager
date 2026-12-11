@@ -1,5 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { getTodayDateInputValue, parseDueDateToIso } from '../services/taskApi.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  getTodayDateInputValue,
+  getTransitRouteColor,
+  parseDueDateToIso,
+} from '../services/taskApi.js';
 
 const WEEKDAYS_MON_FIRST = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MONTH_LONG = [
@@ -9,9 +13,9 @@ const MONTH_LONG = [
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const EVENT_CATEGORIES = [
-  { id: 'milestone', label: 'Milestone', color: '#006946', icon: 'flag' },
-  { id: 'meeting', label: 'Meeting', color: '#1d4ed8', icon: 'groups' },
-  { id: 'review', label: 'Review', color: '#825500', icon: 'rate_review' },
+  { id: 'milestone', label: 'Milestone', color: '#059669', icon: 'flag' },
+  { id: 'meeting', label: 'Meeting', color: '#2563eb', icon: 'groups' },
+  { id: 'review', label: 'Review', color: '#d97706', icon: 'rate_review' },
   { id: 'launch', label: 'Launch', color: '#7c3aed', icon: 'rocket_launch' },
 ];
 
@@ -138,13 +142,17 @@ function downloadEventIcs(ev, projectTitle) {
 }
 
 export function ProjectScheduleView({
-  project,
+  project = null,
+  projects = [],
+  globalEvents = [],
   members = [],
   onAddEvent,
   onUpdateEvent,
   onDeleteEvent,
   onOpenTaskDetail,
+  onOpenProject,
 }) {
+  const isGlobal = !project;
   const todayIso = useMemo(() => getTodayDateInputValue(), []);
   const todayObj = useMemo(() => parseIsoDate(todayIso) || new Date(), [todayIso]);
 
@@ -155,12 +163,21 @@ export function ProjectScheduleView({
   const [showTodoDueDates, setShowTodoDueDates] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState('all');
 
+  // Global Schedule scope & project filter state
+  const [scopeMode, setScopeMode] = useState('all'); // 'all' | 'include' | 'exclude'
+  const [filteredProjectIds, setFilteredProjectIds] = useState([]);
+  const [includeGeneralWithFiltered, setIncludeGeneralWithFiltered] = useState(false);
+  const [projectPickerOpen, setProjectPickerOpen] = useState(false);
+  const [projectPickerQuery, setProjectPickerQuery] = useState('');
+  const projectPickerRef = useRef(null);
+
   // Add / Edit Event modal
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [eventToDelete, setEventToDelete] = useState(null);
   const [eventForm, setEventForm] = useState({
     title: '',
+    projectId: '',
     startDate: todayIso,
     endDate: '',
     allDay: true,
@@ -175,48 +192,111 @@ export function ProjectScheduleView({
   useEffect(() => {
     setSelectedIso(null);
     setCategoryFilter('all');
-  }, [project.id]);
+  }, [project?.id, isGlobal]);
 
   useEffect(() => {
-    if (!eventModalOpen && !eventToDelete) return;
+    if (!projectPickerOpen) return;
+    function handleOutsideClick(e) {
+      if (projectPickerRef.current && !projectPickerRef.current.contains(e.target)) {
+        setProjectPickerOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [projectPickerOpen]);
+
+  useEffect(() => {
+    if (!eventModalOpen && !eventToDelete && !projectPickerOpen) return;
     function onKeyDown(e) {
       if (e.key === 'Escape') {
         setEventModalOpen(false);
         setEventToDelete(null);
+        setProjectPickerOpen(false);
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [eventModalOpen, eventToDelete]);
+  }, [eventModalOpen, eventToDelete, projectPickerOpen]);
 
-  const rawEvents = Array.isArray(project.scheduleEvents) ? project.scheduleEvents : [];
+  const activeProjectsList = useMemo(() => {
+    if (project) return [project];
+    return Array.isArray(projects) ? projects : [];
+  }, [project, projects]);
+
+  const projectMetaMap = useMemo(() => {
+    const map = new Map();
+    activeProjectsList.forEach((p, idx) => {
+      map.set(p.id, {
+        project: p,
+        route: getTransitRouteColor(idx),
+      });
+    });
+    return map;
+  }, [activeProjectsList]);
+
+  const rawEvents = useMemo(() => {
+    if (project) {
+      const meta = projectMetaMap.get(project.id);
+      return (Array.isArray(project.scheduleEvents) ? project.scheduleEvents : []).map((ev) => ({
+        ...ev,
+        projectId: project.id,
+        projectTitle: project.title,
+        routeColor: meta?.route?.color || '#2563eb',
+      }));
+    }
+
+    const fromProjects = activeProjectsList.flatMap((p) => {
+      const meta = projectMetaMap.get(p.id);
+      return (Array.isArray(p.scheduleEvents) ? p.scheduleEvents : []).map((ev) => ({
+        ...ev,
+        projectId: p.id,
+        projectTitle: p.title,
+        routeColor: meta?.route?.color || '#2563eb',
+      }));
+    });
+
+    const standalone = (Array.isArray(globalEvents) ? globalEvents : []).map((ev) => ({
+      ...ev,
+      projectId: null,
+      projectTitle: 'General Workspace',
+      routeColor: '#475569',
+    }));
+
+    return [...standalone, ...fromProjects];
+  }, [project, activeProjectsList, globalEvents, projectMetaMap]);
 
   // Project To-dos with parseable due dates
   const todoMilestones = useMemo(() => {
     if (!showTodoDueDates) return [];
     const items = [];
-    for (const list of project.lists || []) {
-      for (const todo of list.todos || []) {
-        const iso = parseDueDateToIso(todo.dueDate);
-        if (!iso) continue;
-        items.push({
-          id: `todo-due-${todo.id}`,
-          source: 'todo',
-          todoId: todo.id,
-          listId: list.id,
-          listTitle: list.title,
-          done: Boolean(todo.done),
-          title: todo.title,
-          startDate: iso,
-          endDate: iso,
-          allDay: true,
-          category: 'todo',
-          assigneeId: todo.assigneeId || '',
-        });
+    for (const p of activeProjectsList) {
+      const meta = projectMetaMap.get(p.id);
+      for (const list of p.lists || []) {
+        for (const todo of list.todos || []) {
+          const iso = parseDueDateToIso(todo.dueDate);
+          if (!iso) continue;
+          items.push({
+            id: `todo-due-${p.id}-${todo.id}`,
+            source: 'todo',
+            projectId: p.id,
+            projectTitle: p.title,
+            routeColor: meta?.route?.color || '#059669',
+            todoId: todo.id,
+            listId: list.id,
+            listTitle: list.title,
+            done: Boolean(todo.done),
+            title: todo.title,
+            startDate: iso,
+            endDate: iso,
+            allDay: true,
+            category: 'todo',
+            assigneeId: todo.assigneeId || '',
+          });
+        }
       }
     }
     return items;
-  }, [project.lists, showTodoDueDates]);
+  }, [activeProjectsList, showTodoDueDates, projectMetaMap]);
 
   const allEntries = useMemo(() => {
     const events = rawEvents.map((ev) => ({
@@ -227,6 +307,22 @@ export function ProjectScheduleView({
     const combined = [...events, ...todoMilestones];
     return combined
       .filter((entry) => {
+        if (isGlobal) {
+          if (scopeMode === 'include') {
+            if (!entry.projectId) {
+              if (!includeGeneralWithFiltered) return false;
+            } else if (!filteredProjectIds.includes(entry.projectId)) {
+              return false;
+            }
+          } else if (scopeMode === 'exclude') {
+            if (filteredProjectIds.length === 0) {
+              // Excluding all projects -> show standalone/general schedule only
+              if (entry.projectId) return false;
+            } else if (entry.projectId && filteredProjectIds.includes(entry.projectId)) {
+              return false;
+            }
+          }
+        }
         if (categoryFilter === 'all') return true;
         if (categoryFilter === 'todo') return entry.source === 'todo';
         return entry.source === 'event' && (entry.category || 'milestone') === categoryFilter;
@@ -237,7 +333,15 @@ export function ProjectScheduleView({
         if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
         return String(a.startTime || '').localeCompare(String(b.startTime || ''));
       });
-  }, [rawEvents, todoMilestones, categoryFilter]);
+  }, [
+    rawEvents,
+    todoMilestones,
+    categoryFilter,
+    isGlobal,
+    scopeMode,
+    filteredProjectIds,
+    includeGeneralWithFiltered,
+  ]);
 
   const calendarCells = useMemo(
     () => buildCalendarGrid(cursorYear, cursorMonth),
@@ -311,10 +415,36 @@ export function ProjectScheduleView({
     setSelectedIso(todayIso);
   }
 
+  function toggleProjectFilterId(projectId) {
+    setFilteredProjectIds((prev) =>
+      prev.includes(projectId) ? prev.filter((id) => id !== projectId) : [...prev, projectId]
+    );
+  }
+
+  function handleAddProjectFilter(projectId) {
+    setFilteredProjectIds((prev) => (prev.includes(projectId) ? prev : [...prev, projectId]));
+    if (scopeMode === 'all') {
+      setScopeMode('include');
+    }
+    setProjectPickerOpen(false);
+    setProjectPickerQuery('');
+  }
+
+  const pickerCandidateProjects = useMemo(() => {
+    const q = projectPickerQuery.trim().toLowerCase();
+    return activeProjectsList.filter((p) => !q || p.title.toLowerCase().includes(q));
+  }, [activeProjectsList, projectPickerQuery]);
+
   function openNewEventModal(prefillDate = null) {
     setEditingEvent(null);
+    const defaultProjId = project
+      ? project.id
+      : scopeMode === 'include' && filteredProjectIds.length === 1
+      ? filteredProjectIds[0]
+      : '';
     setEventForm({
       title: '',
+      projectId: defaultProjId,
       startDate: prefillDate || selectedIso || todayIso,
       endDate: '',
       allDay: true,
@@ -332,6 +462,7 @@ export function ProjectScheduleView({
     setEditingEvent(ev);
     setEventForm({
       title: ev.title || '',
+      projectId: ev.projectId || (project ? project.id : ''),
       startDate: ev.startDate || todayIso,
       endDate: ev.endDate && ev.endDate !== ev.startDate ? ev.endDate : '',
       allDay: ev.allDay !== false,
@@ -379,17 +510,26 @@ export function ProjectScheduleView({
       attendees: eventForm.attendees,
     };
 
+    const targetProjectId = project ? project.id : eventForm.projectId || null;
     if (editingEvent) {
-      onUpdateEvent?.(project.id, editingEvent.id, payload);
+      onUpdateEvent?.(
+        editingEvent.projectId || (project ? project.id : null),
+        editingEvent.id,
+        payload,
+        targetProjectId
+      );
     } else {
-      onAddEvent?.(project.id, payload);
+      onAddEvent?.(targetProjectId, payload);
     }
     setEventModalOpen(false);
   }
 
   function handleConfirmDeleteEvent() {
     if (!eventToDelete) return;
-    onDeleteEvent?.(project.id, eventToDelete.id);
+    onDeleteEvent?.(
+      eventToDelete.projectId || (project ? project.id : null),
+      eventToDelete.id
+    );
     setEventToDelete(null);
   }
 
@@ -402,9 +542,13 @@ export function ProjectScheduleView({
       {/* Header */}
       <header className="sched-sheet-header">
         <div>
-          <h1 className="sched-sheet-title serif">Schedule</h1>
+          <h1 className="sched-sheet-title serif">
+            {isGlobal ? 'Global Schedule' : 'Schedule'}
+          </h1>
           <p className="sched-sheet-sub">
-            Shared dates, milestones, reviews, and dated to-dos for {project.title}.
+            {isGlobal
+              ? 'Unified calendar across all projects and general workspace events.'
+              : `Shared dates, milestones, reviews, and dated to-dos for ${project.title}.`}
           </p>
         </div>
 
@@ -439,6 +583,193 @@ export function ProjectScheduleView({
           </button>
         </div>
       </header>
+
+      {/* Global Multi-Project Scope & Filter Bar */}
+      {isGlobal && (
+        <section className="sched-scope-bar" aria-label="Project schedule filters">
+          <div className="sched-scope-top">
+            <div className="sched-scope-pills" role="group" aria-label="Project scope">
+              <button
+                type="button"
+                className={`sched-scope-pill ${scopeMode === 'all' ? 'active' : ''}`}
+                onClick={() => setScopeMode('all')}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  public
+                </span>
+                All Projects
+              </button>
+              <button
+                type="button"
+                className={`sched-scope-pill ${scopeMode === 'include' ? 'active' : ''}`}
+                onClick={() => {
+                  setScopeMode('include');
+                  if (filteredProjectIds.length === 0) {
+                    setProjectPickerOpen(true);
+                  }
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  filter_list
+                </span>
+                Specific Projects
+                {scopeMode === 'include' && filteredProjectIds.length > 0 && (
+                  <span className="sched-scope-badge">{filteredProjectIds.length}</span>
+                )}
+              </button>
+              <button
+                type="button"
+                className={`sched-scope-pill ${scopeMode === 'exclude' ? 'active' : ''}`}
+                onClick={() => setScopeMode('exclude')}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  layers_clear
+                </span>
+                Exclude Projects
+                {scopeMode === 'exclude' && filteredProjectIds.length > 0 && (
+                  <span className="sched-scope-badge">{filteredProjectIds.length}</span>
+                )}
+              </button>
+            </div>
+
+            <div className="sched-scope-actions" ref={projectPickerRef}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm sched-add-filter-btn"
+                onClick={() => setProjectPickerOpen((v) => !v)}
+                aria-expanded={projectPickerOpen}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 16, color: '#2563eb' }}>
+                  add
+                </span>
+                {scopeMode === 'exclude' ? 'Exclude a project' : 'Add project filter'}
+              </button>
+
+              {projectPickerOpen && (
+                <div className="sched-project-picker-menu" role="dialog" aria-label="Pick projects to filter">
+                  <div className="sched-picker-search">
+                    <span className="material-symbols-outlined" style={{ fontSize: 16, color: '#64748b' }}>
+                      search
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Find a project..."
+                      value={projectPickerQuery}
+                      onChange={(e) => setProjectPickerQuery(e.target.value)}
+                      autoFocus
+                    />
+                  </div>
+                  <div className="sched-picker-list">
+                    {pickerCandidateProjects.length === 0 ? (
+                      <div className="sched-picker-empty">No matching projects</div>
+                    ) : (
+                      pickerCandidateProjects.map((proj) => {
+                        const meta = projectMetaMap.get(proj.id);
+                        const isPicked = filteredProjectIds.includes(proj.id);
+                        return (
+                          <button
+                            key={proj.id}
+                            type="button"
+                            className={`sched-picker-item ${isPicked ? 'is-picked' : ''}`}
+                            onClick={() => {
+                              if (scopeMode === 'all') {
+                                handleAddProjectFilter(proj.id);
+                              } else {
+                                toggleProjectFilterId(proj.id);
+                              }
+                            }}
+                          >
+                            <span
+                              className="project-route-dot"
+                              style={{ background: meta?.route?.color || '#3b82f6' }}
+                              aria-hidden="true"
+                            />
+                            <span className="sched-picker-item-name">{proj.title}</span>
+                            {isPicked && (
+                              <span
+                                className="material-symbols-outlined"
+                                style={{ fontSize: 16, color: '#2563eb' }}
+                              >
+                                check
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Active Project Chips / Scope Summary Row */}
+          {(scopeMode !== 'all' || filteredProjectIds.length > 0) && (
+            <div className="sched-active-filters-row">
+              <span className="sched-filter-status-label">
+                {scopeMode === 'include'
+                  ? filteredProjectIds.length > 0
+                    ? 'Showing only:'
+                    : 'No project selected yet — click "+ Add project filter" to include projects.'
+                  : scopeMode === 'exclude'
+                  ? filteredProjectIds.length > 0
+                    ? 'Excluding:'
+                    : 'Excluding all projects (showing general workspace events only).'
+                  : 'Filtered projects:'}
+              </span>
+
+              {filteredProjectIds.map((pid) => {
+                const meta = projectMetaMap.get(pid);
+                if (!meta) return null;
+                return (
+                  <span key={pid} className="sched-project-filter-chip">
+                    <span
+                      className="project-route-dot"
+                      style={{ background: meta.route.color }}
+                      aria-hidden="true"
+                    />
+                    <span>{meta.project.title}</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleProjectFilterId(pid)}
+                      aria-label={`Remove ${meta.project.title} filter`}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: 14 }}>
+                        close
+                      </span>
+                    </button>
+                  </span>
+                );
+              })}
+
+              {scopeMode === 'include' && (
+                <label className="sched-sync-toggle" style={{ marginLeft: 'auto' }}>
+                  <input
+                    type="checkbox"
+                    checked={includeGeneralWithFiltered}
+                    onChange={(e) => setIncludeGeneralWithFiltered(e.target.checked)}
+                  />
+                  <span>Include general events</span>
+                </label>
+              )}
+
+              {filteredProjectIds.length > 0 && (
+                <button
+                  type="button"
+                  className="docs-inline-action"
+                  style={scopeMode !== 'include' ? { marginLeft: 'auto' } : undefined}
+                  onClick={() => {
+                    setFilteredProjectIds([]);
+                    if (scopeMode === 'include') setScopeMode('all');
+                  }}
+                >
+                  {scopeMode === 'exclude' ? 'Clear to exclude all projects' : 'Clear filters'}
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Toolbar: Month nav, Category filters, Sync toggle */}
       <div className="sched-controls-bar">
@@ -584,13 +915,20 @@ export function ProjectScheduleView({
                             onClick={(e) => {
                               e.stopPropagation();
                               if (entry.source === 'todo') {
-                                onOpenTaskDetail?.(project.id, entry.listId, entry.todoId);
+                                onOpenTaskDetail?.(entry.projectId, entry.listId, entry.todoId);
                               } else {
                                 openEditEventModal(entry);
                               }
                             }}
-                            title={entry.title}
+                            title={isGlobal ? `${entry.title} (${entry.projectTitle})` : entry.title}
                           >
+                            {isGlobal && (
+                              <span
+                                className="sched-chip-proj-dot"
+                                style={{ background: entry.routeColor }}
+                                aria-hidden="true"
+                              />
+                            )}
                             {entry.source === 'todo' && (
                               <span
                                 className="material-symbols-outlined"
@@ -666,6 +1004,10 @@ export function ProjectScheduleView({
               <p>
                 {selectedIso
                   ? `Nothing scheduled for ${formatReadableDate(selectedIso)}.`
+                  : isGlobal && scopeMode === 'include' && filteredProjectIds.length === 0
+                  ? 'Select one or more projects via "Add project filter" to inspect their schedule.'
+                  : isGlobal && scopeMode === 'exclude' && filteredProjectIds.length === 0
+                  ? 'No general workspace events yet (all projects are excluded).'
                   : 'No upcoming dates scheduled yet.'}
               </p>
               <button
@@ -715,7 +1057,7 @@ export function ProjectScheduleView({
                           className={`sched-agenda-item-title ${entry.done ? 'done' : ''}`}
                           onClick={() => {
                             if (isTodo) {
-                              onOpenTaskDetail?.(project.id, entry.listId, entry.todoId);
+                              onOpenTaskDetail?.(entry.projectId, entry.listId, entry.todoId);
                             } else {
                               openEditEventModal(entry);
                             }
@@ -740,6 +1082,35 @@ export function ProjectScheduleView({
                       </div>
 
                       <div className="sched-agenda-item-meta">
+                        {isGlobal && (
+                          <>
+                            {entry.projectId && onOpenProject ? (
+                              <button
+                                type="button"
+                                className="sched-agenda-proj-badge"
+                                onClick={() => onOpenProject(entry.projectId)}
+                                title={`Open ${entry.projectTitle} schedule`}
+                              >
+                                <span
+                                  className="project-route-dot"
+                                  style={{ background: entry.routeColor, width: 7, height: 7 }}
+                                  aria-hidden="true"
+                                />
+                                <span>{entry.projectTitle}</span>
+                              </button>
+                            ) : (
+                              <span className="sched-agenda-proj-badge is-general">
+                                <span
+                                  className="project-route-dot"
+                                  style={{ background: '#64748b', width: 7, height: 7 }}
+                                  aria-hidden="true"
+                                />
+                                <span>{entry.projectTitle}</span>
+                              </span>
+                            )}
+                            <span>·</span>
+                          </>
+                        )}
                         <span>{formatDateRange(entry.startDate, entry.endDate)}</span>
                         <span>·</span>
                         <span>
@@ -790,7 +1161,7 @@ export function ProjectScheduleView({
                             <button
                               type="button"
                               className="docs-icon-btn"
-                              onClick={() => downloadEventIcs(entry, project.title)}
+                              onClick={() => downloadEventIcs(entry, entry.projectTitle || 'WorkBoard Schedule')}
                               title="Download .ics calendar file"
                               aria-label={`Download ${entry.title} as calendar file`}
                             >
@@ -877,6 +1248,25 @@ export function ProjectScheduleView({
                     autoFocus
                   />
                 </div>
+
+                {isGlobal && (
+                  <div className="routine-form-group">
+                    <label htmlFor="schedProjectScope">Project (Optional)</label>
+                    <select
+                      id="schedProjectScope"
+                      className="routine-form-input"
+                      value={eventForm.projectId}
+                      onChange={(e) => setEventForm({ ...eventForm, projectId: e.target.value })}
+                    >
+                      <option value="">General Workspace (Excluding Projects)</option>
+                      {activeProjectsList.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 {/* Event Type selector */}
                 <div className="routine-form-group">
@@ -1069,7 +1459,8 @@ export function ProjectScheduleView({
             </div>
             <div className="routine-modal-body">
               <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--on-surface-variant)' }}>
-                Remove <strong>“{eventToDelete.title}”</strong> from {project.title}&apos;s schedule?
+                Remove <strong>“{eventToDelete.title}”</strong> from{' '}
+                {project?.title || eventToDelete.projectTitle || 'the'}&apos;s schedule?
               </p>
             </div>
             <div className="routine-modal-footer">
