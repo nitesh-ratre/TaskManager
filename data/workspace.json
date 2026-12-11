@@ -1,6 +1,15 @@
 {
-  "workspaceName": "ABC",
-  "announcement": "",
+  "members": [
+    {
+      "id": "usr-1794943116685-a02703",
+      "name": "Nitesh Ratre",
+      "role": "ORG_ADMIN",
+      "color": "#006946",
+      "email": "rapr.ratrenitesh@gmail.com",
+      "title": "Organization Lead",
+      "initials": "NR"
+    }
+  ],
   "projects": [
     {
       "id": "project-1794943198014",
@@ -28,8 +37,8 @@
           "content": "<div class=\"plate-callout plate-callout-tip\">\n        <div class=\"plate-callout-header\">\n          <span class=\"plate-callout-icon\">✨</span>\n          <span class=\"plate-callout-title\">Pro Tip</span>\n        </div>\n        <div class=\"plate-callout-body\">\n          <p>Note something important here...</p>\n        </div>\n      </div>\n      <p>Architecture Phase 1 rollout scheduled for Q1 2027.</p><p>\n      <p>Finalize API gateway authentication and rate limiting</p><p><br></p></p><div class=\"plate-todo-item\" data-type=\"todo\">\n        <input type=\"checkbox\">\n        <span class=\"plate-todo-text\">New checklist item</span>\n      </div>",
           "folderId": null,
           "createdAt": "2026-11-19T07:03:32.232Z",
-          "updatedAt": "2026-11-19T07:03:32.232Z",
-          "updatedLabel": "Nov 19, 2026"
+          "updatedAt": "2026-11-19T07:32:13.369Z",
+          "updatedLabel": "Edited Nov 19, 2026"
         },
         {
           "id": "doc-1795070065783-tyr5",
@@ -361,10 +370,18 @@
         {
           "id": "folder-1795072372635-y7bo",
           "name": "halloweedn",
-          "description": "",
           "color": "#1d4ed8",
+          "createdAt": "2026-11-19T07:12:52.635Z",
           "createdBy": "Nitesh Ratre",
-          "createdAt": "2026-11-19T07:12:52.635Z"
+          "description": ""
+        },
+        {
+          "id": "folder-1795072898484-u2uv",
+          "name": "Architecture",
+          "color": "#006946",
+          "createdAt": "2026-11-19T07:21:38.484Z",
+          "createdBy": "Nitesh Ratre",
+          "description": ""
         }
       ],
       "members": [
@@ -407,6 +424,7 @@
       ]
     }
   ],
+  "userName": "Nitesh Ratre",
   "trashItems": [
     {
       "id": "trash-1794992157961",
@@ -476,35 +494,25 @@
       "projectTitle": "BOB SO EXAM"
     }
   ],
-  "members": [
-    {
-      "id": "usr-1794943116685-a02703",
-      "name": "Nitesh Ratre",
-      "email": "rapr.ratrenitesh@gmail.com",
-      "role": "ORG_ADMIN",
-      "title": "Organization Lead",
-      "initials": "NR",
-      "color": "#006946"
-    }
-  ],
-  "userName": "Nitesh Ratre",
   "userProfile": {
     "id": "usr-1794943116685-a02703",
+    "bio": "",
     "name": "Nitesh Ratre",
+    "role": "ORG_ADMIN",
+    "color": "#006946",
     "email": "rapr.ratrenitesh@gmail.com",
     "title": "Organization Lead",
-    "bio": "",
     "initials": "NR",
-    "color": "#006946",
     "timezone": "America/New_York (GMT-5)",
-    "statusMessage": "",
     "statusEmoji": "🌿",
-    "role": "ORG_ADMIN"
+    "statusMessage": ""
   },
+  "announcement": "",
   "organization": {
     "id": "org-1794943116684-08eb76",
     "name": "ABC",
     "slug": "abc",
     "status": "ACTIVE"
-  }
+  },
+  "workspaceName": "ABC"
 }

@@ -1,49 +1,82 @@
 import { useEffect, useState } from 'react';
-import { TEAM_MEMBERS } from '../data/seedData.js';
 
 export function ProfileModal({
   isOpen,
   initialTab = 'profile',
   onClose,
   workspace,
+  members = [],
   onUpdateProfile,
   onSwitchUser,
   onOpenTrash,
 }) {
+  const switchableMembers = Array.isArray(members) && members.length > 0
+    ? members
+    : Array.isArray(workspace?.members)
+      ? workspace.members
+      : [];
+  const canSwitchTeammate = switchableMembers.length > 1;
   const [activeTab, setActiveTab] = useState(initialTab || 'profile'); // 'profile' | 'settings' | 'switch'
 
-  useEffect(() => {
-    if (initialTab) {
-      setActiveTab(initialTab);
-    }
-  }, [initialTab, isOpen]);
-
-  if (!isOpen) return null;
-
   const currentProfile = workspace.userProfile || {
-    id: 'alex',
-    name: workspace.userName || 'Alex Morgan',
-    email: 'alex@acme.studio',
-    title: 'Product Lead & Designer',
-    bio: 'Focusing on calm software, typography, and humane product pacing.',
-    initials: 'AM',
-    color: '#1d4e3b',
+    id: 'usr-1794943116685-a02703',
+    name: workspace.userName || 'Nitesh Ratre',
+    email: 'rapr.ratrenitesh@gmail.com',
+    title: 'Organization Lead',
+    bio: '',
+    initials: 'NR',
+    color: '#006946',
     timezone: 'America/New_York (GMT-5)',
-    statusMessage: 'In deep work on Website Redesign',
+    statusMessage: '',
     statusEmoji: '🌿',
+    defaultAssignToSelf: false,
   };
 
   const [form, setForm] = useState({
-    name: currentProfile.name || workspace.userName || 'Alex Morgan',
-    email: currentProfile.email || 'alex@acme.studio',
-    title: currentProfile.title || 'Product Lead & Designer',
+    name: currentProfile.name || workspace.userName || 'Nitesh Ratre',
+    email: currentProfile.email || 'rapr.ratrenitesh@gmail.com',
+    title: currentProfile.title || 'Organization Lead',
     bio: currentProfile.bio || '',
     timezone: currentProfile.timezone || 'America/New_York (GMT-5)',
     statusMessage: currentProfile.statusMessage || '',
     statusEmoji: currentProfile.statusEmoji || '🌿',
+    defaultAssignToSelf: Boolean(currentProfile.defaultAssignToSelf),
   });
 
   const [savedToast, setSavedToast] = useState(false);
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab === 'switch' && !canSwitchTeammate ? 'profile' : initialTab);
+    }
+  }, [initialTab, isOpen, canSwitchTeammate]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setForm({
+      name: currentProfile.name || workspace.userName || 'Nitesh Ratre',
+      email: currentProfile.email || 'rapr.ratrenitesh@gmail.com',
+      title: currentProfile.title || 'Organization Lead',
+      bio: currentProfile.bio || '',
+      timezone: currentProfile.timezone || 'America/New_York (GMT-5)',
+      statusMessage: currentProfile.statusMessage || '',
+      statusEmoji: currentProfile.statusEmoji || '🌿',
+      defaultAssignToSelf: Boolean(currentProfile.defaultAssignToSelf),
+    });
+  }, [
+    isOpen,
+    currentProfile.name,
+    currentProfile.email,
+    currentProfile.title,
+    currentProfile.bio,
+    currentProfile.timezone,
+    currentProfile.statusMessage,
+    currentProfile.statusEmoji,
+    currentProfile.defaultAssignToSelf,
+    workspace.userName,
+  ]);
+
+  if (!isOpen) return null;
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -56,6 +89,7 @@ export function ProfileModal({
       timezone: form.timezone,
       statusMessage: form.statusMessage.trim(),
       statusEmoji: form.statusEmoji,
+      defaultAssignToSelf: Boolean(form.defaultAssignToSelf),
       initials:
         form.name
           .trim()
@@ -63,7 +97,7 @@ export function ProfileModal({
           .map((p) => p[0])
           .slice(0, 2)
           .join('')
-          .toUpperCase() || 'AM',
+          .toUpperCase() || 'NR',
     });
     setSavedToast(true);
     setTimeout(() => {
@@ -126,14 +160,16 @@ export function ProfileModal({
           >
             Settings &amp; Trash
           </button>
-          <button
-            type="button"
-            className={`segmented-btn ${activeTab === 'switch' ? 'active' : ''}`}
-            style={{ flex: 1, justifyContent: 'center' }}
-            onClick={() => setActiveTab('switch')}
-          >
-            Switch ({TEAM_MEMBERS.length})
-          </button>
+          {canSwitchTeammate && (
+            <button
+              type="button"
+              className={`segmented-btn ${activeTab === 'switch' ? 'active' : ''}`}
+              style={{ flex: 1, justifyContent: 'center' }}
+              onClick={() => setActiveTab('switch')}
+            >
+              Switch ({switchableMembers.length})
+            </button>
+          )}
         </div>
 
         {/* Tab 1: Profile */}
@@ -164,14 +200,14 @@ export function ProfileModal({
                   boxShadow: 'var(--shadow-sm)',
                 }}
               >
-                {currentProfile.initials || 'AM'}
+                {currentProfile.initials || 'NR'}
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>
-                  {form.statusEmoji} {form.name || 'Alex'}
+                  {form.statusEmoji} {form.name || 'Nitesh Ratre'}
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--outline)' }}>
-                  {form.title || 'Product Lead'} • {workspace.workspaceName}
+                  {form.title || 'Organization Lead'} • {workspace.workspaceName}
                 </div>
               </div>
               <span className="status-badge green">Online</span>
@@ -260,6 +296,39 @@ export function ProfileModal({
               />
             </div>
 
+            <label
+              htmlFor="profile-default-assign-self"
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 10,
+                padding: '12px 14px',
+                borderRadius: 12,
+                border: '1px solid rgba(190, 201, 192, 0.45)',
+                background: 'var(--surface-low)',
+                cursor: 'pointer',
+                marginTop: 4,
+              }}
+            >
+              <input
+                id="profile-default-assign-self"
+                type="checkbox"
+                checked={Boolean(form.defaultAssignToSelf)}
+                onChange={(e) =>
+                  setForm({ ...form, defaultAssignToSelf: e.target.checked })
+                }
+                style={{ marginTop: 3, width: 16, height: 16, accentColor: 'var(--primary)' }}
+              />
+              <div>
+                <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--on-surface)' }}>
+                  Assign new tasks to me by default
+                </div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--outline)', marginTop: 2 }}>
+                  Pre-selects your account when creating tasks so due tasks appear automatically in My Tasks.
+                </div>
+              </div>
+            </label>
+
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18 }}>
               <button type="button" className="btn btn-secondary" onClick={onClose}>
                 Cancel
@@ -335,6 +404,52 @@ export function ProfileModal({
               </div>
             </div>
 
+            {/* Default task assignment setting */}
+            <div
+              style={{
+                padding: '16px 18px',
+                borderRadius: 14,
+                border: '1px solid rgba(190, 201, 192, 0.45)',
+                background: 'var(--surface-low)',
+              }}
+            >
+              <label
+                htmlFor="settings-default-assign-self"
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 10,
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  id="settings-default-assign-self"
+                  type="checkbox"
+                  checked={Boolean(currentProfile.defaultAssignToSelf)}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setForm((prev) => ({ ...prev, defaultAssignToSelf: checked }));
+                    onUpdateProfile?.({
+                      ...currentProfile,
+                      defaultAssignToSelf: checked,
+                    });
+                  }}
+                  style={{ marginTop: 3, width: 16, height: 16, accentColor: 'var(--primary)' }}
+                />
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                    <span className="material-symbols-outlined" style={{ fontSize: 20, color: 'var(--primary)' }}>
+                      assignment_ind
+                    </span>
+                    <strong style={{ fontSize: '0.98rem' }}>Default Task Assignment</strong>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--on-surface-variant)', lineHeight: 1.5 }}>
+                    Assign new tasks to me ({currentProfile.name || workspace.userName}) by default so tasks due Today or Yesterday show up in My Tasks automatically.
+                  </p>
+                </div>
+              </label>
+            </div>
+
             {/* Notification rhythm preference */}
             <div
               style={{
@@ -359,13 +474,13 @@ export function ProfileModal({
         )}
 
         {/* Tab 3: Switch Teammate */}
-        {activeTab === 'switch' && (
+        {activeTab === 'switch' && canSwitchTeammate && (
           <div>
             <p style={{ margin: '0 0 14px', fontSize: '0.84rem', color: 'var(--outline)' }}>
               Quickly switch your active session identity across teammates to test assignments and views:
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 300, overflowY: 'auto' }}>
-              {TEAM_MEMBERS.map((member) => {
+              {switchableMembers.map((member) => {
                 const isSelected =
                   currentProfile.id === member.id ||
                   workspace.userName?.toLowerCase() === member.name.toLowerCase();
@@ -388,7 +503,7 @@ export function ProfileModal({
                         width: 36,
                         height: 36,
                         borderRadius: 999,
-                        background: member.color,
+                        background: member.color || '#006946',
                         color: '#ffffff',
                         display: 'grid',
                         placeItems: 'center',
@@ -401,7 +516,8 @@ export function ProfileModal({
                     <div style={{ flex: 1, textAlign: 'left' }}>
                       <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{member.name}</div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--outline)' }}>
-                        {member.name.toLowerCase()}@{workspace.workspaceName.toLowerCase().replace(/\s+/g, '')}.cc
+                        {member.email ||
+                          `${member.name.toLowerCase()}@${workspace.workspaceName.toLowerCase().replace(/\s+/g, '')}.cc`}
                       </div>
                     </div>
                     {isSelected ? (

@@ -122,9 +122,15 @@ export async function initDatabase() {
           timezone VARCHAR(64) DEFAULT 'America/New_York (GMT-5)',
           status_message TEXT DEFAULT '',
           status_emoji VARCHAR(16) DEFAULT '🌿',
+          default_assign_to_self BOOLEAN NOT NULL DEFAULT FALSE,
           token TEXT,
           created_at TIMESTAMPTZ DEFAULT NOW()
         );
+      `);
+
+      await client.query(`
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS default_assign_to_self BOOLEAN NOT NULL DEFAULT FALSE;
       `);
 
       // 4. Per-Organization Workspace table
@@ -276,7 +282,7 @@ export async function registerOrganization({ orgName, orgSlug, adminName, email,
     const userRes = await client.query(
       `INSERT INTO users (id, org_id, name, email, password_hash, salt, role, title, initials, avatar_color, token, created_at)
        VALUES ($1, $2, $3, $4, $5, $6, 'ORG_ADMIN', 'Organization Lead', $7, '#006946', $8, NOW())
-       RETURNING id, org_id, name, email, role, title, bio, initials, avatar_color, timezone, status_message, status_emoji, token`,
+       RETURNING id, org_id, name, email, role, title, bio, initials, avatar_color, timezone, status_message, status_emoji, default_assign_to_self, token`,
       [userId, orgId, adminName.trim(), email.toLowerCase().trim(), hash, salt, initials, token]
     );
 
@@ -302,6 +308,7 @@ export async function registerOrganization({ orgName, orgSlug, adminName, email,
       timezone: createdUser.timezone,
       statusMessage: createdUser.status_message,
       statusEmoji: createdUser.status_emoji,
+      defaultAssignToSelf: Boolean(createdUser.default_assign_to_self),
       organization,
     };
     return {
@@ -356,6 +363,7 @@ export async function loginUser({ email, password }) {
     timezone: user.timezone,
     statusMessage: user.status_message,
     statusEmoji: user.status_emoji,
+    defaultAssignToSelf: Boolean(user.default_assign_to_self),
     organization: {
       id: user.org_id,
       name: user.org_name,
@@ -397,6 +405,7 @@ export async function getUserByToken(token) {
       timezone: user.timezone,
       statusMessage: user.status_message,
       statusEmoji: user.status_emoji,
+      defaultAssignToSelf: Boolean(user.default_assign_to_self),
       organization: {
         id: user.org_id,
         name: user.org_name,
@@ -524,6 +533,13 @@ export async function getOrgWorkspace(orgId) {
       return {
         workspaceName: row.workspace_name,
         announcement: row.announcement || '',
+        ...(Array.isArray(data.headquarters) ? { headquarters: data.headquarters } : {}),
+        ...(Array.isArray(data.checklistTemplates)
+          ? { checklistTemplates: data.checklistTemplates }
+          : {}),
+        globalScheduleEvents: Array.isArray(data.globalScheduleEvents)
+          ? data.globalScheduleEvents
+          : [],
         projects: Array.isArray(data.projects) ? data.projects : [],
         trashItems: Array.isArray(data.trashItems) ? data.trashItems : [],
       };
@@ -547,6 +563,13 @@ export async function saveOrgWorkspace(orgId, workspace) {
 
   try {
     const cleanData = {
+      ...(Array.isArray(workspace.headquarters) ? { headquarters: workspace.headquarters } : {}),
+      ...(Array.isArray(workspace.checklistTemplates)
+        ? { checklistTemplates: workspace.checklistTemplates }
+        : {}),
+      globalScheduleEvents: Array.isArray(workspace.globalScheduleEvents)
+        ? workspace.globalScheduleEvents
+        : [],
       projects: Array.isArray(workspace.projects) ? workspace.projects : [],
       trashItems: Array.isArray(workspace.trashItems) ? workspace.trashItems : [],
     };
@@ -683,23 +706,42 @@ export async function updateUserProfile(userId, profile) {
            status_message = COALESCE($5, status_message),
            status_emoji = COALESCE($6, status_emoji),
            avatar_color = COALESCE($7, avatar_color),
-           initials = COALESCE($8, initials)
-       WHERE id = $9
-       RETURNING id, org_id, name, email, role, title, bio, initials, avatar_color, timezone, status_message, status_emoji`,
+           initials = COALESCE($8, initials),
+           default_assign_to_self = COALESCE($9, default_assign_to_self)
+       WHERE id = $10
+       RETURNING id, org_id, name, email, role, title, bio, initials, avatar_color, timezone, status_message, status_emoji, default_assign_to_self`,
       [
-        profile.name,
-        profile.title,
-        profile.bio,
-        profile.timezone,
-        profile.statusMessage,
-        profile.statusEmoji,
-        profile.color,
-        profile.initials,
+        profile.name ?? null,
+        profile.title ?? null,
+        profile.bio ?? null,
+        profile.timezone ?? null,
+        profile.statusMessage ?? null,
+        profile.statusEmoji ?? null,
+        profile.color ?? null,
+        profile.initials ?? null,
+        typeof profile.defaultAssignToSelf === 'boolean' ? profile.defaultAssignToSelf : null,
         userId,
       ]
     );
 
-    return res.rows[0] || null;
+    const row = res.rows[0];
+    if (!row) return null;
+    return {
+      id: row.id,
+      orgId: row.org_id,
+      name: row.name,
+      email: row.email,
+      role: row.role,
+      title: row.title,
+      bio: row.bio,
+      initials: row.initials,
+      avatarColor: row.avatar_color,
+      color: row.avatar_color,
+      timezone: row.timezone,
+      statusMessage: row.status_message,
+      statusEmoji: row.status_emoji,
+      defaultAssignToSelf: Boolean(row.default_assign_to_self),
+    };
   } catch (err) {
     console.warn('Update user profile failed:', err.message);
     return null;

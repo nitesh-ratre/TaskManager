@@ -1,9 +1,11 @@
 export const TEAM_MEMBERS = [
-  { id: 'alex', name: 'Alex', initials: 'AM', color: '#1d4e3b' },
-  { id: 'liam', name: 'Liam', initials: 'LM', color: '#006946' },
-  { id: 'sarah', name: 'Sarah', initials: 'SK', color: '#d97706' },
-  { id: 'devon', name: 'Devon', initials: 'DR', color: '#3b82f6' },
-  { id: 'maya', name: 'Maya', initials: 'MC', color: '#0f766e' },
+  {
+    id: 'usr-1794943116685-a02703',
+    name: 'Nitesh Ratre',
+    email: 'rapr.ratrenitesh@gmail.com',
+    initials: 'NR',
+    color: '#006946',
+  },
 ];
 
 export const HQ_TOOLS = [
@@ -16,9 +18,10 @@ export const HQ_TOOLS = [
 ];
 
 export const INITIAL_WORKSPACE = {
-  workspaceName: 'Acme Studio',
-  userName: 'Alex',
+  workspaceName: 'ABC',
+  userName: 'Nitesh Ratre',
   announcement: '',
+  members: TEAM_MEMBERS,
   projects: [],
   trashItems: [],
 };

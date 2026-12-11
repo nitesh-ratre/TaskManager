@@ -243,6 +243,7 @@ app.get('/api/workspace', async (req, res) => {
           timezone: req.user.timezone,
           statusMessage: req.user.statusMessage,
           statusEmoji: req.user.statusEmoji,
+          defaultAssignToSelf: Boolean(req.user.defaultAssignToSelf),
           role: req.user.role,
         },
         organization: req.user.organization,
