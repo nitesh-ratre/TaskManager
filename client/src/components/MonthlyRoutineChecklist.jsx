@@ -19,10 +19,10 @@ const SCHEDULE_PRESETS = [
 ];
 
 const ACCENT_COLORS = [
-  { value: '#006946', label: 'Forest' },
-  { value: '#825500', label: 'Amber' },
-  { value: '#126847', label: 'Emerald' },
-  { value: '#3f4942', label: 'Slate' },
+  { value: '#2563eb', label: 'Cobalt' },
+  { value: '#059669', label: 'Emerald' },
+  { value: '#d97706', label: 'Amber' },
+  { value: '#8b5cf6', label: 'Violet' },
 ];
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -219,7 +219,7 @@ export function MonthlyRoutineChecklist({ onNavigate }) {
     name: '',
     target: '',
     category: 'morning',
-    dotColor: '#006946',
+    dotColor: '#2563eb',
     scheduledDays: [...ALL_WEEKDAYS],
   });
 
@@ -623,7 +623,7 @@ export function MonthlyRoutineChecklist({ onNavigate }) {
       name: '',
       target: 'Daily practice',
       category: 'morning',
-      dotColor: '#006946',
+      dotColor: '#2563eb',
       scheduledDays: presetDays,
     });
     setEditingHabit(null);
@@ -637,7 +637,7 @@ export function MonthlyRoutineChecklist({ onNavigate }) {
       name: habit.name,
       target: habit.target || 'Daily practice',
       category: habit.categories?.[0] || 'morning',
-      dotColor: habit.dotColor || '#006946',
+      dotColor: habit.dotColor || '#2563eb',
       scheduledDays: normalizeScheduledDays(habit.scheduledDays),
     });
     setIsAddModalOpen(true);
@@ -1831,8 +1831,8 @@ export function MonthlyRoutineChecklist({ onNavigate }) {
                     width: 44,
                     height: 44,
                     borderRadius: 12,
-                    background: 'var(--surface-container-high, #e5e8f2)',
-                    color: 'var(--primary, #006946)',
+                    background: 'var(--surface-container-high, #f1f5f9)',
+                    color: 'var(--primary, #2563eb)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

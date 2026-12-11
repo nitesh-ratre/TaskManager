@@ -13,10 +13,10 @@ const LINK_SERVICES = [
 ];
 
 const FOLDER_COLORS = [
-  { value: '#006946', label: 'Forest' },
-  { value: '#825500', label: 'Amber' },
-  { value: '#1d4ed8', label: 'Cobalt' },
-  { value: '#3f4942', label: 'Slate' },
+  { value: '#059669', label: 'Emerald' },
+  { value: '#d97706', label: 'Amber' },
+  { value: '#2563eb', label: 'Cobalt' },
+  { value: '#475569', label: 'Slate' },
 ];
 
 function formatFileSize(bytes) {
@@ -135,7 +135,7 @@ export function ProjectDocsView({
   const [docForm, setDocForm] = useState({ title: '', content: '', folderId: '' });
 
   const [folderModalOpen, setFolderModalOpen] = useState(false);
-  const [folderForm, setFolderForm] = useState({ name: '', description: '', color: '#006946' });
+  const [folderForm, setFolderForm] = useState({ name: '', description: '', color: '#2563eb' });
 
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [linkForm, setLinkForm] = useState({
@@ -150,7 +150,7 @@ export function ProjectDocsView({
   const [itemToDelete, setItemToDelete] = useState(null); // { type: 'doc' | 'folder', item }
 
   const fileInputRef = useRef(null);
-  const authorName = currentUser?.name || 'Alex Morgan';
+  const authorName = currentUser?.name || 'Nitesh Ratre';
 
   // Reset folder context when switching project
   useEffect(() => {
@@ -451,7 +451,7 @@ export function ProjectDocsView({
       color: folderForm.color,
       createdBy: authorName,
     });
-    setFolderForm({ name: '', description: '', color: '#006946' });
+    setFolderForm({ name: '', description: '', color: '#2563eb' });
     setFolderModalOpen(false);
   }
 
@@ -731,7 +731,7 @@ export function ProjectDocsView({
                     className="dropdown-item"
                     onClick={() => {
                       setNewMenuOpen(false);
-                      setFolderForm({ name: '', description: '', color: '#006946' });
+                      setFolderForm({ name: '', description: '', color: '#2563eb' });
                       setFolderModalOpen(true);
                     }}
                   >
@@ -870,7 +870,7 @@ export function ProjectDocsView({
               type="button"
               className="docs-inline-action"
               onClick={() => {
-                setFolderForm({ name: '', description: '', color: '#006946' });
+                setFolderForm({ name: '', description: '', color: '#2563eb' });
                 setFolderModalOpen(true);
               }}
             >
@@ -980,7 +980,7 @@ export function ProjectDocsView({
                       <div className="docs-folder-left">
                         <span
                           className="docs-folder-icon"
-                          style={{ color: folder.color || '#006946' }}
+                          style={{ color: folder.color || '#2563eb' }}
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: 22 }}>
                             {dragOverFolderId === folder.id ? 'folder_open' : 'folder'}

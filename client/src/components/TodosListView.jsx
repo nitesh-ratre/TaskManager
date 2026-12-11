@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   countListTodos,
   countSubtasksInTree,
   formatDateInputDisplay,
   getTodayDateInputValue,
+  getTransitRouteColor,
   parseDueDateValue,
   subtaskTreeMatchesQuery,
 } from '../services/taskApi.js';
+import { AutoWrapInput } from './AutoWrapInput.jsx';
 
 function isDueSoon(todo) {
   if (todo.dueUrgent) return true;
@@ -27,8 +29,11 @@ export function TodosListView({
   project,
   list,
   members = [],
+  defaultAssigneeId = '',
   onBackHome,
   onBackToCards,
+  onOpenList,
+  onReorderLists,
   onToggleTodo,
   onToggleSubtask,
   onAddTodo,
@@ -44,6 +49,7 @@ export function TodosListView({
   const [dueFilter, setDueFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortByDue, setSortByDue] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [expandedParents, setExpandedParents] = useState({});
 
   // Drag & move state
@@ -58,19 +64,24 @@ export function TodosListView({
 
   // Inline composer state
   const [composerOpen, setComposerOpen] = useState(true);
+  const [composerOptionsOpen, setComposerOptionsOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-  const [newAssignee, setNewAssignee] = useState('');
+  const [newAssignee, setNewAssignee] = useState(defaultAssigneeId);
   const [newDueDate, setNewDueDate] = useState(() => getTodayDateInputValue());
+
+  useEffect(() => {
+    if (!newTitle.trim()) {
+      setNewAssignee(defaultAssigneeId);
+    }
+  }, [defaultAssigneeId]);
   const [notifyAssignee, setNotifyAssignee] = useState(false);
   const [indentAsSubtask, setIndentAsSubtask] = useState(false);
-  const [showCompleted, setShowCompleted] = useState(true);
 
   const stats = countListTodos(list);
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const remaining = useMemo(() => {
+  const visibleTodos = useMemo(() => {
     const items = (list.todos || []).filter((t) => {
-      if (t.done) return false;
       if (assigneeFilter === 'unassigned') {
         if (members.some((m) => m.id === t.assigneeId)) return false;
       } else if (assigneeFilter !== 'all' && t.assigneeId !== assigneeFilter) {
@@ -102,29 +113,18 @@ export function TodosListView({
     return items;
   }, [list.todos, members, assigneeFilter, dueFilter, normalizedQuery, sortByDue]);
 
-  const completed = useMemo(() => {
-    return (list.todos || []).filter((t) => {
-      if (!t.done) return false;
-      if (!normalizedQuery) return true;
-      return (
-        String(t.title || '').toLowerCase().includes(normalizedQuery) ||
-        subtaskTreeMatchesQuery(t.subtasks, normalizedQuery)
-      );
-    });
-  }, [list.todos, normalizedQuery]);
-
   function toggleExpand(todoId) {
     setExpandedParents((prev) => ({ ...prev, [todoId]: !(prev[todoId] !== false) }));
   }
 
-  function commitReorderedRemaining(reorderedRemainingIds) {
+  function commitReorderedVisible(reorderedVisibleIds) {
     if (!onReorderTodos) return;
     const allTodos = list.todos || [];
-    const remainingSet = new Set(reorderedRemainingIds);
+    const visibleSet = new Set(reorderedVisibleIds);
     let cursor = 0;
     const newOrderedIds = allTodos.map((t) => {
-      if (remainingSet.has(t.id)) {
-        const nextId = reorderedRemainingIds[cursor];
+      if (visibleSet.has(t.id)) {
+        const nextId = reorderedVisibleIds[cursor];
         cursor += 1;
         return nextId;
       }
@@ -135,7 +135,7 @@ export function TodosListView({
 
   function handleMoveStep(todoId, direction) {
     if (sortByDue) return;
-    const ids = remaining.map((t) => t.id);
+    const ids = visibleTodos.map((t) => t.id);
     const idx = ids.indexOf(todoId);
     const targetIdx = idx + direction;
     if (idx === -1 || targetIdx < 0 || targetIdx >= ids.length) return;
@@ -149,7 +149,7 @@ export function TodosListView({
       setMovingTodoId((curr) => (curr === todoId ? null : curr));
     }, 650);
 
-    commitReorderedRemaining(nextIds);
+    commitReorderedVisible(nextIds);
   }
 
   function handleDragStart(e, todoId) {
@@ -183,7 +183,7 @@ export function TodosListView({
 
     if (!sourceId || sourceId === targetTodoId) return;
 
-    const ids = remaining.map((t) => t.id);
+    const ids = visibleTodos.map((t) => t.id);
     const fromIdx = ids.indexOf(sourceId);
     const toIdx = ids.indexOf(targetTodoId);
     if (fromIdx === -1 || toIdx === -1) return;
@@ -191,7 +191,7 @@ export function TodosListView({
     const nextIds = [...ids];
     const [moved] = nextIds.splice(fromIdx, 1);
     nextIds.splice(toIdx, 0, moved);
-    commitReorderedRemaining(nextIds);
+    commitReorderedVisible(nextIds);
   }
 
   function handleDragEnd() {
@@ -210,7 +210,7 @@ export function TodosListView({
       parentTodoId,
       {
         title: trimmed,
-        assigneeId: '',
+        assigneeId: defaultAssigneeId,
         dueDate: formatDateInputDisplay(subtaskDueDate),
       },
       parentSubtaskId
@@ -333,50 +333,43 @@ export function TodosListView({
           {addingSubtaskFor === composerKey && (
             <form
               onSubmit={(e) => handleInlineSubtaskSubmit(e, todoId, sub.id)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                marginLeft: 24,
-                paddingLeft: 12,
-                borderLeft: '1px solid rgba(190, 201, 192, 0.5)',
-                flexWrap: 'wrap',
-              }}
+              className="composer-subtask-oneliner"
+              style={{ marginLeft: 24, paddingLeft: 12 }}
             >
-              <input
-                type="text"
+              <AutoWrapInput
                 autoFocus
-                className="filter-select"
-                style={{ flex: '1 1 180px', padding: '5px 10px', fontSize: '0.82rem' }}
+                className="sheet-composer-oneliner-input"
                 placeholder={`Add nested sub-task under "${sub.title}"...`}
                 value={subtaskDraft}
                 onChange={(e) => setSubtaskDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
-                    setAddingSubtaskFor(null);
-                    setSubtaskDraft('');
-                  }
+                onSubmit={(e) => handleInlineSubtaskSubmit(e, todoId, sub.id)}
+                onCancel={() => {
+                  setAddingSubtaskFor(null);
+                  setSubtaskDraft('');
                 }}
               />
               <input
                 type="date"
-                className="filter-select"
-                style={{ padding: '4px 8px', fontSize: '0.78rem' }}
+                className="sheet-composer-date compact"
                 value={subtaskDueDate}
                 onChange={(e) => setSubtaskDueDate(e.target.value)}
               />
-              <button type="submit" className="btn btn-primary btn-sm">
+              <button type="submit" className="btn btn-primary btn-xs">
                 Add
               </button>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="sheet-row-icon-btn"
                 onClick={() => {
                   setAddingSubtaskFor(null);
                   setSubtaskDraft('');
                 }}
+                aria-label="Cancel sub-task"
+                title="Cancel"
               >
-                Cancel
+                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                  close
+                </span>
               </button>
             </form>
           )}
@@ -407,8 +400,8 @@ export function TodosListView({
 
     const formattedDue = formatDateInputDisplay(newDueDate);
 
-    if (indentAsSubtask && remaining.length > 0) {
-      const targetParent = remaining[remaining.length - 1];
+    if (indentAsSubtask && visibleTodos.length > 0) {
+      const targetParent = visibleTodos[visibleTodos.length - 1];
       onAddSubtask(project.id, list.id, targetParent.id, {
         title,
         assigneeId: newAssignee,
@@ -430,7 +423,7 @@ export function TodosListView({
     }
 
     setNewTitle('');
-    setNewAssignee('');
+    setNewAssignee(defaultAssigneeId);
     setNewDueDate(getTodayDateInputValue());
   }
 
@@ -441,186 +434,171 @@ export function TodosListView({
     }
   }
 
+  const allLists = project.lists || [];
+  const listIndex = Math.max(
+    0,
+    allLists.findIndex((l) => l.id === list.id)
+  );
+  const route = getTransitRouteColor(listIndex);
+
   return (
-    <div>
-      {/* Breadcrumb */}
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <button type="button" onClick={onBackHome}>
-          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-            home
-          </span>
-          Projects
-        </button>
-        <span>/</span>
-        <button type="button" onClick={onBackToCards}>
-          {project.title}
-        </button>
-        <span>/</span>
-        <button type="button" onClick={onBackToCards}>
-          To-dos
-        </button>
-        <span>/</span>
-        <span className="current">{list.title}</span>
-      </nav>
+    <div className="transit-canvas-standalone">
+      <section className="transit-canvas" aria-label={list.title}>
+          {/* Top Utility Bar */}
+          <header className="transit-topbar">
+            <div className="transit-crumb">
+              <button type="button" className="transit-crumb-link" onClick={onBackHome}>
+                Projects
+              </button>
+              <span aria-hidden="true">/</span>
+              <button type="button" className="transit-crumb-link" onClick={onBackToCards}>
+                {project.title}
+              </button>
+              <span aria-hidden="true">/</span>
+              <button type="button" className="transit-crumb-link" onClick={onBackToCards}>
+                To-dos
+              </button>
+              <span aria-hidden="true">/</span>
+              <strong>{list.title}</strong>
+            </div>
 
-      {/* Header */}
-      <div className="todos-header" style={{ marginBottom: 18 }}>
-        <div>
-          <span className="status-badge green" style={{ marginBottom: 10 }}>
-            <span className="status-dot" />
-            {list.phaseBadge || `${list.trackLabel} • Active`}
-          </span>
-          <h1 className="todos-title">{list.title}</h1>
-        </div>
+            <div className="transit-topbar-actions">
+              <div className="transit-search-box">
+                <span className="material-symbols-outlined" style={{ fontSize: 16, color: '#64748b' }}>
+                  search
+                </span>
+                <input
+                  type="search"
+                  placeholder="Search tasks..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Search tasks in list"
+                />
+              </div>
 
-        <span className="pill-tag" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
-          <span className="status-dot" style={{ background: 'var(--primary)' }} />
-          {stats.done} of {stats.total} done
-        </span>
-      </div>
+              <button
+                type="button"
+                className={`transit-pill-btn ${showFilters || assigneeFilter !== 'all' || dueFilter !== 'all' ? 'active' : ''}`}
+                onClick={() => setShowFilters((v) => !v)}
+                aria-expanded={showFilters}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                  tune
+                </span>
+                <span>Filter</span>
+                {(assigneeFilter !== 'all' || dueFilter !== 'all') && (
+                  <span className="sheet-filter-dot" />
+                )}
+              </button>
 
-      {/* Toolbar */}
-      <div className="toolbar-row">
-        <div className="segmented-toggle" role="group" aria-label="View mode">
-          <button type="button" className="segmented-btn" onClick={onBackToCards}>
-            <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
-              grid_view
-            </span>
-            Cards
-          </button>
-          <button type="button" className="segmented-btn active">
-            <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
-              view_list
-            </span>
-            List
-          </button>
-        </div>
+              <button type="button" className="transit-pill-btn" onClick={onBackToCards}>
+                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                  arrow_back
+                </span>
+                <span>All lists</span>
+              </button>
 
-        <div className="toolbar-group">
-          <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-            <span
-              className="material-symbols-outlined"
-              style={{
-                position: 'absolute',
-                left: 9,
-                fontSize: 16,
-                color: 'var(--outline)',
-                pointerEvents: 'none',
-              }}
-            >
-              search
-            </span>
-            <input
-              type="search"
-              className="filter-select"
-              style={{ paddingLeft: 28, width: 170 }}
-              placeholder="Search tasks..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search tasks in list"
-            />
-          </div>
+              <button
+                type="button"
+                className="transit-new-list-btn"
+                onClick={() => {
+                  setComposerOpen(true);
+                  setTimeout(() => document.getElementById('list-composer-input')?.focus(), 30);
+                }}
+              >
+                + Add a to-do
+              </button>
+            </div>
+          </header>
 
-          <select
-            className="filter-select"
-            value={assigneeFilter}
-            onChange={(e) => setAssigneeFilter(e.target.value)}
-            aria-label="Filter by assignee"
-          >
-            <option value="all">Assigned to: Anyone</option>
-            <option value="unassigned">Assigned to: Unassigned</option>
-            {members.map((m) => (
-              <option key={m.id} value={m.id}>
-                Assigned to: {m.name}
-              </option>
-            ))}
-          </select>
+          {showFilters && (
+            <div className="sheet-filter-strip">
+              <select
+                className="sheet-filter-select"
+                value={assigneeFilter}
+                onChange={(e) => setAssigneeFilter(e.target.value)}
+                aria-label="Filter by assignee"
+              >
+                <option value="all">Anyone</option>
+                <option value="unassigned">Unassigned</option>
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
 
-          <select
-            className="filter-select"
-            value={dueFilter}
-            onChange={(e) => setDueFilter(e.target.value)}
-            aria-label="Filter by due date"
-          >
-            <option value="all">Due date: All</option>
-            <option value="urgent">Due soon</option>
-            <option value="has_date">Has due date</option>
-            <option value="no_date">No due date</option>
-          </select>
+              <select
+                className="sheet-filter-select"
+                value={dueFilter}
+                onChange={(e) => setDueFilter(e.target.value)}
+                aria-label="Filter by due date"
+              >
+                <option value="all">Any due date</option>
+                <option value="urgent">Due soon / Overdue</option>
+                <option value="has_date">Has due date</option>
+                <option value="no_date">No due date</option>
+              </select>
 
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => {
-              setComposerOpen(true);
-              setTimeout(() => document.getElementById('list-composer-input')?.focus(), 30);
-            }}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
-              add
-            </span>
-            Add a to-do
-          </button>
-        </div>
-      </div>
+              {(assigneeFilter !== 'all' || dueFilter !== 'all' || searchQuery.trim() !== '') && (
+                <button
+                  type="button"
+                  className="sheet-clear-filter-btn"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setAssigneeFilter('all');
+                    setDueFilter('all');
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          )}
 
-      {/* Remaining Tasks Header */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 12,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <h2 className="serif" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 500 }}>
-            Remaining Tasks
-          </h2>
-          <span className="pill-tag">{remaining.length}</span>
-        </div>
+          {/* Focused Porcelain List Panel */}
+          <div className="transit-list-panel">
+            <div className="transit-list-head">
+              <div className="sheet-list-head-left">
+                <span
+                  className="transit-line-badge"
+                  style={{ background: route.color }}
+                  aria-hidden="true"
+                />
+                <h1 className="transit-focused-title">{list.title}</h1>
+                <span className="sheet-sub-count">{visibleTodos.length} tasks</span>
+              </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.76rem' }}>
-          <span className="pill-tag">
-            <span className="material-symbols-outlined" style={{ fontSize: 14 }}>
-              account_tree
-            </span>
-            Supports nested sub-tasks
-          </span>
-          <button
-            type="button"
-            className="pill-tag"
-            style={{
-              border: 'none',
-              cursor: 'pointer',
-              background: !sortByDue ? 'rgba(154, 245, 198, 0.4)' : 'var(--surface-low)',
-              color: !sortByDue ? 'var(--primary)' : 'var(--on-surface-variant)',
-            }}
-            onClick={() => setSortByDue(false)}
-          >
-            Manual order
-          </button>
-          <button
-            type="button"
-            className="pill-tag"
-            style={{
-              border: 'none',
-              cursor: 'pointer',
-              background: sortByDue ? 'rgba(154, 245, 198, 0.4)' : 'var(--surface-low)',
-              color: sortByDue ? 'var(--primary)' : 'var(--on-surface-variant)',
-            }}
-            onClick={() => setSortByDue(true)}
-          >
-            Sort by due date
-          </button>
-        </div>
-      </div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <div className="transit-view-switch" role="group" aria-label="Task order">
+                  <button
+                    type="button"
+                    className={`transit-view-btn ${!sortByDue ? 'active' : ''}`}
+                    onClick={() => setSortByDue(false)}
+                  >
+                    Manual order
+                  </button>
+                  <button
+                    type="button"
+                    className={`transit-view-btn ${sortByDue ? 'active' : ''}`}
+                    onClick={() => setSortByDue(true)}
+                  >
+                    By due date
+                  </button>
+                </div>
 
-      {/* Remaining Task Rows */}
-      <section aria-label="Remaining tasks">
-        {remaining.map((todo, idx) => {
+                <span
+                  className="transit-ratio-badge"
+                  style={{ background: route.badgeBg, color: route.badgeInk }}
+                >
+                  {stats.done} / {stats.total} done
+                </span>
+              </div>
+            </div>
+
+      {/* Unified Task Rows (Completed items remain in-place with ticked circular mark) */}
+      <section aria-label="List tasks">
+        {visibleTodos.map((todo, idx) => {
           const assignee = members.find((m) => m.id === todo.assigneeId);
           const hasSubtasks = (todo.subtasks || []).length > 0;
           const isExpanded = expandedParents[todo.id] !== false;
@@ -641,9 +619,9 @@ export function TodosListView({
               onDragOver={(e) => handleDragOver(e, todo.id)}
               onDrop={(e) => handleDrop(e, todo.id)}
               onDragEnd={handleDragEnd}
-              className={`list-task-card ${isMoving ? 'highlight' : ''} ${
-                isDragOver ? 'drag-over' : ''
-              }`}
+              className={`list-task-card ${todo.done ? 'is-done' : ''} ${
+                isMoving ? 'highlight' : ''
+              } ${isDragOver ? 'drag-over' : ''}`}
               style={{
                 opacity: draggedTodoId === todo.id ? 0.65 : 1,
                 outline: isDragOver ? '2px dashed var(--primary)' : undefined,
@@ -690,11 +668,18 @@ export function TodosListView({
                     type="button"
                     className={`todo-checkbox ${todo.done ? 'checked' : ''}`}
                     onClick={() => onToggleTodo(project.id, list.id, todo.id)}
-                    aria-label={`Complete ${todo.title}`}
-                  />
+                    aria-label={`Mark "${todo.title}" ${todo.done ? 'incomplete' : 'complete'}`}
+                  >
+                    {todo.done && (
+                      <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
+                        check
+                      </span>
+                    )}
+                  </button>
 
                   <button
                     type="button"
+                    className={todo.done ? 'todo-text-done' : ''}
                     onClick={() => onOpenTaskDetail?.(project.id, list.id, todo)}
                     style={{
                       border: 'none',
@@ -704,7 +689,11 @@ export function TodosListView({
                       cursor: 'pointer',
                       fontSize: '0.92rem',
                       fontWeight: 500,
-                      color: isMoving ? 'var(--primary)' : 'var(--on-surface)',
+                      color: todo.done
+                        ? 'var(--outline)'
+                        : isMoving
+                        ? 'var(--primary)'
+                        : 'var(--on-surface)',
                     }}
                   >
                     {todo.title}
@@ -728,7 +717,7 @@ export function TodosListView({
                     <span
                       className="pill-tag"
                       style={
-                        todo.dueUrgent
+                        todo.dueUrgent && !todo.done
                           ? { background: 'var(--secondary-fixed)', color: 'var(--secondary)' }
                           : undefined
                       }
@@ -738,7 +727,7 @@ export function TodosListView({
                   )}
 
                   {assignee ? (
-                    <span className="pill-tag">
+                    <span className="pill-tag" style={todo.done ? { opacity: 0.75 } : undefined}>
                       <span
                         style={{
                           width: 18,
@@ -832,7 +821,7 @@ export function TodosListView({
                       </button>
                       <button
                         type="button"
-                        disabled={idx === remaining.length - 1}
+                        disabled={idx === visibleTodos.length - 1}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleMoveStep(todo.id, 1);
@@ -842,8 +831,8 @@ export function TodosListView({
                         style={{
                           border: 'none',
                           background: 'transparent',
-                          cursor: idx === remaining.length - 1 ? 'not-allowed' : 'pointer',
-                          opacity: idx === remaining.length - 1 ? 0.35 : 0.85,
+                          cursor: idx === visibleTodos.length - 1 ? 'not-allowed' : 'pointer',
+                          opacity: idx === visibleTodos.length - 1 ? 0.35 : 0.85,
                           padding: 2,
                           color: 'var(--on-surface-variant)',
                           display: 'inline-flex',
@@ -887,49 +876,44 @@ export function TodosListView({
                   {addingSubtaskFor === todo.id && (
                     <form
                       onSubmit={(e) => handleInlineSubtaskSubmit(e, todo.id)}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        marginTop: hasSubtasks ? 8 : 2,
-                        flexWrap: 'wrap',
-                      }}
+                      className="composer-subtask-oneliner"
+                      style={{ marginTop: hasSubtasks ? 8 : 2 }}
                     >
-                      <input
-                        type="text"
+                      <AutoWrapInput
                         autoFocus
-                        className="filter-select"
-                        style={{ flex: '1 1 180px', padding: '5px 10px', fontSize: '0.82rem' }}
+                        className="sheet-composer-oneliner-input"
                         placeholder="Add a sub-task..."
                         value={subtaskDraft}
                         onChange={(e) => setSubtaskDraft(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Escape') {
-                            setAddingSubtaskFor(null);
-                            setSubtaskDraft('');
-                          }
+                        onSubmit={(e) => handleInlineSubtaskSubmit(e, todo.id)}
+                        onCancel={() => {
+                          setAddingSubtaskFor(null);
+                          setSubtaskDraft('');
                         }}
                       />
                       <input
                         type="date"
-                        className="filter-select"
-                        style={{ padding: '4px 8px', fontSize: '0.78rem' }}
+                        className="sheet-composer-date compact"
                         value={subtaskDueDate}
                         onChange={(e) => setSubtaskDueDate(e.target.value)}
                         title="Sub-task due date (defaults to today)"
                       />
-                      <button type="submit" className="btn btn-primary btn-sm">
+                      <button type="submit" className="btn btn-primary btn-xs">
                         Add
                       </button>
                       <button
                         type="button"
-                        className="btn btn-secondary btn-sm"
+                        className="sheet-row-icon-btn"
                         onClick={() => {
                           setAddingSubtaskFor(null);
                           setSubtaskDraft('');
                         }}
+                        aria-label="Cancel sub-task"
+                        title="Cancel"
                       >
-                        Cancel
+                        <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                          close
+                        </span>
                       </button>
                     </form>
                   )}
@@ -939,32 +923,33 @@ export function TodosListView({
           );
         })}
 
-        {/* Inline Add To-do Composer */}
-        {composerOpen && (
-          <form className="composer-card" onSubmit={handleComposerSubmit}>
-            <div className="composer-input-row">
-              <span className="todo-checkbox" style={{ cursor: 'default' }} />
-              <input
+        {/* Compact One-Liner Add To-do Composer with Auto Text Wrap */}
+        {composerOpen ? (
+          <form className="composer-oneliner-card" onSubmit={handleComposerSubmit}>
+            <div className="composer-oneliner-row">
+              <span className="todo-checkbox ghost" aria-hidden="true" />
+              <AutoWrapInput
                 id="list-composer-input"
-                type="text"
-                placeholder="Prepare fallback typography & font subsets for web performance..."
+                placeholder="Add a to-do... (Enter to add, Tab to indent)"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
+                onSubmit={handleComposerSubmit}
+                onCancel={() => {
+                  setNewTitle('');
+                  setComposerOpen(false);
+                }}
                 onKeyDown={handleComposerKeyDown}
               />
-            </div>
-
-            <div className="composer-controls">
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <div className="sheet-oneliner-actions">
                 {members.length > 0 && (
                   <select
-                    className="filter-select"
-                    style={{ padding: '4px 10px', fontSize: '0.76rem' }}
+                    className="sheet-composer-select compact"
                     value={newAssignee}
                     onChange={(e) => setNewAssignee(e.target.value)}
                     aria-label="Assign to"
+                    title="Assign to"
                   >
-                    <option value="">Unassigned</option>
+                    <option value="">Assignee</option>
                     {members.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.initials} {m.name}
@@ -972,27 +957,57 @@ export function TodosListView({
                     ))}
                   </select>
                 )}
+                <input
+                  type="date"
+                  className="sheet-composer-date compact"
+                  value={newDueDate.includes('-') ? newDueDate : ''}
+                  onChange={(e) => setNewDueDate(e.target.value)}
+                  title="Select due date (defaults to today)"
+                  aria-label="Due date"
+                />
+                <button
+                  type="button"
+                  className={`sheet-row-icon-btn ${composerOptionsOpen ? 'active' : ''}`}
+                  onClick={() => setComposerOptionsOpen((v) => !v)}
+                  aria-expanded={composerOptionsOpen}
+                  aria-label="More task options"
+                  title="Quick dates, notify & sub-task indent"
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                    tune
+                  </span>
+                </button>
+                <button type="submit" className="transit-add-btn">
+                  Add
+                </button>
+                <button
+                  type="button"
+                  className="sheet-row-icon-btn"
+                  onClick={() => {
+                    setNewTitle('');
+                    setComposerOpen(false);
+                  }}
+                  aria-label="Close task input"
+                  title="Close (Esc)"
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                    close
+                  </span>
+                </button>
+              </div>
+            </div>
 
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <input
-                    type="date"
-                    className="filter-select"
-                    style={{ padding: '4px 8px', fontSize: '0.78rem' }}
-                    value={newDueDate.includes('-') ? newDueDate : ''}
-                    onChange={(e) => setNewDueDate(e.target.value)}
-                    title="Select due date (defaults to today)"
-                  />
+            {composerOptionsOpen && (
+              <div className="composer-options-drawer">
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
                   <input
                     type="text"
-                    className="filter-select"
-                    style={{ padding: '4px 8px', fontSize: '0.76rem', width: 88 }}
+                    className="sheet-composer-date compact"
+                    style={{ width: 92 }}
                     value={newDueDate}
                     onChange={(e) => setNewDueDate(e.target.value)}
                     placeholder="Due date"
                   />
-                </div>
-
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   <button
                     type="button"
                     className="pill-tag"
@@ -1083,120 +1098,25 @@ export function TodosListView({
                   Tab indent sub-task {indentAsSubtask ? '(ON)' : ''}
                 </button>
               </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button type="submit" className="btn btn-primary btn-sm">
-                  Add this to-do
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    setNewTitle('');
-                    setComposerOpen(false);
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
+            )}
           </form>
-        )}
-      </section>
-
-      {/* Completed To-dos Section */}
-      <section style={{ marginTop: 28 }} aria-label="Completed to-dos">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 12,
-          }}
-        >
+        ) : (
           <button
             type="button"
-            style={{
-              border: 'none',
-              background: 'transparent',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              cursor: 'pointer',
-              padding: 0,
-              color: 'var(--on-surface)',
+            className="transit-ghost-oneliner"
+            style={{ marginTop: 10 }}
+            onClick={() => {
+              setComposerOpen(true);
+              setTimeout(() => document.getElementById('list-composer-input')?.focus(), 30);
             }}
-            onClick={() => setShowCompleted((s) => !s)}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-              {showCompleted ? 'expand_more' : 'chevron_right'}
-            </span>
-            <span className="serif" style={{ fontSize: '1.15rem', fontWeight: 500 }}>
-              {completed.length} Completed to-dos
-            </span>
-            <span className="pill-tag">All archived</span>
+            <span className="sheet-checkbox ghost" aria-hidden="true" />
+            <span>Add a to-do...</span>
           </button>
-
-          <span style={{ fontSize: '0.76rem', color: 'var(--outline)' }}>
-            Last item cleared 34m ago
-          </span>
-        </div>
-
-        {showCompleted && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {completed.map((todo) => (
-              <div
-                key={todo.id}
-                className="completed-card"
-                style={{ cursor: 'pointer', justifyContent: 'space-between' }}
-                onClick={() => onToggleTodo(project.id, list.id, todo.id)}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <button type="button" className="todo-checkbox checked">
-                    <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
-                      check
-                    </span>
-                  </button>
-                  <span
-                    className="todo-text-done"
-                    onClick={(e) => {
-                      if (onOpenTaskDetail) {
-                        e.stopPropagation();
-                        onOpenTaskDetail(project.id, list.id, todo);
-                      }
-                    }}
-                  >
-                    {todo.title}
-                  </span>
-                </div>
-                {onDeleteTodo && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDeleteTodo(project.id, list.id, todo.id);
-                    }}
-                    aria-label={`Delete ${todo.title}`}
-                    title="Move to trash"
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      cursor: 'pointer',
-                      padding: 2,
-                      color: 'var(--outline)',
-                      display: 'inline-flex',
-                    }}
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                      delete_outline
-                    </span>
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
         )}
-      </section>
+          </section>
+          </div>
+        </section>
     </div>
   );
 }

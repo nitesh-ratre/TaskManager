@@ -215,7 +215,7 @@ export function ProjectDocFullView({
   function handleSaveDoc() {
     const trimmedTitle = title.trim() || 'Untitled Document';
     const nowIso = new Date().toISOString();
-    const authorName = currentUser?.name || 'Alex Morgan';
+    const authorName = currentUser?.name || 'Nitesh Ratre';
 
     if (isNew) {
       const newId = `doc-${Date.now()}`;

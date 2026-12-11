@@ -28,11 +28,11 @@ const HIGHLIGHT_COLORS = [
 
 const TEXT_COLORS = [
   { label: 'Default Charcoal', color: 'inherit' },
-  { label: 'Forest Green', color: '#006946' },
-  { label: 'Amber Bronze', color: '#825500' },
-  { label: 'Ocean Blue', color: '#1d4ed8' },
+  { label: 'Emerald', color: '#059669' },
+  { label: 'Amber Bronze', color: '#d97706' },
+  { label: 'Cobalt Blue', color: '#2563eb' },
   { label: 'Crimson Red', color: '#b91c1c' },
-  { label: 'Muted Slate', color: '#55665a' },
+  { label: 'Muted Slate', color: '#475569' },
 ];
 
 export function PlateDocEditor({
@@ -951,11 +951,11 @@ export function PlateDocEditor({
             {insertDropdownOpen && (
               <div className="plate-dropdown-menu" onClick={() => setInsertDropdownOpen(false)}>
                 <button type="button" className="plate-dropdown-item" onClick={() => insertCallout('info')}>
-                  <span className="material-symbols-outlined" style={{ color: '#006946' }}>info</span>
+                  <span className="material-symbols-outlined" style={{ color: '#2563eb' }}>info</span>
                   <span>Info Callout Banner</span>
                 </button>
                 <button type="button" className="plate-dropdown-item" onClick={() => insertCallout('tip')}>
-                  <span className="material-symbols-outlined" style={{ color: '#825500' }}>lightbulb</span>
+                  <span className="material-symbols-outlined" style={{ color: '#d97706' }}>lightbulb</span>
                   <span>Tip Callout Banner</span>
                 </button>
                 <button type="button" className="plate-dropdown-item" onClick={() => insertCallout('warning')}>

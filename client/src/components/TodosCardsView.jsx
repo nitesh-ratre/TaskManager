@@ -4,52 +4,11 @@ import {
   countProjectTodos,
   countSubtasksInTree,
   formatDateInputDisplay,
+  getTransitRouteColor,
   parseDueDateValue,
+  subtaskTreeMatchesQuery,
 } from '../services/taskApi.js';
-
-function RatioRing({ done, total, size = 34, strokeWidth = 2.6 }) {
-  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-  const r = (size - strokeWidth * 2) / 2;
-  const c = 2 * Math.PI * r;
-  const offset = c - (pct / 100) * c;
-
-  return (
-    <div
-      className="sheet-ratio-ring"
-      style={{ width: size, height: size }}
-      title={`${done} of ${total} completed (${pct}%)`}
-      aria-label={`${done} of ${total} completed`}
-    >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="#e2e5df"
-          strokeWidth={strokeWidth}
-        />
-        {pct > 0 && (
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            stroke="#006946"
-            strokeWidth={strokeWidth}
-            strokeDasharray={c}
-            strokeDashoffset={offset}
-            strokeLinecap="round"
-            transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          />
-        )}
-      </svg>
-      <span className="sheet-ratio-text">
-        {done}/{total}
-      </span>
-    </div>
-  );
-}
+import { AutoWrapInput } from './AutoWrapInput.jsx';
 
 function shortMemberName(member) {
   if (!member?.name) return '';
@@ -220,15 +179,13 @@ function SubtaskTreeNode({
           className="sheet-subtask-composer"
           onSubmit={(e) => onSubmitAddUnder(e, listId, todoId, subtask.id)}
         >
-          <input
-            type="text"
-            className="sheet-composer-input"
+          <AutoWrapInput
+            className="sheet-composer-oneliner-input"
             placeholder={`Add nested sub-task under "${subtask.title}"...`}
             value={subtaskDraft}
             onChange={(e) => onChangeSubtaskDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') onCancelAddUnder();
-            }}
+            onSubmit={(e) => onSubmitAddUnder(e, listId, todoId, subtask.id)}
+            onCancel={onCancelAddUnder}
             autoFocus
           />
           <input
@@ -243,10 +200,14 @@ function SubtaskTreeNode({
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-xs"
+            className="sheet-row-icon-btn"
             onClick={onCancelAddUnder}
+            aria-label="Cancel nested sub-task"
+            title="Cancel"
           >
-            Cancel
+            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+              close
+            </span>
           </button>
         </form>
       )}
@@ -287,6 +248,7 @@ function SubtaskTreeNode({
 export function TodosCardsView({
   project,
   members = [],
+  defaultAssigneeId = '',
   onBackHome,
   onOpenList,
   onToggleTodo,
@@ -300,25 +262,36 @@ export function TodosCardsView({
   onCreateList,
   onUpdateList,
   onDeleteList,
+  onReorderLists,
   onOpenTaskDetail,
 }) {
   const allLists = project.lists || [];
-  const [viewMode, setViewMode] = useState('list'); // 'list' (Sample 5 default) | 'cards'
+  const [viewMode, setViewMode] = useState('list'); // 'list' | 'cards'
   const [activeRailId, setActiveRailId] = useState('all'); // 'all' or specific listId
   const [showFilters, setShowFilters] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [assigneeFilter, setAssigneeFilter] = useState('all');
   const [dueFilter, setDueFilter] = useState('all');
 
-  // Pick & Drop state (rearrange within list OR move across lists)
+  // Pick & Drop state for tasks (rearrange within list OR move across lists)
   const [draggedTodo, setDraggedTodo] = useState(null); // { todoId, sourceListId }
   const [dropTarget, setDropTarget] = useState(null); // { listId, todoId, position: 'before' | 'after' | 'end' }
-  const [railDropListId, setRailDropListId] = useState(null);
+
+  // Pick & Drop state for rearranging lists
+  const [draggedListId, setDraggedListId] = useState(null);
+  const [listDropTarget, setListDropTarget] = useState(null); // { listId, position: 'before' | 'after' }
 
   // Inline "+ Add a to-do" composer per list
   const [addingTodoListId, setAddingTodoListId] = useState(null);
   const [newTodoTitle, setNewTodoTitle] = useState('');
-  const [newTodoAssignee, setNewTodoAssignee] = useState('');
+  const [newTodoAssignee, setNewTodoAssignee] = useState(defaultAssigneeId);
   const [newTodoDueDate, setNewTodoDueDate] = useState('');
+
+  useEffect(() => {
+    if (!newTodoTitle.trim()) {
+      setNewTodoAssignee(defaultAssigneeId);
+    }
+  }, [defaultAssigneeId]);
 
   // Inline nested subtask composer (works for task OR any nested subtask)
   const [addingUnderKey, setAddingUnderKey] = useState(null); // `${todoId}` or `${todoId}::${subtaskId}`
@@ -327,8 +300,6 @@ export function TodosCardsView({
 
   // Collapse state for tasks & nested subtasks (expanded by default so hierarchy is visible)
   const [collapsedMap, setCollapsedMap] = useState({});
-  // Show all completed per list (default shows up to 3 neatly below "+ Add a to-do")
-  const [expandedCompletedLists, setExpandedCompletedLists] = useState({});
 
   // List "..." menu & modals
   const [openMenuListId, setOpenMenuListId] = useState(null);
@@ -373,7 +344,8 @@ export function TodosCardsView({
   }, [openMenuListId]);
 
   const projectStats = countProjectTodos(project);
-  const hasActiveFilters = assigneeFilter !== 'all' || dueFilter !== 'all';
+  const hasActiveFilters = assigneeFilter !== 'all' || dueFilter !== 'all' || searchQuery.trim() !== '';
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const visibleLists = useMemo(() => {
     if (activeRailId === 'all') return allLists;
@@ -382,6 +354,12 @@ export function TodosCardsView({
   }, [allLists, activeRailId]);
 
   function filterTodo(todo) {
+    if (normalizedQuery) {
+      const titleMatch = String(todo.title || '').toLowerCase().includes(normalizedQuery);
+      const noteMatch = String(todo.note || '').toLowerCase().includes(normalizedQuery);
+      const subMatch = subtaskTreeMatchesQuery(todo.subtasks, normalizedQuery);
+      if (!titleMatch && !noteMatch && !subMatch) return false;
+    }
     if (assigneeFilter === 'unassigned') {
       if (members.some((m) => m.id === todo.assigneeId)) return false;
     } else if (assigneeFilter !== 'all' && todo.assigneeId !== assigneeFilter) {
@@ -424,7 +402,7 @@ export function TodosCardsView({
   function handleStartAddTodo(listId) {
     setAddingTodoListId(listId);
     setNewTodoTitle('');
-    setNewTodoAssignee('');
+    setNewTodoAssignee(defaultAssigneeId);
     setNewTodoDueDate('');
   }
 
@@ -434,19 +412,23 @@ export function TodosCardsView({
     if (!trimmed) return;
     onAddTodo(project.id, listId, {
       title: trimmed,
-      assigneeId: newTodoAssignee || '',
+      assigneeId: newTodoAssignee,
       dueDate: newTodoDueDate ? formatDateInputDisplay(newTodoDueDate) : '',
     });
     setNewTodoTitle('');
-    setNewTodoAssignee('');
+    setNewTodoAssignee(defaultAssigneeId);
     setNewTodoDueDate('');
   }
 
-  // Pick & Drop helpers (reorder within list OR move between lists)
+  // Pick & Drop helpers (reorder tasks within/between lists + arrange lists)
   function clearDragState() {
     setDraggedTodo(null);
     setDropTarget(null);
-    setRailDropListId(null);
+  }
+
+  function clearListDragState() {
+    setDraggedListId(null);
+    setListDropTarget(null);
   }
 
   function readDragPayload(e) {
@@ -455,7 +437,7 @@ export function TodosCardsView({
       const raw = e.dataTransfer?.getData('application/json');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed?.todoId && parsed?.sourceListId) return parsed;
+        if (parsed?.kind !== 'list' && parsed?.todoId && parsed?.sourceListId) return parsed;
       }
     } catch {
       // ignore malformed payload
@@ -463,12 +445,91 @@ export function TodosCardsView({
     return null;
   }
 
+  function readListDragId(e) {
+    if (draggedListId) return draggedListId;
+    try {
+      const raw = e.dataTransfer?.getData('application/json');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.kind === 'list' && parsed?.listId) return parsed.listId;
+      }
+    } catch {
+      // ignore malformed payload
+    }
+    return null;
+  }
+
+  function handleListItemDragStart(e, listId) {
+    e.stopPropagation();
+    clearDragState();
+    setDraggedListId(listId);
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('application/json', JSON.stringify({ kind: 'list', listId }));
+      e.dataTransfer.setData('text/plain', listId);
+    }
+  }
+
+  function handleListItemDragOver(e, targetListId, horizontal = false) {
+    if (!draggedListId) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    if (draggedListId === targetListId) {
+      if (listDropTarget) setListDropTarget(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const position = horizontal
+      ? e.clientX < rect.left + rect.width / 2
+        ? 'before'
+        : 'after'
+      : e.clientY < rect.top + rect.height / 2
+        ? 'before'
+        : 'after';
+    if (
+      !listDropTarget ||
+      listDropTarget.listId !== targetListId ||
+      listDropTarget.position !== position
+    ) {
+      setListDropTarget({ listId: targetListId, position });
+    }
+  }
+
+  function handleListItemDrop(e, targetListId, horizontal = false) {
+    const sourceListId = readListDragId(e);
+    if (!sourceListId) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rect = e.currentTarget.getBoundingClientRect();
+    const position = horizontal
+      ? e.clientX < rect.left + rect.width / 2
+        ? 'before'
+        : 'after'
+      : e.clientY < rect.top + rect.height / 2
+        ? 'before'
+        : 'after';
+    clearListDragState();
+    if (sourceListId === targetListId) return;
+    onReorderLists?.(project.id, sourceListId, targetListId, position);
+  }
+
+  function handleMoveListStep(listId, direction) {
+    const idx = allLists.findIndex((l) => l.id === listId);
+    const targetIdx = idx + direction;
+    if (idx === -1 || targetIdx < 0 || targetIdx >= allLists.length) return;
+    const targetList = allLists[targetIdx];
+    onReorderLists?.(project.id, listId, targetList.id, direction < 0 ? 'before' : 'after');
+  }
+
   function handleTodoDragStart(e, listId, todoId) {
     if (e.target?.closest?.('input, textarea, select')) {
       e.preventDefault();
       return;
     }
-    const payload = { todoId, sourceListId: listId };
+    e.stopPropagation();
+    clearListDragState();
+    const payload = { kind: 'todo', todoId, sourceListId: listId };
     setDraggedTodo(payload);
     if (e.dataTransfer) {
       e.dataTransfer.effectAllowed = 'move';
@@ -544,23 +605,6 @@ export function TodosCardsView({
     onMoveTodo?.(project.id, payload.sourceListId, payload.todoId, targetListId, null, 'end');
   }
 
-  function handleRailDragOver(e, targetListId) {
-    if (!draggedTodo || draggedTodo.sourceListId === targetListId) return;
-    e.preventDefault();
-    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-    if (railDropListId !== targetListId) {
-      setRailDropListId(targetListId);
-    }
-  }
-
-  function handleRailDrop(e, targetListId) {
-    e.preventDefault();
-    const payload = readDragPayload(e);
-    clearDragState();
-    if (!payload || payload.sourceListId === targetListId) return;
-    onMoveTodo?.(project.id, payload.sourceListId, payload.todoId, targetListId, null, 'end');
-  }
-
   function handleStartAddUnder(todoId, parentSubtaskId = null) {
     const key = parentSubtaskId ? `${todoId}::${parentSubtaskId}` : `${todoId}`;
     setAddingUnderKey((curr) => (curr === key ? null : key));
@@ -584,7 +628,7 @@ export function TodosCardsView({
       todoId,
       {
         title: trimmed,
-        assigneeId: '',
+        assigneeId: defaultAssigneeId,
         dueDate: subtaskDueDate ? formatDateInputDisplay(subtaskDueDate) : '',
       },
       parentSubtaskId
@@ -630,92 +674,63 @@ export function TodosCardsView({
   }
 
   return (
-    <div className="todos-sheet-stage">
-      <div className="todos-sheet-layout">
-        {/* Left Quiet Jump Rail (Sample 5) */}
-        <aside className="todos-jump-rail" aria-label="To-do lists outline">
-          <button type="button" className="rail-back-link" onClick={onBackHome}>
-            <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
-              arrow_back
-            </span>
-            <span>{project.title}</span>
-          </button>
-
-          <div className="rail-nav">
-            <button
-              type="button"
-              className={`rail-item rail-all ${activeRailId === 'all' ? 'active' : ''}`}
-              onClick={() => handleSelectRailList('all')}
-            >
-              <span className="rail-all-left">
-                <span className={`rail-dot ${activeRailId === 'all' ? 'active' : ''}`} />
-                <span>All lists ({allLists.length})</span>
+    <div className="transit-canvas-standalone">
+      {/* Porcelain Workspace */}
+      <section className="transit-canvas" aria-label="Project to-dos">
+          <header className="transit-topbar">
+            <div className="transit-crumb">
+              <button type="button" className="transit-crumb-link" onClick={onBackHome}>
+                {project.title}
+              </button>
+              <span aria-hidden="true">/</span>
+              <strong>To-dos</strong>
+              <span className="transit-overall-pill">
+                {projectStats.done}/{projectStats.total} done
               </span>
-            </button>
-
-            <div className="rail-list-items">
-              {allLists.map((list) => {
-                const stats = countListTodos(list);
-                const isSelected = activeRailId === list.id;
-                const isRailDropOver = railDropListId === list.id;
-                return (
-                  <button
-                    key={list.id}
-                    type="button"
-                    className={`rail-item ${isSelected ? 'active' : ''} ${isRailDropOver ? 'rail-drop-over' : ''}`}
-                    onClick={() => handleSelectRailList(list.id)}
-                    onDragOver={(e) => handleRailDragOver(e, list.id)}
-                    onDragLeave={() => {
-                      if (railDropListId === list.id) setRailDropListId(null);
-                    }}
-                    onDrop={(e) => handleRailDrop(e, list.id)}
-                    title={draggedTodo ? `Drop to move task to "${list.title}"` : list.title}
-                  >
-                    <span className="rail-item-title">{list.title}</span>
-                    <span className="rail-item-count">
-                      {stats.done}/{stats.total}
-                    </span>
-                  </button>
-                );
-              })}
             </div>
 
-            <div className="rail-divider" />
+            <div className="transit-topbar-actions">
+              <div className="transit-search-box">
+                <span className="material-symbols-outlined" style={{ fontSize: 16, color: '#64748b' }}>
+                  search
+                </span>
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search tasks..."
+                  aria-label="Search tasks across lists"
+                />
+              </div>
 
-            <button
-              type="button"
-              className="rail-new-btn"
-              onClick={() => setShowNewListModal(true)}
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                add
-              </span>
-              <span>New list</span>
-            </button>
-          </div>
-        </aside>
+              <button
+                type="button"
+                className={`transit-pill-btn ${showFilters || assigneeFilter !== 'all' || dueFilter !== 'all' ? 'active' : ''}`}
+                onClick={() => setShowFilters((v) => !v)}
+                aria-label="Filter to-dos"
+                aria-expanded={showFilters}
+                title="Filter by assignee or due date"
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                  tune
+                </span>
+                <span>Filter</span>
+                {(assigneeFilter !== 'all' || dueFilter !== 'all') && (
+                  <span className="sheet-filter-dot" />
+                )}
+              </button>
 
-        {/* Right Crisp White Paper Sheet (Sample 5) */}
-        <section className="todos-paper-sheet" aria-label="Project to-dos">
-          {/* Sheet Header */}
-          <header className="sheet-header">
-            <div className="sheet-header-left">
-              <h1 className="sheet-title serif">To-dos</h1>
-              <RatioRing done={projectStats.done} total={projectStats.total} size={38} strokeWidth={2.8} />
-            </div>
-
-            <div className="sheet-header-right">
-              <div className="sheet-view-switch" role="group" aria-label="View mode">
+              <div className="transit-view-switch" role="group" aria-label="View mode">
                 <button
                   type="button"
-                  className={`sheet-view-btn ${viewMode === 'list' ? 'active' : ''}`}
+                  className={`transit-view-btn ${viewMode === 'list' ? 'active' : ''}`}
                   onClick={() => setViewMode('list')}
                 >
                   List
                 </button>
                 <button
                   type="button"
-                  className={`sheet-view-btn ${viewMode === 'cards' ? 'active' : ''}`}
+                  className={`transit-view-btn ${viewMode === 'cards' ? 'active' : ''}`}
                   onClick={() => setViewMode('cards')}
                 >
                   Cards
@@ -724,29 +739,15 @@ export function TodosCardsView({
 
               <button
                 type="button"
-                className={`sheet-filter-icon-btn ${showFilters || hasActiveFilters ? 'active' : ''}`}
-                onClick={() => setShowFilters((v) => !v)}
-                aria-label="Filter to-dos"
-                aria-expanded={showFilters}
-                title="Filter by assignee or due date"
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-                  tune
-                </span>
-                {hasActiveFilters && <span className="sheet-filter-dot" />}
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-primary btn-sm sheet-new-list-cta"
+                className="transit-new-list-btn"
                 onClick={() => setShowNewListModal(true)}
               >
-                Make another list
+                + New List
               </button>
             </div>
           </header>
 
-          {/* Quiet On-Demand Filter Bar (hidden by default to keep sheet uncluttered) */}
+          {/* Quiet On-Demand Filter Bar */}
           {showFilters && (
             <div className="sheet-filter-strip">
               <select
@@ -781,6 +782,7 @@ export function TodosCardsView({
                   type="button"
                   className="sheet-clear-filter-btn"
                   onClick={() => {
+                    setSearchQuery('');
                     setAssigneeFilter('all');
                     setDueFilter('all');
                   }}
@@ -793,46 +795,126 @@ export function TodosCardsView({
 
           {/* Empty Project State */}
           {allLists.length === 0 ? (
-            <div className="sheet-empty-state">
+            <div className="transit-list-panel sheet-empty-state">
               <p>No to-do lists yet in {project.title}.</p>
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="transit-new-list-btn"
                 onClick={() => setShowNewListModal(true)}
               >
                 Make your first list
               </button>
             </div>
           ) : viewMode === 'cards' ? (
-            /* Simplified Cards View (when toggled to "Cards") */
+            /* Cards Grid View */
             <div className="sheet-cards-grid">
               {visibleLists.map((list) => {
                 const stats = countListTodos(list);
-                const openItems = (list.todos || []).filter((t) => !t.done && filterTodo(t));
+                const listIndex = allLists.findIndex((l) => l.id === list.id);
+                const route = getTransitRouteColor(listIndex);
+                const cardTodos = (list.todos || []).filter(filterTodo);
                 const isCardDropTarget =
                   draggedTodo &&
                   dropTarget?.listId === list.id &&
                   draggedTodo.sourceListId !== list.id;
+                const isListDragging = draggedListId === list.id;
+                const isListDropBefore =
+                  listDropTarget?.listId === list.id && listDropTarget?.position === 'before';
+                const isListDropAfter =
+                  listDropTarget?.listId === list.id && listDropTarget?.position === 'after';
+
                 return (
                   <article
                     key={list.id}
-                    className={`sheet-mini-card ${isCardDropTarget ? 'is-drop-target' : ''}`}
-                    onDragOver={(e) => handleListDragOver(e, list.id)}
-                    onDrop={(e) => handleListDrop(e, list.id)}
+                    className={`transit-mini-card ${isCardDropTarget ? 'is-drop-target' : ''} ${
+                      isListDragging ? 'is-list-dragging' : ''
+                    } ${isListDropBefore ? 'list-drop-before' : ''} ${
+                      isListDropAfter ? 'list-drop-after' : ''
+                    }`}
+                    onDragOver={(e) => {
+                      if (draggedListId) {
+                        handleListItemDragOver(e, list.id, true);
+                        return;
+                      }
+                      handleListDragOver(e, list.id);
+                    }}
+                    onDrop={(e) => {
+                      if (readListDragId(e)) {
+                        handleListItemDrop(e, list.id, true);
+                        return;
+                      }
+                      handleListDrop(e, list.id);
+                    }}
                   >
                     <div className="sheet-mini-card-head">
-                      <button
-                        type="button"
-                        className="sheet-list-heading-btn"
-                        onClick={() => onOpenList(list.id)}
-                      >
-                        {list.title}
-                      </button>
-                      <RatioRing done={stats.done} total={stats.total} size={32} strokeWidth={2.5} />
+                      <div className="sheet-list-head-left">
+                        {allLists.length > 1 && (
+                          <span
+                            className="sheet-list-drag-handle"
+                            draggable
+                            onDragStart={(e) => handleListItemDragStart(e, list.id)}
+                            onDragEnd={clearListDragState}
+                            title="Drag to arrange list"
+                            aria-hidden="true"
+                          >
+                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                              drag_indicator
+                            </span>
+                          </span>
+                        )}
+                        <span
+                          className="transit-line-badge"
+                          style={{ background: route.color }}
+                          aria-hidden="true"
+                        />
+                        <button
+                          type="button"
+                          className="sheet-list-heading-btn"
+                          onClick={() => onOpenList(list.id)}
+                        >
+                          {list.title}
+                        </button>
+                      </div>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        {activeRailId === 'all' && allLists.length > 1 && (
+                          <div className="sheet-list-order-btns">
+                            <button
+                              type="button"
+                              className="sheet-row-icon-btn"
+                              disabled={listIndex <= 0}
+                              onClick={() => handleMoveListStep(list.id, -1)}
+                              title="Move list earlier"
+                              aria-label={`Move ${list.title} earlier`}
+                            >
+                              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                chevron_left
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              className="sheet-row-icon-btn"
+                              disabled={listIndex === allLists.length - 1}
+                              onClick={() => handleMoveListStep(list.id, 1)}
+                              title="Move list later"
+                              aria-label={`Move ${list.title} later`}
+                            >
+                              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                chevron_right
+                              </span>
+                            </button>
+                          </div>
+                        )}
+                        <span
+                          className="transit-ratio-badge"
+                          style={{ background: route.badgeBg, color: route.badgeInk }}
+                        >
+                          {stats.done}/{stats.total}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="sheet-mini-card-items">
-                      {openItems.slice(0, 5).map((todo) => {
+                      {cardTodos.slice(0, 6).map((todo) => {
                         const subCounts = countSubtasksInTree(todo.subtasks);
                         const isDragging = draggedTodo?.todoId === todo.id;
                         const isDropBefore =
@@ -851,9 +933,11 @@ export function TodosCardsView({
                             onDragOver={(e) => handleTodoDragOver(e, list.id, todo.id)}
                             onDrop={(e) => handleTodoDrop(e, list.id, todo.id)}
                             onDragEnd={clearDragState}
-                            className={`sheet-mini-card-row ${isDragging ? 'is-dragging' : ''} ${
-                              isDropBefore ? 'drop-before' : ''
-                            } ${isDropAfter ? 'drop-after' : ''}`}
+                            className={`sheet-mini-card-row ${todo.done ? 'is-done' : ''} ${
+                              isDragging ? 'is-dragging' : ''
+                            } ${isDropBefore ? 'drop-before' : ''} ${
+                              isDropAfter ? 'drop-after' : ''
+                            }`}
                           >
                             <span
                               className="sheet-drag-handle mini"
@@ -868,11 +952,17 @@ export function TodosCardsView({
                               type="button"
                               className={`sheet-checkbox ${todo.done ? 'checked' : ''}`}
                               onClick={() => onToggleTodo(project.id, list.id, todo.id)}
-                              aria-label={`Toggle ${todo.title}`}
-                            />
+                              aria-label={`Mark "${todo.title}" ${todo.done ? 'incomplete' : 'complete'}`}
+                            >
+                              {todo.done && (
+                                <span className="material-symbols-outlined" style={{ fontSize: 12 }}>
+                                  check
+                                </span>
+                              )}
+                            </button>
                             <button
                               type="button"
-                              className="sheet-task-title"
+                              className={`sheet-task-title ${todo.done ? 'done' : ''}`}
                               onClick={() => onOpenTaskDetail?.(project.id, list.id, todo)}
                             >
                               {todo.title}
@@ -885,18 +975,18 @@ export function TodosCardsView({
                           </div>
                         );
                       })}
-                      {openItems.length > 5 && (
+                      {cardTodos.length > 6 && (
                         <button
                           type="button"
                           className="sheet-more-completed-btn"
                           style={{ marginLeft: 0 }}
                           onClick={() => onOpenList(list.id)}
                         >
-                          +{openItems.length - 5} more to-dos
+                          +{cardTodos.length - 6} more to-dos
                         </button>
                       )}
-                      {openItems.length === 0 && (
-                        <div className="sheet-mini-card-empty">All caught up.</div>
+                      {cardTodos.length === 0 && (
+                        <div className="sheet-mini-card-empty">No matching to-dos yet.</div>
                       )}
                     </div>
 
@@ -925,35 +1015,72 @@ export function TodosCardsView({
               })}
             </div>
           ) : (
-            /* Default Sample 5 Stacked Minimal Lists */
-            <div className="sheet-lists-stack">
+            /* Porcelain List Panels — Route-Coded, Unified In-Place Completion */
+            <div className="transit-panels-stack">
               {visibleLists.map((list) => {
                 const stats = countListTodos(list);
-                const openTodos = (list.todos || []).filter((t) => !t.done && filterTodo(t));
-                const completedTodos = (list.todos || []).filter((t) => t.done && filterTodo(t));
+                const listIndex = allLists.findIndex((l) => l.id === list.id);
+                const route = getTransitRouteColor(listIndex);
+                const visibleTodos = (list.todos || []).filter(filterTodo);
                 const isMenuOpen = openMenuListId === list.id;
-                const showAllCompleted = Boolean(expandedCompletedLists[list.id]);
-                const displayedCompleted = showAllCompleted
-                  ? completedTodos
-                  : completedTodos.slice(0, 3);
                 const isListDropTarget =
                   draggedTodo &&
                   dropTarget?.listId === list.id &&
                   (draggedTodo.sourceListId !== list.id || dropTarget?.position === 'end');
+                const isListDragging = draggedListId === list.id;
+                const isListDropBefore =
+                  listDropTarget?.listId === list.id && listDropTarget?.position === 'before';
+                const isListDropAfter =
+                  listDropTarget?.listId === list.id && listDropTarget?.position === 'after';
 
                 return (
                   <section
                     key={list.id}
                     id={`todo-list-${list.id}`}
-                    className={`sheet-list-section ${
+                    className={`transit-list-panel ${
                       isListDropTarget && dropTarget?.todoId === null ? 'is-drop-target' : ''
-                    }`}
-                    onDragOver={(e) => handleListDragOver(e, list.id)}
-                    onDrop={(e) => handleListDrop(e, list.id)}
+                    } ${isListDragging ? 'is-list-dragging' : ''} ${
+                      isListDropBefore ? 'list-drop-before' : ''
+                    } ${isListDropAfter ? 'list-drop-after' : ''}`}
+                    onDragOver={(e) => {
+                      if (draggedListId) {
+                        handleListItemDragOver(e, list.id, false);
+                        return;
+                      }
+                      handleListDragOver(e, list.id);
+                    }}
+                    onDrop={(e) => {
+                      if (readListDragId(e)) {
+                        handleListItemDrop(e, list.id, false);
+                        return;
+                      }
+                      handleListDrop(e, list.id);
+                    }}
                   >
                     {/* List Heading Row */}
-                    <div className="sheet-list-head">
+                    <div className="transit-list-head">
                       <div className="sheet-list-head-left">
+                        {allLists.length > 1 && (
+                          <span
+                            className="sheet-list-drag-handle"
+                            draggable
+                            onDragStart={(e) => handleListItemDragStart(e, list.id)}
+                            onDragEnd={clearListDragState}
+                            title="Drag to arrange list order"
+                            aria-hidden="true"
+                          >
+                            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
+                              drag_indicator
+                            </span>
+                          </span>
+                        )}
+
+                        <span
+                          className="transit-line-badge"
+                          style={{ background: route.color }}
+                          aria-hidden="true"
+                        />
+
                         <button
                           type="button"
                           className="sheet-list-heading-btn"
@@ -970,6 +1097,35 @@ export function TodosCardsView({
                             </span>
                             {list.notesCount}
                           </span>
+                        )}
+
+                        {activeRailId === 'all' && allLists.length > 1 && (
+                          <div className="sheet-list-order-btns">
+                            <button
+                              type="button"
+                              className="sheet-row-icon-btn"
+                              disabled={listIndex <= 0}
+                              onClick={() => handleMoveListStep(list.id, -1)}
+                              title="Move list up"
+                              aria-label={`Move ${list.title} up`}
+                            >
+                              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                arrow_upward
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              className="sheet-row-icon-btn"
+                              disabled={listIndex === allLists.length - 1}
+                              onClick={() => handleMoveListStep(list.id, 1)}
+                              title="Move list down"
+                              aria-label={`Move ${list.title} down`}
+                            >
+                              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                arrow_downward
+                              </span>
+                            </button>
+                          </div>
                         )}
 
                         <div style={{ position: 'relative' }}>
@@ -994,6 +1150,41 @@ export function TodosCardsView({
                               role="menu"
                               onClick={(e) => e.stopPropagation()}
                             >
+                              {allLists.length > 1 && (
+                                <>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    className="sheet-dropdown-item"
+                                    disabled={listIndex <= 0}
+                                    onClick={() => {
+                                      handleMoveListStep(list.id, -1);
+                                      setOpenMenuListId(null);
+                                    }}
+                                  >
+                                    <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                      arrow_upward
+                                    </span>
+                                    Move list up
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    className="sheet-dropdown-item"
+                                    disabled={listIndex === allLists.length - 1}
+                                    onClick={() => {
+                                      handleMoveListStep(list.id, 1);
+                                      setOpenMenuListId(null);
+                                    }}
+                                  >
+                                    <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                      arrow_downward
+                                    </span>
+                                    Move list down
+                                  </button>
+                                  <div className="sheet-dropdown-divider" />
+                                </>
+                              )}
                               <button
                                 type="button"
                                 role="menuitem"
@@ -1044,12 +1235,17 @@ export function TodosCardsView({
                         </div>
                       </div>
 
-                      <RatioRing done={stats.done} total={stats.total} size={34} strokeWidth={2.5} />
+                      <span
+                        className="transit-ratio-badge"
+                        style={{ background: route.badgeBg, color: route.badgeInk }}
+                      >
+                        {stats.done} / {stats.total} done
+                      </span>
                     </div>
 
-                    {/* Open Tasks + Recursive Nested Subtasks */}
+                    {/* Unified Tasks + Recursive Nested Subtasks (Completed items stay in place with check) */}
                     <div className="sheet-tasks-group">
-                      {openTodos.map((todo) => {
+                      {visibleTodos.map((todo) => {
                         const assignee = members.find((m) => m.id === todo.assigneeId);
                         const commentCount = getCommentCount(todo);
                         const subtasks = Array.isArray(todo.subtasks) ? todo.subtasks : [];
@@ -1079,7 +1275,7 @@ export function TodosCardsView({
                               isDropBefore ? 'drop-before' : ''
                             } ${isDropAfter ? 'drop-after' : ''}`}
                           >
-                            <div className="sheet-task-row">
+                            <div className={`sheet-task-row ${todo.done ? 'is-done' : ''}`}>
                               <div className="sheet-task-left">
                                 <span
                                   className="sheet-drag-handle"
@@ -1110,13 +1306,19 @@ export function TodosCardsView({
                                 <button
                                   type="button"
                                   className={`sheet-checkbox ${todo.done ? 'checked' : ''}`}
-                                  aria-label={`Complete "${todo.title}"`}
+                                  aria-label={`Mark "${todo.title}" ${todo.done ? 'incomplete' : 'complete'}`}
                                   onClick={() => onToggleTodo(project.id, list.id, todo.id)}
-                                />
+                                >
+                                  {todo.done && (
+                                    <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
+                                      check
+                                    </span>
+                                  )}
+                                </button>
 
                                 <button
                                   type="button"
-                                  className="sheet-task-title"
+                                  className={`sheet-task-title ${todo.done ? 'done' : ''}`}
                                   onClick={() => onOpenTaskDetail?.(project.id, list.id, todo)}
                                 >
                                   {todo.title}
@@ -1150,7 +1352,7 @@ export function TodosCardsView({
                                 {commentCount > 0 && (
                                   <button
                                     type="button"
-                                    className="sheet-comment-pill"
+                                    className={`sheet-comment-pill ${todo.done ? 'muted' : ''}`}
                                     onClick={() => onOpenTaskDetail?.(project.id, list.id, todo)}
                                     title={`${commentCount} comments`}
                                   >
@@ -1162,13 +1364,16 @@ export function TodosCardsView({
                                 )}
 
                                 {todo.dueDate && (
-                                  <span className={`sheet-date-chip ${todo.dueUrgent ? 'urgent' : ''}`}>
+                                  <span className={`sheet-date-chip ${todo.dueUrgent && !todo.done ? 'urgent' : ''}`}>
                                     {todo.dueDate}
                                   </span>
                                 )}
 
                                 {assignee && (
-                                  <span className="sheet-assignee" title={assignee.name}>
+                                  <span
+                                    className={`sheet-assignee ${todo.done ? 'muted' : ''}`}
+                                    title={assignee.name}
+                                  >
                                     <span className="sheet-avatar" style={{ background: assignee.color }}>
                                       {assignee.initials}
                                     </span>
@@ -1211,33 +1416,35 @@ export function TodosCardsView({
                                 className="sheet-subtask-composer root-level"
                                 onSubmit={(e) => handleSubmitAddUnder(e, list.id, todo.id, null)}
                               >
-                                <input
-                                  type="text"
-                                  className="sheet-composer-input"
+                                <AutoWrapInput
+                                  className="sheet-composer-oneliner-input"
                                   placeholder={`Add sub-task under "${todo.title}"...`}
                                   value={subtaskDraft}
                                   onChange={(e) => setSubtaskDraft(e.target.value)}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Escape') setAddingUnderKey(null);
-                                  }}
+                                  onSubmit={(e) => handleSubmitAddUnder(e, list.id, todo.id, null)}
+                                  onCancel={() => setAddingUnderKey(null)}
                                   autoFocus
                                 />
                                 <input
                                   type="date"
-                                  className="sheet-composer-date"
+                                  className="sheet-composer-date compact"
                                   value={subtaskDueDate}
                                   onChange={(e) => setSubtaskDueDate(e.target.value)}
                                   title="Optional due date"
                                 />
-                                <button type="submit" className="btn btn-primary btn-xs">
+                                <button type="submit" className="transit-add-btn">
                                   Add
                                 </button>
                                 <button
                                   type="button"
-                                  className="btn btn-secondary btn-xs"
+                                  className="sheet-row-icon-btn"
                                   onClick={() => setAddingUnderKey(null)}
+                                  aria-label="Cancel sub-task"
+                                  title="Cancel"
                                 >
-                                  Cancel
+                                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                    close
+                                  </span>
                                 </button>
                               </form>
                             )}
@@ -1269,7 +1476,7 @@ export function TodosCardsView({
                                     onDeleteSubtask={onDeleteSubtask}
                                   />
                                 ))}
-                                </div>
+                              </div>
                             )}
                           </div>
                         );
@@ -1277,254 +1484,88 @@ export function TodosCardsView({
 
                       {draggedTodo &&
                         draggedTodo.sourceListId !== list.id &&
-                        openTodos.length === 0 && (
+                        visibleTodos.length === 0 && (
                           <div className="sheet-empty-dropzone">
                             Drop here to move to “{list.title}”
                           </div>
                         )}
                     </div>
 
-                    {/* "+ Add a to-do" Button / Inline Composer (Basecamp Sample 5 placement) */}
-                    <div className="sheet-add-row">
+                    {/* Ghosted-to-Active One-Liner Composer with Auto-Wrap */}
+                    <div className="transit-add-row">
                       {addingTodoListId === list.id ? (
                         <form
-                          className="sheet-todo-composer"
+                          className="transit-oneliner"
                           onSubmit={(e) => handleAddTodoSubmit(e, list.id)}
                         >
-                          <input
-                            type="text"
-                            className="sheet-composer-input"
-                            placeholder="Describe this to-do..."
+                          <span className="sheet-checkbox ghost" aria-hidden="true" />
+                          <AutoWrapInput
+                            className="sheet-composer-oneliner-input"
+                            placeholder="Add a to-do... (Press Enter to add)"
                             value={newTodoTitle}
                             onChange={(e) => setNewTodoTitle(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Escape') setAddingTodoListId(null);
-                            }}
+                            onSubmit={(e) => handleAddTodoSubmit(e, list.id)}
+                            onCancel={() => setAddingTodoListId(null)}
                             autoFocus
                           />
-                          <div className="sheet-composer-controls">
+                          <div className="sheet-oneliner-actions">
                             {members.length > 0 && (
                               <select
-                                className="sheet-composer-select"
+                                className="sheet-composer-select compact"
                                 value={newTodoAssignee}
                                 onChange={(e) => setNewTodoAssignee(e.target.value)}
                                 aria-label="Assign to"
+                                title="Assign to"
                               >
-                                <option value="">Unassigned</option>
+                                <option value="">Assignee</option>
                                 {members.map((m) => (
                                   <option key={m.id} value={m.id}>
-                                    {m.name}
+                                    {shortMemberName(m)}
                                   </option>
                                 ))}
                               </select>
                             )}
                             <input
                               type="date"
-                              className="sheet-composer-date"
+                              className="sheet-composer-date compact"
                               value={newTodoDueDate}
                               onChange={(e) => setNewTodoDueDate(e.target.value)}
                               title="Optional due date"
+                              aria-label="Due date"
                             />
-                            <div style={{ display: 'inline-flex', gap: 6, marginLeft: 'auto' }}>
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-xs"
-                                onClick={() => setAddingTodoListId(null)}
-                              >
-                                Cancel
-                              </button>
-                              <button type="submit" className="btn btn-primary btn-xs">
-                                Add this to-do
-                              </button>
-                            </div>
+                            <button type="submit" className="transit-add-btn">
+                              Add
+                            </button>
+                            <button
+                              type="button"
+                              className="sheet-row-icon-btn"
+                              onClick={() => setAddingTodoListId(null)}
+                              aria-label="Cancel adding to-do"
+                              title="Cancel (Esc)"
+                            >
+                              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                close
+                              </span>
+                            </button>
                           </div>
                         </form>
                       ) : (
                         <button
                           type="button"
-                          className="sheet-add-todo-btn"
+                          className="transit-ghost-oneliner"
                           onClick={() => handleStartAddTodo(list.id)}
                         >
-                          + Add a to-do
+                          <span className="sheet-checkbox ghost" aria-hidden="true" />
+                          <span>Add a to-do...</span>
                         </button>
                       )}
                     </div>
-
-                    {/* Completed Tasks Tucked Quietly Below "+ Add a to-do" */}
-                    {displayedCompleted.length > 0 && (
-                      <div className="sheet-completed-group">
-                        {displayedCompleted.map((todo) => {
-                          const assignee = members.find((m) => m.id === todo.assigneeId);
-                          const commentCount = getCommentCount(todo);
-                          const subtasks = Array.isArray(todo.subtasks) ? todo.subtasks : [];
-                          const hasSubtasks = subtasks.length > 0;
-                          const subCounts = hasSubtasks ? countSubtasksInTree(subtasks) : null;
-                          const isCollapsed = collapsedMap[todo.id] !== false; // completed subtasks collapsed by default
-                          const isDragging = draggedTodo?.todoId === todo.id;
-
-                          return (
-                            <div
-                              key={todo.id}
-                              draggable
-                              onDragStart={(e) => handleTodoDragStart(e, list.id, todo.id)}
-                              onDragEnd={clearDragState}
-                              className={`sheet-task-block ${isDragging ? 'is-dragging' : ''}`}
-                            >
-                              <div className="sheet-task-row is-done">
-                                <div className="sheet-task-left">
-                                  <span
-                                    className="sheet-drag-handle"
-                                    title="Drag to move to another list"
-                                    aria-hidden="true"
-                                  >
-                                    <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                                      drag_indicator
-                                    </span>
-                                  </span>
-
-                                  {hasSubtasks ? (
-                                    <button
-                                      type="button"
-                                      className="sheet-expand-btn"
-                                      onClick={() =>
-                                        setCollapsedMap((prev) => ({
-                                          ...prev,
-                                          [todo.id]: !isCollapsed,
-                                        }))
-                                      }
-                                      aria-label={isCollapsed ? 'Expand sub-tasks' : 'Collapse sub-tasks'}
-                                    >
-                                      <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
-                                        {isCollapsed ? 'chevron_right' : 'expand_more'}
-                                      </span>
-                                    </button>
-                                  ) : (
-                                    <span className="sheet-expand-spacer" aria-hidden="true" />
-                                  )}
-
-                                  <button
-                                    type="button"
-                                    className="sheet-checkbox checked"
-                                    aria-label={`Mark "${todo.title}" incomplete`}
-                                    onClick={() => onToggleTodo(project.id, list.id, todo.id)}
-                                  >
-                                    <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
-                                      check
-                                    </span>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    className="sheet-task-title done"
-                                    onClick={() => onOpenTaskDetail?.(project.id, list.id, todo)}
-                                  >
-                                    {todo.title}
-                                  </button>
-
-                                  {hasSubtasks && (
-                                    <span
-                                      className="sheet-sub-count"
-                                      title={`${subCounts.done} of ${subCounts.total} sub-tasks done`}
-                                    >
-                                      {subCounts.done}/{subCounts.total}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div className="sheet-task-meta">
-                                  {commentCount > 0 && (
-                                    <span className="sheet-comment-pill muted">
-                                      <span className="material-symbols-outlined" style={{ fontSize: 12 }}>
-                                        chat_bubble_outline
-                                      </span>
-                                      {commentCount}
-                                    </span>
-                                  )}
-
-                                  {assignee && (
-                                    <span className="sheet-assignee muted" title={assignee.name}>
-                                      <span className="sheet-avatar" style={{ background: assignee.color }}>
-                                        {assignee.initials}
-                                      </span>
-                                      <span className="sheet-assignee-name">
-                                        {shortMemberName(assignee)}
-                                      </span>
-                                    </span>
-                                  )}
-
-                                  <div className="sheet-row-hover-actions">
-                                    <button
-                                      type="button"
-                                      className="sheet-row-icon-btn danger"
-                                      onClick={() => onDeleteTodo?.(project.id, list.id, todo.id)}
-                                      title="Move to trash"
-                                      aria-label={`Delete ${todo.title}`}
-                                    >
-                                      <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                                        delete_outline
-                                      </span>
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {hasSubtasks && !isCollapsed && (
-                                <div className="sheet-subtask-children" data-depth={0}>
-                                  {subtasks.map((sub) => (
-                                    <SubtaskTreeNode
-                                      key={sub.id}
-                                      subtask={sub}
-                                      depth={1}
-                                      projectId={project.id}
-                                      listId={list.id}
-                                      todoId={todo.id}
-                                      members={members}
-                                      collapsedMap={collapsedMap}
-                                      onToggleCollapse={handleToggleCollapse}
-                                      addingUnderKey={addingUnderKey}
-                                      subtaskDraft={subtaskDraft}
-                                      subtaskDueDate={subtaskDueDate}
-                                      onChangeSubtaskDraft={setSubtaskDraft}
-                                      onChangeSubtaskDueDate={setSubtaskDueDate}
-                                      onStartAddUnder={handleStartAddUnder}
-                                      onCancelAddUnder={() => setAddingUnderKey(null)}
-                                      onSubmitAddUnder={handleSubmitAddUnder}
-                                      onToggleSubtask={onToggleSubtask}
-                                      onUpdateSubtask={onUpdateSubtask}
-                                      onDeleteSubtask={onDeleteSubtask}
-                                    />
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-
-                        {completedTodos.length > 3 && (
-                          <button
-                            type="button"
-                            className="sheet-more-completed-btn"
-                            onClick={() =>
-                              setExpandedCompletedLists((prev) => ({
-                                ...prev,
-                                [list.id]: !showAllCompleted,
-                              }))
-                            }
-                          >
-                            {showAllCompleted
-                              ? 'Show fewer completed'
-                              : `Show ${completedTodos.length - 3} more completed`}
-                          </button>
-                        )}
-                      </div>
-                    )}
                   </section>
                 );
               })}
             </div>
           )}
         </section>
-      </div>
 
       {/* Create New List Modal */}
       {showNewListModal && (
