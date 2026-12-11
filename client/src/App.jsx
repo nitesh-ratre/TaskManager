@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from './components/AppShell.jsx';
 import { MonthlyRoutineChecklist } from './components/MonthlyRoutineChecklist.jsx';
+import { MyTasksSection } from './components/MyTasksSection.jsx';
 import { ProfileModal } from './components/ProfileModal.jsx';
+import { ProjectChecklistView } from './components/ProjectChecklistView.jsx';
 import { ProjectDocsView } from './components/ProjectDocsView.jsx';
 import { ProjectDocFullView } from './components/ProjectDocFullView.jsx';
 import { ProjectHubView } from './components/ProjectHubView.jsx';
@@ -21,13 +23,18 @@ import {
   saveWorkspace,
   fetchRemoteWorkspace,
   syncRemoteWorkspace,
+  updateRemoteUserProfile,
   getStoredUser,
+  setStoredUser,
   fetchCurrentUser,
+  resolveDefaultTaskAssigneeId,
   clearSession,
+  buildDefaultHq,
   toggleSubtaskInTree,
   addSubtaskInTree,
   updateSubtaskInTree,
   deleteSubtaskInTree,
+  restoreChecklistTrashItem,
 } from './services/taskApi.js';
 
 function parseHash(projects) {
@@ -48,6 +55,12 @@ function parseHash(projects) {
   if (parts[0] === 'routines') {
     return { screen: 'routines', projectId: null, listId: null, nav: 'routines' };
   }
+  if (parts[0] === 'my-tasks') {
+    return { screen: 'my-tasks', projectId: null, listId: null, nav: 'my-tasks' };
+  }
+  if (parts[0] === 'schedule') {
+    return { screen: 'global-schedule', projectId: null, listId: null, nav: 'schedule' };
+  }
   if (parts[0] === 'projects' && parts[1]) {
     const project = (projects || []).find((p) => p.id === parts[1]);
     if (project) {
@@ -57,6 +70,35 @@ function parseHash(projects) {
       }
       if (parts[2] === 'todos') {
         return { screen: 'cards', projectId: project.id, listId: null, nav: 'home' };
+      }
+      if (parts[2] === 'checklist' && parts[3]) {
+        const matchedBoard = (project.checklists || []).find((c) => c.id === parts[3]);
+        if (matchedBoard) {
+          return {
+            screen: 'checklist',
+            projectId: project.id,
+            checklistId: matchedBoard.id,
+            listId: null,
+            nav: 'home',
+          };
+        }
+        return {
+          screen: 'checklist',
+          projectId: project.id,
+          checklistId: project.checklists?.[0]?.id || null,
+          invalidChecklistSlug: true,
+          listId: null,
+          nav: 'home',
+        };
+      }
+      if (parts[2] === 'checklist') {
+        return {
+          screen: 'checklist',
+          projectId: project.id,
+          checklistId: project.checklists?.[0]?.id || null,
+          listId: null,
+          nav: 'home',
+        };
       }
       if (parts[2] === 'docs' && parts[3]) {
         return {
@@ -157,6 +199,16 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [workspace.projects]);
 
+  useEffect(() => {
+    if (route.screen === 'checklist' && route.invalidChecklistSlug && route.projectId) {
+      const normalizedHash = route.checklistId
+        ? `#/projects/${route.projectId}/checklist/${route.checklistId}`
+        : `#/projects/${route.projectId}/checklist`;
+      window.location.hash = normalizedHash;
+      setRoute((prev) => ({ ...prev, invalidChecklistSlug: false }));
+    }
+  }, [route.screen, route.invalidChecklistSlug, route.projectId, route.checklistId]);
+
   function navigate(next) {
     setRoute(next);
     if (next.screen === 'signup') {
@@ -169,12 +221,20 @@ export default function App() {
       window.location.hash = '#/admin';
     } else if (next.screen === 'routines' || next.nav === 'routines') {
       window.location.hash = '#/routines';
+    } else if (next.screen === 'my-tasks' || next.nav === 'my-tasks') {
+      window.location.hash = '#/my-tasks';
+    } else if (next.screen === 'global-schedule' || next.nav === 'schedule') {
+      window.location.hash = '#/schedule';
     } else if (next.screen === 'dashboard') {
       window.location.hash = '#/home';
     } else if (next.screen === 'project-hub') {
       window.location.hash = `#/projects/${next.projectId}`;
     } else if (next.screen === 'cards') {
       window.location.hash = `#/projects/${next.projectId}/todos`;
+    } else if (next.screen === 'checklist') {
+      window.location.hash = next.checklistId
+        ? `#/projects/${next.projectId}/checklist/${next.checklistId}`
+        : `#/projects/${next.projectId}/checklist`;
     } else if (next.screen === 'doc-detail' || next.screen === 'doc-edit') {
       window.location.hash = `#/projects/${next.projectId}/docs/${next.docId || 'new'}`;
     } else if (next.screen === 'docs') {
@@ -192,16 +252,30 @@ export default function App() {
   function handleSelectNav(navId) {
     if (navId === 'home') {
       navigate({ screen: 'dashboard', projectId: null, listId: null, nav: 'home' });
+    } else if (navId === 'my-tasks') {
+      navigate({ screen: 'my-tasks', projectId: null, listId: null, nav: 'my-tasks' });
     } else if (navId === 'routines') {
       navigate({ screen: 'routines', projectId: null, listId: null, nav: 'routines' });
+    } else if (navId === 'schedule') {
+      navigate({ screen: 'global-schedule', projectId: null, listId: null, nav: 'schedule' });
     } else {
       navigate({ screen: 'secondary', projectId: null, listId: null, nav: navId });
     }
   }
 
-  function handleOpenProject(projectId, tool = 'hub') {
+  function handleOpenProject(projectId, tool = 'hub', checklistId = null) {
     if (tool === 'todos') {
       navigate({ screen: 'cards', projectId, listId: null, nav: 'home' });
+    } else if (tool === 'checklist') {
+      const targetProject = (workspace.projects || []).find((p) => p.id === projectId);
+      const resolvedChecklistId = checklistId || targetProject?.checklists?.[0]?.id || null;
+      navigate({
+        screen: 'checklist',
+        projectId,
+        checklistId: resolvedChecklistId,
+        listId: null,
+        nav: 'home',
+      });
     } else if (tool === 'docs') {
       navigate({ screen: 'docs', projectId, listId: null, nav: 'home' });
     } else if (tool === 'schedule') {
@@ -276,7 +350,8 @@ export default function App() {
       title: payload.title,
       note: '',
       done: false,
-      assigneeId: payload.assigneeId || '',
+      priority: payload.priority || 'medium',
+      assigneeId: payload.assigneeId !== undefined ? payload.assigneeId : defaultAssigneeId,
       dueDate: payload.dueDate || '',
       comments: 0,
       subtasks: [],
@@ -302,7 +377,7 @@ export default function App() {
       id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       title: payload.title,
       done: false,
-      assigneeId: payload.assigneeId || '',
+      assigneeId: payload.assigneeId !== undefined ? payload.assigneeId : defaultAssigneeId,
       dueDate: payload.dueDate || '',
       subtasks: [],
     };
@@ -413,6 +488,63 @@ export default function App() {
     handleOpenProject(projectId, 'hub');
   }
 
+  function handleCreateHq(payload) {
+    const newHq = {
+      id: `hq-${Date.now()}`,
+      title: (payload.title || '').trim() || `${workspace.workspaceName} HQ`,
+      badge: (payload.badge || '').trim() || 'Company-wide',
+      pinned: payload.pinned !== undefined ? Boolean(payload.pinned) : true,
+      description:
+        (payload.description || '').trim() ||
+        'Company town square for announcements, core policies, and shared roadmaps.',
+      announcement:
+        (payload.announcement || '').trim() || 'No announcements yet — post a company-wide update.',
+    };
+    setWorkspace((prev) => {
+      const currentHqs = Array.isArray(prev.headquarters)
+        ? prev.headquarters
+        : [buildDefaultHq(prev.workspaceName, prev.announcement)];
+      return {
+        ...prev,
+        headquarters: [newHq, ...currentHqs],
+      };
+    });
+    handleNotify(`Created "${newHq.title}"`);
+  }
+
+  function handleUpdateHq(hqId, updates) {
+    setWorkspace((prev) => {
+      const currentHqs = Array.isArray(prev.headquarters)
+        ? prev.headquarters
+        : [buildDefaultHq(prev.workspaceName, prev.announcement)];
+      return {
+        ...prev,
+        headquarters: currentHqs.map((hq) => (hq.id === hqId ? { ...hq, ...updates } : hq)),
+      };
+    });
+    if (Object.keys(updates || {}).length === 1 && 'pinned' in updates) {
+      handleNotify(updates.pinned ? 'Pinned Headquarters' : 'Unpinned Headquarters');
+    } else {
+      handleNotify('Updated Headquarters');
+    }
+  }
+
+  function handleDeleteHq(hqId) {
+    let removedTitle = '';
+    setWorkspace((prev) => {
+      const currentHqs = Array.isArray(prev.headquarters)
+        ? prev.headquarters
+        : [buildDefaultHq(prev.workspaceName, prev.announcement)];
+      const found = currentHqs.find((hq) => hq.id === hqId);
+      removedTitle = found?.title || 'Headquarters';
+      return {
+        ...prev,
+        headquarters: currentHqs.filter((hq) => hq.id !== hqId),
+      };
+    });
+    handleNotify(`Removed "${removedTitle}"`);
+  }
+
   // Docs & Files handlers (per project)
   function handleAddDocItem(projectId, payload) {
     const newItem = {
@@ -493,7 +625,7 @@ export default function App() {
       name: payload.name,
       description: payload.description || '',
       color: payload.color || '#006946',
-      createdBy: payload.createdBy || workspace.userName || 'Alex',
+      createdBy: payload.createdBy || workspace.userName || 'Nitesh Ratre',
       createdAt: new Date().toISOString(),
     };
     setWorkspace((prev) => ({
@@ -531,61 +663,124 @@ export default function App() {
     }
   }
 
-  // Schedule handlers (per project)
+  // Schedule handlers (supports both per-project and global standalone events)
   function handleAddScheduleEvent(projectId, payload) {
     const newEvent = {
       id: `event-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       ...payload,
       createdAt: new Date().toISOString(),
     };
-    setWorkspace((prev) => ({
-      ...prev,
-      projects: prev.projects.map((p) =>
-        p.id === projectId
-          ? {
-              ...p,
-              activeAgo: 'Active just now',
-              scheduleEvents: [...(p.scheduleEvents || []), newEvent],
-            }
-          : p
-      ),
-    }));
+    const targetPid = projectId || null;
+    setWorkspace((prev) => {
+      if (!targetPid) {
+        return {
+          ...prev,
+          globalScheduleEvents: [...(prev.globalScheduleEvents || []), newEvent],
+        };
+      }
+      return {
+        ...prev,
+        projects: prev.projects.map((p) =>
+          p.id === targetPid
+            ? {
+                ...p,
+                activeAgo: 'Active just now',
+                scheduleEvents: [...(p.scheduleEvents || []), newEvent],
+              }
+            : p
+        ),
+      };
+    });
     handleNotify(`Scheduled "${payload.title}"`);
   }
 
-  function handleUpdateScheduleEvent(projectId, eventId, updates) {
-    setWorkspace((prev) => ({
-      ...prev,
-      projects: prev.projects.map((p) =>
-        p.id === projectId
-          ? {
-              ...p,
-              activeAgo: 'Active just now',
-              scheduleEvents: (p.scheduleEvents || []).map((ev) =>
-                ev.id === eventId ? { ...ev, ...updates } : ev
-              ),
-            }
-          : p
-      ),
-    }));
+  function handleUpdateScheduleEvent(projectId, eventId, updates, nextProjectId = projectId) {
+    const srcPid = projectId || null;
+    const dstPid = nextProjectId || null;
+    setWorkspace((prev) => {
+      if (srcPid === dstPid) {
+        if (!srcPid) {
+          return {
+            ...prev,
+            globalScheduleEvents: (prev.globalScheduleEvents || []).map((ev) =>
+              ev.id === eventId ? { ...ev, ...updates } : ev
+            ),
+          };
+        }
+        return {
+          ...prev,
+          projects: prev.projects.map((p) =>
+            p.id === srcPid
+              ? {
+                  ...p,
+                  activeAgo: 'Active just now',
+                  scheduleEvents: (p.scheduleEvents || []).map((ev) =>
+                    ev.id === eventId ? { ...ev, ...updates } : ev
+                  ),
+                }
+              : p
+          ),
+        };
+      }
+
+      // Move event between general workspace and/or projects when re-scoped
+      let movedEvent = null;
+      let nextGlobals = prev.globalScheduleEvents || [];
+      if (!srcPid) {
+        movedEvent = nextGlobals.find((ev) => ev.id === eventId);
+        nextGlobals = nextGlobals.filter((ev) => ev.id !== eventId);
+      } else {
+        const srcProj = prev.projects.find((p) => p.id === srcPid);
+        movedEvent = (srcProj?.scheduleEvents || []).find((ev) => ev.id === eventId);
+      }
+
+      const updatedItem = movedEvent ? { ...movedEvent, ...updates } : { id: eventId, ...updates };
+      const nextProjects = prev.projects.map((p) => {
+        let events = p.scheduleEvents || [];
+        if (p.id === srcPid) events = events.filter((ev) => ev.id !== eventId);
+        if (p.id === dstPid) events = [...events, updatedItem];
+        if (p.id === srcPid || p.id === dstPid) {
+          return { ...p, activeAgo: 'Active just now', scheduleEvents: events };
+        }
+        return p;
+      });
+      if (!dstPid) {
+        nextGlobals = [...nextGlobals, updatedItem];
+      }
+      return {
+        ...prev,
+        globalScheduleEvents: nextGlobals,
+        projects: nextProjects,
+      };
+    });
     handleNotify('Event updated');
   }
 
   function handleDeleteScheduleEvent(projectId, eventId) {
     let removedTitle = '';
-    setWorkspace((prev) => ({
-      ...prev,
-      projects: prev.projects.map((p) => {
-        if (p.id !== projectId) return p;
-        const target = (p.scheduleEvents || []).find((ev) => ev.id === eventId);
+    setWorkspace((prev) => {
+      if (!projectId) {
+        const target = (prev.globalScheduleEvents || []).find((ev) => ev.id === eventId);
         if (target) removedTitle = target.title;
         return {
-          ...p,
-          activeAgo: 'Active just now',
-          scheduleEvents: (p.scheduleEvents || []).filter((ev) => ev.id !== eventId),
+          ...prev,
+          globalScheduleEvents: (prev.globalScheduleEvents || []).filter((ev) => ev.id !== eventId),
         };
-      }),
-    }));
+      }
+      return {
+        ...prev,
+        projects: prev.projects.map((p) => {
+          if (p.id !== projectId) return p;
+          const target = (p.scheduleEvents || []).find((ev) => ev.id === eventId);
+          if (target) removedTitle = target.title;
+          return {
+            ...p,
+            activeAgo: 'Active just now',
+            scheduleEvents: (p.scheduleEvents || []).filter((ev) => ev.id !== eventId),
+          };
+        }),
+      };
+    });
     if (removedTitle) {
       handleNotify(`Removed "${removedTitle}" from Schedule`);
     }
@@ -676,7 +871,7 @@ export default function App() {
     if (!trimmed) return;
     const newComment = {
       id: `comment-${Date.now()}`,
-      author: workspace.userName || 'Alex',
+      author: workspace.userName || 'Nitesh Ratre',
       text: trimmed,
       createdAt: 'Just now',
     };
@@ -892,6 +1087,29 @@ export default function App() {
     }));
   }
 
+  function handleReorderLists(projectId, sourceListId, targetListId, position = 'before') {
+    if (!projectId || !sourceListId || !targetListId || sourceListId === targetListId) return;
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => {
+        if (p.id !== projectId) return p;
+        const lists = p.lists || [];
+        const moving = lists.find((l) => l.id === sourceListId);
+        if (!moving) return p;
+        const withoutMoved = lists.filter((l) => l.id !== sourceListId);
+        const targetIdx = withoutMoved.findIndex((l) => l.id === targetListId);
+        if (targetIdx === -1) return p;
+        const insertIdx = position === 'after' ? targetIdx + 1 : targetIdx;
+        withoutMoved.splice(insertIdx, 0, moving);
+        return {
+          ...p,
+          activeAgo: 'Active just now',
+          lists: withoutMoved,
+        };
+      }),
+    }));
+  }
+
   function handleDeleteList(projectId, listId) {
     let deletedTitle = '';
     setWorkspace((prev) => {
@@ -1045,11 +1263,46 @@ export default function App() {
     }
   }
 
+  function handleUpdateProjectChecklists(projectId, nextChecklists, trashEntries = []) {
+    setWorkspace((prev) => ({
+      ...prev,
+      trashItems:
+        Array.isArray(trashEntries) && trashEntries.length > 0
+          ? [...trashEntries, ...(prev.trashItems || [])]
+          : prev.trashItems || [],
+      projects: prev.projects.map((p) =>
+        p.id === projectId
+          ? {
+              ...p,
+              activeAgo: 'Active just now',
+              checklists: nextChecklists,
+            }
+          : p
+      ),
+    }));
+  }
+
+  function handleUpdateChecklistTemplates(nextTemplates) {
+    setWorkspace((prev) => ({
+      ...prev,
+      checklistTemplates: nextTemplates,
+    }));
+  }
+
   function handleRestoreTrash(trashId) {
     let restoredTitle = '';
+    let restoreError = '';
     setWorkspace((prev) => {
       const item = (prev.trashItems || []).find((x) => x.id === trashId);
       if (!item) return prev;
+
+      if (item.type === 'checklist' || item.type === 'checklist-item') {
+        const res = restoreChecklistTrashItem(prev, trashId);
+        restoredTitle = res.restored ? res.title : '';
+        restoreError = res.error || '';
+        return res.workspace;
+      }
+
       restoredTitle = item.title;
       const remainingTrash = (prev.trashItems || []).filter((x) => x.id !== trashId);
 
@@ -1095,7 +1348,9 @@ export default function App() {
 
       return { ...prev, trashItems: remainingTrash };
     });
-    if (restoredTitle) {
+    if (restoreError) {
+      handleNotify(restoreError);
+    } else if (restoredTitle) {
       handleNotify(`Restored "${restoredTitle}"`);
     }
   }
@@ -1113,6 +1368,25 @@ export default function App() {
       userName: updatedProfile.name.split(' ')[0] || updatedProfile.name,
       userProfile: updatedProfile,
     }));
+    if (currentUser) {
+      const nextUser = {
+        ...currentUser,
+        name: updatedProfile.name,
+        title: updatedProfile.title,
+        bio: updatedProfile.bio,
+        timezone: updatedProfile.timezone,
+        statusMessage: updatedProfile.statusMessage,
+        statusEmoji: updatedProfile.statusEmoji,
+        avatarColor: updatedProfile.color || currentUser.avatarColor,
+        initials: updatedProfile.initials || currentUser.initials,
+        defaultAssignToSelf: Boolean(updatedProfile.defaultAssignToSelf),
+      };
+      setCurrentUser(nextUser);
+      setStoredUser(nextUser);
+    }
+    if (isActiveOrgUser) {
+      updateRemoteUserProfile(updatedProfile);
+    }
     handleNotify(`Profile updated for ${updatedProfile.name}`);
   }
 
@@ -1168,6 +1442,17 @@ export default function App() {
     }
     return [];
   }, [workspace.members, currentUser]);
+
+  const defaultAssigneeId = useMemo(
+    () =>
+      resolveDefaultTaskAssigneeId({
+        currentUser,
+        userProfile: workspace.userProfile,
+        userName: workspace.userName,
+        members: orgMembers,
+      }),
+    [currentUser, workspace.userProfile, workspace.userName, orgMembers]
+  );
 
   // 1. Loading Splash
   if (authChecking) {
@@ -1247,25 +1532,46 @@ export default function App() {
     );
   }
 
+  const resolvedActiveTool =
+    route.screen === 'project-hub'
+      ? 'hub'
+      : route.screen === 'cards' || route.screen === 'list'
+      ? 'todos'
+      : route.screen === 'checklist'
+      ? 'checklist'
+      : route.screen === 'docs' || route.screen === 'doc-detail' || route.screen === 'doc-edit'
+      ? 'docs'
+      : route.screen === 'schedule'
+      ? 'schedule'
+      : null;
+
   return (
     <AppShell
       workspace={workspace}
       activeNav={route.nav}
+      activeProject={resolvedActiveTool ? activeProject : null}
+      activeTool={resolvedActiveTool}
+      activeListId={route.screen === 'list' ? route.listId : null}
       currentUser={currentUser}
       onSelectNav={handleSelectNav}
+      onSelectTool={(tool) => activeProject && handleOpenProject(activeProject.id, tool)}
       onJumpToProject={handleOpenProject}
       onJumpToList={handleOpenList}
+      onReorderLists={handleReorderLists}
       onOpenTrash={() => setTrashOpen(true)}
       onOpenProfile={(tab = 'profile') => setProfileModalState({ isOpen: true, tab })}
       onLogout={handleLogout}
-      narrow={route.screen === 'list'}
     >
       {route.screen === 'dashboard' && (
         <ProjectsDashboard
           workspace={workspace}
           members={orgMembers}
+          currentUser={currentUser}
           onOpenProject={handleOpenProject}
           onOpenLaunchChecklist={handleOpenLaunchChecklist}
+          onCreateHq={handleCreateHq}
+          onUpdateHq={handleUpdateHq}
+          onDeleteHq={handleDeleteHq}
           onCreateProject={handleCreateProject}
           onUpdateProject={handleUpdateProject}
           onDeleteProject={handleDeleteProject}
@@ -1275,8 +1581,36 @@ export default function App() {
         />
       )}
 
+      {route.screen === 'my-tasks' && (
+        <MyTasksSection
+          workspace={workspace}
+          members={orgMembers}
+          currentUser={currentUser}
+          defaultAssigneeId={defaultAssigneeId}
+          onBackHome={() => handleSelectNav('home')}
+          onOpenProject={handleOpenProject}
+          onToggleTodo={handleToggleTodo}
+          onAddTodo={handleAddTodo}
+          onUpdateTask={handleUpdateTask}
+          onOpenTaskDetail={handleOpenTaskDetail}
+        />
+      )}
+
       {route.screen === 'routines' && (
         <MonthlyRoutineChecklist onNavigate={(path) => handleSelectNav(path || 'home')} />
+      )}
+
+      {route.screen === 'global-schedule' && (
+        <ProjectScheduleView
+          projects={workspace.projects}
+          globalEvents={workspace.globalScheduleEvents || []}
+          members={orgMembers}
+          onAddEvent={handleAddScheduleEvent}
+          onUpdateEvent={handleUpdateScheduleEvent}
+          onDeleteEvent={handleDeleteScheduleEvent}
+          onOpenTaskDetail={handleOpenTaskDetail}
+          onOpenProject={(pid) => handleOpenProject(pid, 'schedule')}
+        />
       )}
 
       {route.screen === 'project-hub' && activeProject && (
@@ -1286,7 +1620,36 @@ export default function App() {
           onBackHome={() => handleSelectNav('home')}
           onSelectTool={(tool) => handleOpenProject(activeProject.id, tool)}
           onOpenList={(listId) => handleOpenList(activeProject.id, listId)}
+          onOpenChecklist={(checklistId) => handleOpenProject(activeProject.id, 'checklist', checklistId)}
         />
+      )}
+
+      {route.screen === 'checklist' && activeProject && (
+        <>
+          <ProjectToolBar
+            project={activeProject}
+            activeTool="checklist"
+            onBackHome={() => handleSelectNav('home')}
+            onSelectTool={(tool) => handleOpenProject(activeProject.id, tool)}
+          />
+          <ProjectChecklistView
+            project={activeProject}
+            checklistId={route.checklistId}
+            templates={workspace.checklistTemplates || []}
+            onSelectChecklist={(nextChecklistId) =>
+              navigate({
+                screen: 'checklist',
+                projectId: activeProject.id,
+                checklistId: nextChecklistId,
+                listId: null,
+                nav: 'home',
+              })
+            }
+            onUpdateProjectChecklists={handleUpdateProjectChecklists}
+            onUpdateChecklistTemplates={handleUpdateChecklistTemplates}
+            onNotify={handleNotify}
+          />
+        </>
       )}
 
       {route.screen === 'cards' && activeProject && (
@@ -1300,6 +1663,7 @@ export default function App() {
           <TodosCardsView
             project={activeProject}
             members={orgMembers}
+            defaultAssigneeId={defaultAssigneeId}
             onBackHome={() => handleOpenProject(activeProject.id, 'hub')}
             onOpenList={(listId) => handleOpenList(activeProject.id, listId)}
             onToggleTodo={handleToggleTodo}
@@ -1313,6 +1677,7 @@ export default function App() {
             onCreateList={handleCreateList}
             onUpdateList={handleUpdateList}
             onDeleteList={handleDeleteList}
+            onReorderLists={handleReorderLists}
             onOpenTaskDetail={handleOpenTaskDetail}
           />
         </>
@@ -1394,8 +1759,12 @@ export default function App() {
             project={activeProject}
             list={activeList}
             members={orgMembers}
+            defaultAssigneeId={defaultAssigneeId}
             onBackHome={() => handleSelectNav('home')}
             onBackToCards={() => handleOpenProject(activeProject.id, 'todos')}
+            onOpenList={(listId) => handleOpenList(activeProject.id, listId)}
+            onReorderLists={handleReorderLists}
+            onCreateList={handleCreateList}
             onToggleTodo={handleToggleTodo}
             onToggleSubtask={handleToggleSubtask}
             onAddTodo={handleAddTodo}
@@ -1441,6 +1810,7 @@ export default function App() {
         listId={selectedTaskRef?.listId}
         task={selectedTask}
         members={orgMembers}
+        defaultAssigneeId={defaultAssigneeId}
         lists={
           (workspace.projects.find((p) => p.id === selectedTaskRef?.projectId)?.lists || [])
         }
@@ -1467,6 +1837,7 @@ export default function App() {
         isOpen={profileModalState.isOpen}
         initialTab={profileModalState.tab}
         workspace={workspace}
+        members={orgMembers}
         onClose={() => setProfileModalState((s) => ({ ...s, isOpen: false }))}
         onUpdateProfile={handleUpdateProfile}
         onSwitchUser={handleSwitchUser}
