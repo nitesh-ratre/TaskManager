@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkBoard â€” Home &amp; Projects</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#ffdad6",
+            "on-secondary-fixed": "#002114",
+            "on-tertiary-fixed": "#360f00",
+            "secondary-fixed": "#85f8c4",
+            "surface-container-low": "#f4f4f3",
+            "on-primary-fixed": "#00174b",
+            "background": "#f9f9f8",
+            "primary-container": "#2563eb",
+            "surface-variant": "#e2e2e2",
+            "tertiary-container": "#bc4800",
+            "tertiary-fixed": "#ffdbcd",
+            "primary-fixed": "#dbe1ff",
+            "tertiary": "#943700",
+            "secondary": "#006c4a",
+            "on-tertiary-container": "#ffede6",
+            "outline-variant": "#c3c6d7",
+            "surface-container-high": "#e8e8e7",
+            "surface-container-lowest": "#ffffff",
+            "surface": "#f9f9f8",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#7d2d00",
+            "on-error": "#ffffff",
+            "secondary-container": "#82f5c1",
+            "on-primary": "#ffffff",
+            "on-surface-variant": "#434655",
+            "inverse-primary": "#b4c5ff",
+            "on-background": "#1a1c1c",
+            "on-surface": "#1a1c1c",
+            "on-primary-fixed-variant": "#003ea8",
+            "secondary-fixed-dim": "#68dba9",
+            "surface-bright": "#f9f9f8",
+            "on-primary-container": "#eeefff",
+            "tertiary-fixed-dim": "#ffb596",
+            "on-secondary-fixed-variant": "#005137",
+            "surface-dim": "#dadad9",
+            "surface-tint": "#0053db",
+            "on-tertiary": "#ffffff",
+            "on-secondary-container": "#00714e",
+            "on-secondary": "#ffffff",
+            "on-error-container": "#93000a",
+            "primary": "#004ac6",
+            "surface-container-highest": "#e2e2e2",
+            "primary-fixed-dim": "#b4c5ff",
+            "inverse-surface": "#2f3130",
+            "surface-container": "#eeeeed",
+            "outline": "#737686",
+            "inverse-on-surface": "#f1f1f0"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Space Mono"],
+            "headline-lg-mobile": ["DM Sans"],
+            "label-md": ["Space Mono"],
+            "body-sm": ["DM Sans"],
+            "title-lg": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "headline-lg": ["DM Sans"],
+            "label-sm": ["Space Mono"],
+            "body-lg": ["DM Sans"],
+            "headline-md": ["DM Sans"],
+            "headline-sm": ["DM Sans"],
+            "title-sm": ["DM Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "400" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<header class="sticky top-0 z-30 docked full-width bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex justify-between items-center w-full px-8 h-14">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-primary-container focus-visible:outline-offset-2 transition-colors duration-150 rounded-lg px-1 py-0.5" href="#">
+<span class="w-6 h-6 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm">W</span>
+<span class="text-title-lg font-title-lg text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">WorkBoard</span>
+</a>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-md font-body-md">
+<span class="text-outline-variant">/</span>
+<a class="text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded-lg focus-visible:outline-2 focus-visible:outline-primary-container focus-visible:outline-offset-2 transition-colors duration-150" href="#">Acme Studio</a>
+<span class="text-outline-variant">/</span>
+<a aria-current="page" class="text-primary dark:text-inverse-primary font-semibold px-2 py-1 rounded-lg focus-visible:outline-2 focus-visible:outline-primary-container focus-visible:outline-offset-2 transition-colors duration-150" href="#">Home &amp; Projects</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative w-64">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input aria-label="Search projects, tasks" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-9 pr-12 py-1.5 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary-container focus:ring-2 focus:ring-primary-container focus:outline-none transition-colors duration-150" placeholder="Search projects, tasks..." type="search"/>
+<kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low border border-outline-variant rounded px-1.5 py-0.5">/</kbd>
+</div>
+<button class="flex items-center gap-2 rounded-full p-0.5 border border-outline-variant hover:border-primary-container focus-visible:outline-2 focus-visible:outline-primary-container focus-visible:outline-offset-2 transition-colors duration-150" title="Nitesh" type="button">
+<img alt="Nitesh profile avatar" class="w-8 h-8 rounded-full object-cover" data-alt="A clean editorial portrait of Nitesh, a South Asian male product executive in his early thirties wearing a minimalist charcoal crewneck sweater against a warm stone studio backdrop, soft diffused natural daylight, crisp Swiss editorial photography style, muted neutral palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuDs_9xQA2dz2aObkXmdWpQ3fReU-z-BTlworjiYaEmX_iZswfe_VZp0ccYcJ9VIt-Psv3wFKR9S9TQVrjd9RfC-Gi_yFFnaiTGoo_vK-bnUR_qnP9_6GhX6eI9lTKeSGV3DPCxFJHKdlEl0N5gOyhA1Izz8biSss8kzoOS2ZDOI6NbK2NZFsWVf5BRuLTeiiuVyuuB6u-u8e5CWZGdCYRmfU8O-dxXI2LNAChnBjqBKB93uUI1CEAO6Iwtna9cA"/>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col lg:flex-row w-full">
+<section class="w-full lg:w-[65%] bg-surface-container-lowest border-b lg:border-b-0 lg:border-r border-outline-variant px-8 py-6 flex flex-col gap-8">
+<div class="border border-outline-variant rounded-xl bg-surface-container-lowest overflow-hidden">
+<div class="bg-surface-container-low border-b border-outline-variant px-4 py-2 flex items-center justify-between gap-4">
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-tertiary">NOTICE</span>
+<span class="text-on-surface-variant">Q3 Infrastructure freeze begins Friday 18:00 UTC</span>
+</div>
+<a class="font-label-sm text-label-sm text-primary hover:underline whitespace-nowrap" href="#">Read brief</a>
+</div>
+<div class="p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface font-title-lg text-title-lg">AS</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Acme Studio HQ</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Company-wide operations, announcements, and shared workspace</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container border border-outline-variant rounded-lg px-2.5 py-1">ACTIVE</span>
+</div>
+<div class="pt-3 border-t border-outline-variant flex flex-wrap items-center gap-2">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-body-sm font-body-sm text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">forum</span>
+<span>Campfire</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-body-sm font-body-sm text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">article</span>
+<span>Message Board</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-body-sm font-body-sm text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span>
+<span>Schedule</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-body-sm font-body-sm text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">folder_open</span>
+<span>Docs &amp; Files</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-body-sm font-body-sm text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">chat_bubble_outline</span>
+<span>Chat</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-body-sm font-body-sm text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">fact_check</span>
+<span>Check-ins</span>
+</a>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-6">
+<div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-6">
+<h2 class="font-headline-md text-headline-md text-on-surface">Teams &amp; Projects</h2>
+<div class="inline-flex items-center bg-surface-container-low border border-outline-variant rounded-lg p-0.5" role="tablist">
+<button class="tab-btn px-3 py-1 rounded-lg bg-surface-container-lowest text-on-surface font-title-sm text-title-sm border border-outline-variant transition-colors duration-150" data-tab="pinned" type="button">Pinned</button>
+<button class="tab-btn px-3 py-1 rounded-lg text-on-surface-variant font-title-sm text-title-sm border border-transparent hover:text-on-surface transition-colors duration-150" data-tab="active" type="button">Active</button>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="inline-flex items-center bg-surface-container-low border border-outline-variant rounded-lg p-0.5">
+<button aria-label="List view" class="view-btn p-1.5 rounded-lg bg-surface-container-lowest text-primary border border-outline-variant transition-colors duration-150" data-view="list" type="button">
+<span class="material-symbols-outlined text-[18px]">view_list</span>
+</button>
+<button aria-label="Grid view" class="view-btn p-1.5 rounded-lg text-on-surface-variant border border-transparent hover:text-on-surface transition-colors duration-150" data-view="grid" type="button">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+</button>
+</div>
+<button class="inline-flex items-center gap-1.5 bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm px-3.5 py-2 rounded-lg focus-visible:outline-2 focus-visible:outline-primary-container focus-visible:outline-offset-2 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>New Project</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-8" id="projects-container">
+<div class="project-group" data-group="pinned">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant">PINNED PRIORITY</span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">02 PROJECTS</span>
+</div>
+<div class="project-list flex flex-col border border-outline-variant rounded-xl overflow-hidden divide-y divide-outline-variant bg-surface-container-lowest">
+<div class="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 pl-5 hover:bg-surface-container-low transition-colors duration-150">
+<span class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container"></span>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<div class="flex items-center gap-2.5">
+<h3 class="font-title-lg text-title-lg text-on-surface truncate">Q4 Design System Overhaul</h3>
+<span class="font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed-variant rounded-lg px-2 py-0.5">CORE</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Token architecture, accessibility audit, and Swiss editorial component library</p>
+<div class="flex items-center gap-4 pt-1 font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">To-dos</a>
+<a class="hover:text-primary transition-colors" href="#">Docs</a>
+<a class="hover:text-primary transition-colors" href="#">Schedule</a>
+</div>
+</div>
+<div class="flex items-center gap-6 shrink-0">
+<div class="flex flex-col items-end gap-1">
+<svg aria-label="Hill chart progress" fill="none" height="28" viewbox="0 0 96 28" width="96">
+<line stroke="#c3c6d7" stroke-width="1" x1="0" x2="96" y1="26" y2="26"></line>
+<line stroke="#c3c6d7" stroke-dasharray="2 2" stroke-width="1" x1="48" x2="48" y1="2" y2="26"></line>
+<path d="M 2 26 C 24 26, 30 4, 48 4 C 66 4, 72 26, 94 26" fill="none" stroke="#737686" stroke-width="1.5"></path>
+<circle cx="68" cy="14" fill="#2563eb" r="3.5" stroke="#ffffff" stroke-width="1.5"></circle>
+</svg>
+<span class="font-label-sm text-label-sm text-on-surface-variant">EXECUTION</span>
+</div>
+<div class="text-right min-w-[56px]">
+<div class="font-label-lg text-label-lg font-bold text-on-surface tabular-nums">14/18</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">TASKS</div>
+</div>
+</div>
+</div>
+<div class="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 pl-5 hover:bg-surface-container-low transition-colors duration-150">
+<span class="absolute left-0 top-0 bottom-0 w-1 bg-secondary"></span>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<div class="flex items-center gap-2.5">
+<h3 class="font-title-lg text-title-lg text-on-surface truncate">Enterprise API v3 Migration</h3>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container rounded-lg px-2 py-0.5">ON TRACK</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Zero-downtime GraphQL gateway rollout and partner webhook deprecations</p>
+<div class="flex items-center gap-4 pt-1 font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">To-dos</a>
+<a class="hover:text-primary transition-colors" href="#">Docs</a>
+<a class="hover:text-primary transition-colors" href="#">Schedule</a>
+</div>
+</div>
+<div class="flex items-center gap-6 shrink-0">
+<div class="flex flex-col items-end gap-1">
+<svg aria-label="Hill chart progress" fill="none" height="28" viewbox="0 0 96 28" width="96">
+<line stroke="#c3c6d7" stroke-width="1" x1="0" x2="96" y1="26" y2="26"></line>
+<line stroke="#c3c6d7" stroke-dasharray="2 2" stroke-width="1" x1="48" x2="48" y1="2" y2="26"></line>
+<path d="M 2 26 C 24 26, 30 4, 48 4 C 66 4, 72 26, 94 26" fill="none" stroke="#737686" stroke-width="1.5"></path>
+<circle cx="78" cy="21" fill="#006c4a" r="3.5" stroke="#ffffff" stroke-width="1.5"></circle>
+</svg>
+<span class="font-label-sm text-label-sm text-secondary">FINALIZING</span>
+</div>
+<div class="text-right min-w-[56px]">
+<div class="font-label-lg text-label-lg font-bold text-on-surface tabular-nums">31/38</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">TASKS</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="project-group" data-group="active">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant">ALL ACTIVE PROJECTS</span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">02 PROJECTS</span>
+</div>
+<div class="project-list flex flex-col border border-outline-variant rounded-xl overflow-hidden divide-y divide-outline-variant bg-surface-container-lowest">
+<div class="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 pl-5 hover:bg-surface-container-low transition-colors duration-150">
+<span class="absolute left-0 top-0 bottom-0 w-1 bg-tertiary"></span>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<div class="flex items-center gap-2.5">
+<h3 class="font-title-lg text-title-lg text-on-surface truncate">Mobile Onboarding &amp; Activation</h3>
+<span class="font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed-variant rounded-lg px-2 py-0.5">REVIEW</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Streamlined 3-step workspace setup and biometric passkey enrollment</p>
+<div class="flex items-center gap-4 pt-1 font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">To-dos</a>
+<a class="hover:text-primary transition-colors" href="#">Docs</a>
+<a class="hover:text-primary transition-colors" href="#">Schedule</a>
+</div>
+</div>
+<div class="flex items-center gap-6 shrink-0">
+<div class="flex flex-col items-end gap-1">
+<svg aria-label="Hill chart progress" fill="none" height="28" viewbox="0 0 96 28" width="96">
+<line stroke="#c3c6d7" stroke-width="1" x1="0" x2="96" y1="26" y2="26"></line>
+<line stroke="#c3c6d7" stroke-dasharray="2 2" stroke-width="1" x1="48" x2="48" y1="2" y2="26"></line>
+<path d="M 2 26 C 24 26, 30 4, 48 4 C 66 4, 72 26, 94 26" fill="none" stroke="#737686" stroke-width="1.5"></path>
+<circle cx="48" cy="4" fill="#943700" r="3.5" stroke="#ffffff" stroke-width="1.5"></circle>
+</svg>
+<span class="font-label-sm text-label-sm text-tertiary">PEAK SCOPE</span>
+</div>
+<div class="text-right min-w-[56px]">
+<div class="font-label-lg text-label-lg font-bold text-on-surface tabular-nums">12/20</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">TASKS</div>
+</div>
+</div>
+</div>
+<div class="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 pl-5 hover:bg-surface-container-low transition-colors duration-150">
+<span class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container"></span>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<div class="flex items-center gap-2.5">
+<h3 class="font-title-lg text-title-lg text-on-surface truncate">Annual Security &amp; SOC2 Audit</h3>
+<span class="font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant border border-outline-variant rounded-lg px-2 py-0.5">OPS</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Evidence collection, vendor risk reviews, and access control attestation</p>
+<div class="flex items-center gap-4 pt-1 font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">To-dos</a>
+<a class="hover:text-primary transition-colors" href="#">Docs</a>
+<a class="hover:text-primary transition-colors" href="#">Schedule</a>
+</div>
+</div>
+<div class="flex items-center gap-6 shrink-0">
+<div class="flex flex-col items-end gap-1">
+<svg aria-label="Hill chart progress" fill="none" height="28" viewbox="0 0 96 28" width="96">
+<line stroke="#c3c6d7" stroke-width="1" x1="0" x2="96" y1="26" y2="26"></line>
+<line stroke="#c3c6d7" stroke-dasharray="2 2" stroke-width="1" x1="48" x2="48" y1="2" y2="26"></line>
+<path d="M 2 26 C 24 26, 30 4, 48 4 C 66 4, 72 26, 94 26" fill="none" stroke="#737686" stroke-width="1.5"></path>
+<circle cx="32" cy="12" fill="#2563eb" r="3.5" stroke="#ffffff" stroke-width="1.5"></circle>
+</svg>
+<span class="font-label-sm text-label-sm text-on-surface-variant">DISCOVERY</span>
+</div>
+<div class="text-right min-w-[56px]">
+<div class="font-label-lg text-label-lg font-bold text-on-surface tabular-nums">9/15</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">TASKS</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<aside class="w-full lg:w-[35%] bg-surface-container-low px-6 py-6 flex flex-col gap-6 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto">
+<div class="pb-4 border-b border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant">DAILY BRIEFING</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">Monday, Dec 7 â€¢ Good morning, Nitesh</h2>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h3 class="font-title-sm text-title-sm text-on-surface">My Tasks (Today &amp; Yesterday)</h3>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums" id="task-counter">1/4</span>
+</div>
+<ul class="divide-y divide-outline-variant" id="briefing-tasks">
+<li class="py-2.5 flex items-start gap-3">
+<input class="task-checkbox mt-0.5 w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container" id="task-1" type="checkbox"/>
+<label class="flex-1 cursor-pointer" for="task-1">
+<span class="block font-body-sm text-body-sm text-on-surface">Sign off on typography &amp; spacing tokens</span>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-primary bg-primary-fixed px-1.5 py-0.5 rounded">Q4 DESIGN SYSTEM</span>
+</label>
+</li>
+<li class="py-2.5 flex items-start gap-3">
+<input checked="" class="task-checkbox mt-0.5 w-4 h-4 rounded border-outline-variant text-secondary focus:ring-secondary" id="task-2" type="checkbox"/>
+<label class="flex-1 cursor-pointer" for="task-2">
+<span class="block font-body-sm text-body-sm text-on-surface-variant line-through">Approve partner webhook deprecation notice</span>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-on-secondary-container bg-secondary-container px-1.5 py-0.5 rounded">API V3 MIGRATION</span>
+</label>
+</li>
+<li class="py-2.5 flex items-start gap-3">
+<input class="task-checkbox mt-0.5 w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container" id="task-3" type="checkbox"/>
+<label class="flex-1 cursor-pointer" for="task-3">
+<span class="block font-body-sm text-body-sm text-on-surface">Review biometric passkey fallback copy</span>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-on-tertiary-fixed-variant bg-tertiary-fixed px-1.5 py-0.5 rounded">MOBILE ONBOARDING</span>
+</label>
+</li>
+<li class="py-2.5 flex items-start gap-3">
+<input class="task-checkbox mt-0.5 w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container" id="task-4" type="checkbox"/>
+<label class="flex-1 cursor-pointer" for="task-4">
+<span class="block font-body-sm text-body-sm text-on-surface">Upload Q4 vendor access attestation CSV</span>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low border border-outline-variant px-1.5 py-0.5 rounded">SOC2 AUDIT</span>
+</label>
+</li>
+</ul>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h3 class="font-title-sm text-title-sm text-on-surface">Upcoming Schedule</h3>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">CALENDAR</a>
+</div>
+<div class="flex flex-col divide-y divide-outline-variant">
+<div class="py-2.5 flex items-baseline gap-3">
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums w-14 shrink-0">09:30</span>
+<div class="flex-1 min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface font-medium truncate">Design Systems Weekly Sync</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Studio Room B â€¢ 4 attendees</p>
+</div>
+</div>
+<div class="py-2.5 flex items-baseline gap-3">
+<span class="font-label-md text-label-md text-primary tabular-nums w-14 shrink-0">11:15</span>
+<div class="flex-1 min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface font-medium truncate">API v3 Freeze Readiness Review</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Video Call â€¢ Engineering Leads</p>
+</div>
+</div>
+<div class="py-2.5 flex items-baseline gap-3">
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums w-14 shrink-0">14:00</span>
+<div class="flex-1 min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface font-medium truncate">1:1 with Elena (Product Ops)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Briefing &amp; Q4 Roadmap</p>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+<h3 class="font-title-sm text-title-sm text-on-surface">Jump Directly to Work</h3>
+<div class="grid grid-cols-2 gap-2.5">
+<button class="flex items-center justify-center gap-2 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant text-on-surface font-title-sm text-title-sm py-2 px-3 rounded-lg focus-visible:outline-2 focus-visible:outline-primary-container focus-visible:outline-offset-2 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">checklist</span>
+<span>Launch Checklist</span>
+</button>
+<button class="flex items-center justify-center gap-2 bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant text-on-surface font-title-sm text-title-sm py-2 px-3 rounded-lg focus-visible:outline-2 focus-visible:outline-primary-container focus-visible:outline-offset-2 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">autorenew</span>
+<span>Routines</span>
+</button>
+</div>
+</div>
+</aside>
+</main>
+<script>
+    document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        const label = checkbox.nextElementSibling.querySelector('span:first-child');
+        if (checkbox.checked) {
+          label.classList.add('line-through', 'text-on-surface-variant');
+          label.classList.remove('text-on-surface');
+        } else {
+          label.classList.remove('line-through', 'text-on-surface-variant');
+          label.classList.add('text-on-surface');
+        }
+        const total = document.querySelectorAll('.task-checkbox').length;
+        const checked = document.querySelectorAll('.task-checkbox:checked').length;
+        document.getElementById('task-counter').textContent = `${checked}/${total}`;
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'border-outline-variant');
+          b.classList.add('text-on-surface-variant', 'border-transparent');
+        });
+        btn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'border-outline-variant');
+        btn.classList.remove('text-on-surface-variant', 'border-transparent');
+      });
+    });
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(b => {
+          b.classList.remove('bg-surface-container-lowest', 'text-primary', 'border-outline-variant');
+          b.classList.add('text-on-surface-variant', 'border-transparent');
+        });
+        btn.classList.add('bg-surface-container-lowest', 'text-primary', 'border-outline-variant');
+        btn.classList.remove('text-on-surface-variant', 'border-transparent');
+      });
+    });
+  </script>
+</body></html>

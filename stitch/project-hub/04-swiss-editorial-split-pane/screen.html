@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkBoard — Reasoning &amp; Aptitude</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "swiss-bg": "#F4F4F3",
+            "swiss-surface": "#FFFFFF",
+            "swiss-ink": "#111111",
+            "swiss-muted": "#52525B",
+            "swiss-line": "#D4D4D8",
+            "swiss-blue": "#0055FF",
+          },
+          fontFamily: {
+            sans: ["Inter", "Helvetica Neue", "Arial", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-swiss-bg text-swiss-ink font-sans antialiased selection:bg-swiss-blue selection:text-white">
+<div class="min-h-screen flex flex-col">
+<!-- Minimalist Top Utility Bar -->
+<header class="sticky top-0 z-30 h-14 bg-swiss-surface border-b border-swiss-line px-6 lg:px-10 flex items-center justify-between">
+<div class="flex items-center gap-2 text-xs font-medium tracking-wide">
+<a class="font-bold uppercase tracking-widest text-swiss-ink hover:text-swiss-blue transition-colors" href="#/home">WorkBoard</a>
+<span class="text-swiss-line">/</span>
+<a class="text-swiss-muted hover:text-swiss-ink transition-colors" href="#/projects">All Projects</a>
+<span class="text-swiss-line">/</span>
+<span class="text-swiss-ink font-semibold">Reasoning &amp; Aptitude</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-3 px-3 py-1.5 border border-swiss-line bg-swiss-bg hover:border-swiss-ink transition-colors text-xs text-swiss-muted" type="button">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined" style="font-size: 15px;">search</span>
+<span>Search</span>
+</span>
+<kbd class="px-1.5 py-0.5 bg-swiss-surface border border-swiss-line text-[10px] font-semibold uppercase tracking-wider text-swiss-ink">Ctrl+K</kbd>
+</button>
+</div>
+</header>
+<!-- 12-Column Split-Pane Layout -->
+<div class="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 border-x border-swiss-line bg-swiss-surface">
+<!-- Sticky Left Project Dossier Column (4 columns) -->
+<aside class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-swiss-line bg-swiss-bg/50 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto flex flex-col justify-between">
+<div class="p-6 lg:p-8 flex flex-col gap-8">
+<!-- Project Identity & Status -->
+<div class="flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="inline-flex items-center gap-2 px-2.5 py-1 border border-swiss-line bg-swiss-surface">
+<span class="w-2 h-2 bg-swiss-blue"></span>
+<span class="text-[11px] font-semibold uppercase tracking-widest text-swiss-ink">In Progress</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex -space-x-1.5">
+<span class="w-6 h-6 bg-swiss-ink text-white border border-swiss-surface flex items-center justify-center text-[10px] font-semibold">NR</span>
+<span class="w-6 h-6 bg-swiss-line text-swiss-ink border border-swiss-surface flex items-center justify-center text-[10px] font-semibold">AL</span>
+<span class="w-6 h-6 bg-swiss-blue text-white border border-swiss-surface flex items-center justify-center text-[10px] font-semibold">LM</span>
+</div>
+<span class="text-[11px] font-medium uppercase tracking-wider text-swiss-muted">3 members</span>
+</div>
+</div>
+<h1 class="text-3xl font-bold tracking-tight text-swiss-ink leading-tight">
+              Reasoning &amp; Aptitude
+            </h1>
+<p class="text-sm text-swiss-muted leading-relaxed">
+              Calm, focused project workspace for syllabus mastery, daily drills, study docs, and exam milestones.
+            </p>
+</div>
+<!-- Overall Mastery Ring + Key Metrics -->
+<div class="pt-6 border-t border-swiss-line flex flex-col gap-6">
+<div class="flex items-center gap-5">
+<!-- Clean Mastery Ring (54%) -->
+<div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+<svg aria-hidden="true" class="w-20 h-20 -rotate-90" viewbox="0 0 80 80">
+<circle cx="40" cy="40" fill="none" r="34" stroke="#D4D4D8" stroke-width="5"></circle>
+<circle cx="40" cy="40" fill="none" r="34" stroke="#0055FF" stroke-dasharray="213.6" stroke-dashoffset="98.26" stroke-linecap="butt" stroke-width="5"></circle>
+</svg>
+<span class="absolute text-base font-bold tabular-nums text-swiss-ink">54%</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[11px] font-semibold uppercase tracking-widest text-swiss-muted">Syllabus Mastery</span>
+<span class="text-2xl font-bold tabular-nums text-swiss-ink mt-0.5">15 / 28 pts</span>
+<span class="text-xs text-swiss-blue font-medium mt-0.5">Active just now</span>
+</div>
+</div>
+<!-- Key Metrics Grid -->
+<div class="grid grid-cols-3 border border-swiss-line bg-swiss-surface divide-x divide-swiss-line">
+<div class="p-3 flex flex-col gap-1">
+<span class="text-[10px] font-semibold uppercase tracking-widest text-swiss-muted">Daily To-dos</span>
+<span class="text-lg font-bold tabular-nums text-swiss-ink">43%</span>
+<span class="text-[11px] text-swiss-muted tabular-nums">3/7 done</span>
+</div>
+<div class="p-3 flex flex-col gap-1">
+<span class="text-[10px] font-semibold uppercase tracking-widest text-swiss-muted">Ref. Docs</span>
+<span class="text-lg font-bold tabular-nums text-swiss-ink">4</span>
+<span class="text-[11px] text-swiss-muted">3 files · 1 dir</span>
+</div>
+<div class="p-3 flex flex-col gap-1">
+<span class="text-[10px] font-semibold uppercase tracking-widest text-swiss-muted">Upcoming</span>
+<span class="text-lg font-bold tabular-nums text-swiss-ink">2</span>
+<span class="text-[11px] text-swiss-muted">Next: Dec 12</span>
+</div>
+</div>
+</div>
+<!-- Vertical Quick Tool Links -->
+<nav aria-label="Project Tool Navigation" class="pt-6 border-t border-swiss-line flex flex-col">
+<span class="text-[11px] font-semibold uppercase tracking-widest text-swiss-muted mb-3">Briefing Modules</span>
+<a class="flex items-center justify-between py-2.5 px-3 bg-swiss-ink text-white text-sm font-medium border border-swiss-ink" href="#/projects/project-1796789101790">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined" style="font-size: 16px;">dashboard</span>
+<span>Overview</span>
+</span>
+<span class="text-[11px] uppercase tracking-wider opacity-80">Active</span>
+</a>
+<a class="flex items-center justify-between py-2.5 px-3 bg-swiss-surface hover:bg-swiss-bg text-swiss-ink text-sm font-medium border-x border-b border-swiss-line transition-colors" href="#/projects/project-1796789101790/todos">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-swiss-muted" style="font-size: 16px;">list_alt</span>
+<span>To-dos</span>
+</span>
+<span class="text-xs font-semibold tabular-nums text-swiss-muted">3/7</span>
+</a>
+<a class="flex items-center justify-between py-2.5 px-3 bg-swiss-surface hover:bg-swiss-bg text-swiss-ink text-sm font-medium border-x border-b border-swiss-line transition-colors" href="#/projects/project-1796789101790/checklist">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-swiss-muted" style="font-size: 16px;">fact_check</span>
+<span>Checklist</span>
+</span>
+<span class="text-xs font-semibold tabular-nums text-swiss-muted">15/28 pts</span>
+</a>
+<a class="flex items-center justify-between py-2.5 px-3 bg-swiss-surface hover:bg-swiss-bg text-swiss-ink text-sm font-medium border-x border-b border-swiss-line transition-colors" href="#/projects/project-1796789101790/docs">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-swiss-muted" style="font-size: 16px;">folder</span>
+<span>Docs &amp; Files</span>
+</span>
+<span class="text-xs font-semibold tabular-nums text-swiss-muted">4</span>
+</a>
+<a class="flex items-center justify-between py-2.5 px-3 bg-swiss-surface hover:bg-swiss-bg text-swiss-ink text-sm font-medium border-x border-b border-swiss-line transition-colors" href="#/projects/project-1796789101790/schedule">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-swiss-muted" style="font-size: 16px;">event</span>
+<span>Schedule</span>
+</span>
+<span class="text-xs font-semibold tabular-nums text-swiss-muted">2</span>
+</a>
+</nav>
+</div>
+</aside>
+<!-- Right-Hand Column (8 columns): Single-Column Stacked Feed -->
+<main class="lg:col-span-8 flex flex-col divide-y divide-swiss-line">
+<!-- Module 1: To-dos -->
+<section class="p-6 lg:p-10 flex flex-col gap-6">
+<div class="flex items-baseline justify-between">
+<div class="flex items-center gap-3">
+<span class="text-[11px] font-bold uppercase tracking-widest text-swiss-blue tabular-nums">01</span>
+<h2 class="text-xl font-bold tracking-tight text-swiss-ink">To-dos</h2>
+</div>
+<span class="text-xs font-semibold uppercase tracking-wider text-swiss-muted tabular-nums">3 of 7 completed · 43%</span>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-1.5 bg-swiss-bg border border-swiss-line overflow-hidden">
+<div class="h-full bg-swiss-blue" style="width: 43%;"></div>
+</div>
+<!-- Task List -->
+<ul class="divide-y divide-swiss-line border-t border-b border-swiss-line">
+<li class="py-3.5 flex items-center justify-between gap-4">
+<label class="flex items-center gap-3 cursor-pointer">
+<input class="w-4 h-4 border-swiss-ink text-swiss-blue focus:ring-swiss-blue rounded-none" type="checkbox"/>
+<span class="text-sm font-medium text-swiss-ink">Solve 20 Seating Arrangement puzzles</span>
+</label>
+<span class="px-2 py-0.5 bg-swiss-blue text-white text-[10px] font-bold uppercase tracking-widest shrink-0">Today</span>
+</li>
+<li class="py-3.5 flex items-center justify-between gap-4">
+<label class="flex items-center gap-3 cursor-pointer">
+<input class="w-4 h-4 border-swiss-ink text-swiss-blue focus:ring-swiss-blue rounded-none" type="checkbox"/>
+<span class="text-sm font-medium text-swiss-ink">Watch Syllogism edge-case lecture</span>
+</label>
+<span class="px-2 py-0.5 border border-swiss-line bg-swiss-bg text-swiss-muted text-[10px] font-bold uppercase tracking-widest shrink-0">Tomorrow</span>
+</li>
+<li class="py-3.5 flex items-center justify-between gap-4">
+<label class="flex items-center gap-3 cursor-pointer">
+<input class="w-4 h-4 border-swiss-ink text-swiss-blue focus:ring-swiss-blue rounded-none" type="checkbox"/>
+<span class="text-sm font-medium text-swiss-ink">Review mock #4 mistakes</span>
+</label>
+</li>
+</ul>
+<div class="flex justify-end">
+<a class="text-xs font-bold uppercase tracking-widest text-swiss-blue hover:text-swiss-ink transition-colors" href="#/projects/project-1796789101790/todos">
+              Open To-dos →
+            </a>
+</div>
+</section>
+<!-- Module 2: Checklist -->
+<section class="p-6 lg:p-10 flex flex-col gap-6">
+<div class="flex items-baseline justify-between">
+<div class="flex items-center gap-3">
+<span class="text-[11px] font-bold uppercase tracking-widest text-swiss-blue tabular-nums">02</span>
+<h2 class="text-xl font-bold tracking-tight text-swiss-ink">Checklist</h2>
+</div>
+<span class="text-xs font-semibold uppercase tracking-wider text-swiss-muted tabular-nums">15 / 28 pts completed (54%)</span>
+</div>
+<!-- 3-State Progress Bar -->
+<div class="w-full h-1.5 bg-swiss-bg border border-swiss-line overflow-hidden flex">
+<div class="h-full bg-swiss-blue" style="width: 54%;"></div>
+<div class="h-full bg-swiss-ink" style="width: 18%;"></div>
+</div>
+<ul class="divide-y divide-swiss-line border-t border-b border-swiss-line">
+<li class="py-3.5 flex items-center justify-between">
+<span class="text-sm font-medium text-swiss-ink">Syllabus Points</span>
+<span class="text-xs font-semibold text-swiss-muted tabular-nums">15/28 pts · 54%</span>
+</li>
+<li class="py-3.5 flex items-center justify-between">
+<span class="text-sm font-medium text-swiss-ink">Mock Test Revision</span>
+<span class="text-xs font-semibold text-swiss-muted tabular-nums">4/10 pts · 40%</span>
+</li>
+<li class="py-3.5 flex items-center justify-between">
+<span class="text-sm font-medium text-swiss-ink">Formula &amp; Trick Gate</span>
+<span class="text-xs font-bold text-swiss-blue tabular-nums">6/6 pts · 100%</span>
+</li>
+</ul>
+<div class="flex justify-end">
+<a class="text-xs font-bold uppercase tracking-widest text-swiss-blue hover:text-swiss-ink transition-colors" href="#/projects/project-1796789101790/checklist">
+              Open Checklist →
+            </a>
+</div>
+</section>
+<!-- Module 3: Docs & Files -->
+<section class="p-6 lg:p-10 flex flex-col gap-6">
+<div class="flex items-baseline justify-between">
+<div class="flex items-center gap-3">
+<span class="text-[11px] font-bold uppercase tracking-widest text-swiss-blue tabular-nums">03</span>
+<h2 class="text-xl font-bold tracking-tight text-swiss-ink">Docs &amp; Files</h2>
+</div>
+<span class="text-xs font-semibold uppercase tracking-wider text-swiss-muted">3 files · 1 folder</span>
+</div>
+<ul class="divide-y divide-swiss-line border-t border-b border-swiss-line">
+<li class="py-3.5 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-swiss-muted">folder_open</span>
+<span class="text-sm font-medium text-swiss-ink">Previous Year Papers</span>
+</div>
+<span class="text-xs font-semibold text-swiss-muted tabular-nums">6 items</span>
+</li>
+<li class="py-3.5 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-swiss-blue">picture_as_pdf</span>
+<span class="text-sm font-medium text-swiss-ink">Syllogisms_Venn_Notes.pdf</span>
+</div>
+<span class="text-xs font-semibold text-swiss-muted tabular-nums">1.4 MB</span>
+</li>
+<li class="py-3.5 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-swiss-ink">description</span>
+<span class="text-sm font-medium text-swiss-ink">Seating Arrangement Patterns</span>
+</div>
+<span class="text-[11px] font-bold uppercase tracking-widest text-swiss-muted">Doc</span>
+</li>
+<li class="py-3.5 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-swiss-muted">link</span>
+<span class="text-sm font-medium text-swiss-ink">Official Syllabus Blueprint</span>
+</div>
+<span class="text-[11px] font-bold uppercase tracking-widest text-swiss-muted">Link</span>
+</li>
+</ul>
+<div class="flex justify-end">
+<a class="text-xs font-bold uppercase tracking-widest text-swiss-blue hover:text-swiss-ink transition-colors" href="#/projects/project-1796789101790/docs">
+              Open Docs &amp; Files →
+            </a>
+</div>
+</section>
+<!-- Module 4: Schedule -->
+<section class="p-6 lg:p-10 flex flex-col gap-6">
+<div class="flex items-baseline justify-between">
+<div class="flex items-center gap-3">
+<span class="text-[11px] font-bold uppercase tracking-widest text-swiss-blue tabular-nums">04</span>
+<h2 class="text-xl font-bold tracking-tight text-swiss-ink">Schedule</h2>
+</div>
+<span class="text-xs font-semibold uppercase tracking-wider text-swiss-muted">2 upcoming · 2 dated to-dos</span>
+</div>
+<ul class="divide-y divide-swiss-line border-t border-b border-swiss-line">
+<li class="py-3.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<span class="px-2.5 py-1 border border-swiss-line bg-swiss-bg text-[11px] font-bold uppercase tracking-wider text-swiss-ink tabular-nums shrink-0">Dec 12</span>
+<span class="text-sm font-medium text-swiss-ink">Sectional Speed Mock #5</span>
+</div>
+<span class="text-xs font-semibold text-swiss-muted tabular-nums shrink-0">9:00 AM</span>
+</li>
+<li class="py-3.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<span class="px-2.5 py-1 border border-swiss-line bg-swiss-bg text-[11px] font-bold uppercase tracking-wider text-swiss-ink tabular-nums shrink-0">Dec 15</span>
+<span class="text-sm font-medium text-swiss-ink">Full Reasoning Revision Check-in</span>
+</div>
+<span class="text-xs font-semibold text-swiss-muted shrink-0">All day</span>
+</li>
+<li class="py-3.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<span class="px-2.5 py-1 border border-swiss-line bg-swiss-bg text-[11px] font-bold uppercase tracking-wider text-swiss-ink tabular-nums shrink-0">Dec 18</span>
+<span class="text-sm font-medium text-swiss-ink">Timed Puzzle Drill Deadline</span>
+</div>
+</li>
+</ul>
+<div class="flex justify-end">
+<a class="text-xs font-bold uppercase tracking-widest text-swiss-blue hover:text-swiss-ink transition-colors" href="#/projects/project-1796789101790/schedule">
+              Open Schedule →
+            </a>
+</div>
+</section>
+</main>
+</div>
+</div>
+</body></html>

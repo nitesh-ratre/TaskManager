@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkBoard — Reasoning &amp; Aptitude</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed": "#002113",
+            "on-tertiary-fixed-variant": "#77302f",
+            "surface-container-highest": "#e3e2df",
+            "on-primary": "#ffffff",
+            "tertiary-fixed-dim": "#ffb3af",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#faf9f5",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container": "#efeeea",
+            "background": "#faf9f5",
+            "surface-container-high": "#e9e8e4",
+            "surface-dim": "#dbdad6",
+            "on-primary-container": "#90e5b9",
+            "secondary-fixed": "#e6e2d8",
+            "on-secondary-fixed": "#1c1c16",
+            "on-secondary-container": "#64635b",
+            "outline": "#6f7a72",
+            "secondary-fixed-dim": "#cac6bd",
+            "on-secondary-fixed-variant": "#484740",
+            "tertiary-container": "#924442",
+            "primary-fixed": "#9ff4c7",
+            "outline-variant": "#bec9c0",
+            "primary-fixed-dim": "#83d8ac",
+            "surface-container-low": "#f4f4f0",
+            "surface-tint": "#076c49",
+            "on-tertiary-container": "#ffc7c4",
+            "inverse-surface": "#2f312e",
+            "on-error": "#ffffff",
+            "primary": "#004f33",
+            "on-surface": "#1b1c1a",
+            "primary-container": "#006946",
+            "on-primary-fixed-variant": "#005235",
+            "error-container": "#ffdad6",
+            "tertiary": "#742d2c",
+            "on-background": "#1b1c1a",
+            "surface-variant": "#e3e2df",
+            "secondary": "#605e57",
+            "surface": "#faf9f5",
+            "inverse-primary": "#83d8ac",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed": "#3e0408",
+            "on-surface-variant": "#3f4942",
+            "inverse-on-surface": "#f2f1ed",
+            "tertiary-fixed": "#ffdad7",
+            "secondary-container": "#e3dfd5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "margin": "2rem",
+            "space-xl": "2.5rem",
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-md": ["Inter"],
+            "title-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-sm": ["Newsreader"],
+            "display-lg-mobile": ["Newsreader"],
+            "headline-lg-mobile": ["Newsreader"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Newsreader"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Newsreader"],
+            "display-lg": ["Newsreader"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<div class="flex min-h-screen w-full">
+<!-- Persistent Left Navigation Rail (240px) -->
+<aside class="fixed left-0 top-0 h-screen w-60 bg-inverse-surface dark:bg-on-surface border-r border-outline-variant dark:border-outline flex flex-col justify-between px-4 py-6 z-30">
+<div class="flex flex-col gap-6">
+<!-- Brand Header -->
+<div class="flex items-center justify-between px-2">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm font-semibold">W</div>
+<div>
+<div class="text-headline-sm font-headline-sm text-inverse-on-surface dark:text-on-surface leading-tight">WorkBoard</div>
+<div class="text-label-sm font-label-sm text-surface-variant opacity-75">Calm Editorial Studio</div>
+</div>
+</div>
+</div>
+<!-- Global Navigation -->
+<nav aria-label="Global Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#/home">
+<span class="material-symbols-outlined">home</span>
+<span class="font-body-md text-body-md">Home &amp; Projects</span>
+</a>
+<a class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#/tasks">
+<span class="material-symbols-outlined">check_circle</span>
+<span class="font-body-md text-body-md">My Tasks</span>
+</a>
+<a class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#/schedule">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-body-md text-body-md">Schedule</span>
+</a>
+<a class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#/routines">
+<span class="material-symbols-outlined">repeat</span>
+<span class="font-body-md text-body-md">Routines</span>
+</a>
+</nav>
+<!-- Active Project Section -->
+<div class="flex flex-col gap-1.5 pt-4 border-t border-outline/30">
+<div class="px-2.5 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-surface-variant opacity-70 uppercase tracking-wider">Reasoning &amp; Aptitude</span>
+<span class="w-2 h-2 rounded-full bg-inverse-primary"></span>
+</div>
+<nav aria-label="Project Navigation" class="flex flex-col gap-1 mt-1">
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-surface-container/10 text-inverse-primary dark:text-primary font-semibold transition-colors duration-150" href="#/projects/project-1796789101790">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-body-md text-body-md">Overview Hub</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#/projects/project-1796789101790/todos">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">list_alt</span>
+<span class="font-body-md text-body-md">To-dos</span>
+</span>
+<span class="font-label-sm text-label-sm tabular-nums opacity-75">3/7</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#/projects/project-1796789101790/checklist">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">fact_check</span>
+<span class="font-body-md text-body-md">Checklist</span>
+</span>
+<span class="font-label-sm text-label-sm tabular-nums opacity-75">15/28</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#/projects/project-1796789101790/docs">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">folder</span>
+<span class="font-body-md text-body-md">Docs &amp; Files</span>
+</span>
+<span class="font-label-sm text-label-sm tabular-nums opacity-75">4</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#/projects/project-1796789101790/schedule">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">event</span>
+<span class="font-body-md text-body-md">Schedule</span>
+</span>
+<span class="font-label-sm text-label-sm tabular-nums opacity-75">2</span>
+</a>
+</nav>
+</div>
+</div>
+<!-- Workspace Footer -->
+<div class="pt-4 border-t border-outline/30 flex items-center justify-between px-2">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-semibold">NR</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-inverse-on-surface">Acme Studio</span>
+<span class="font-label-sm text-label-sm text-surface-variant opacity-70">3 members</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-surface-variant opacity-70">unfold_more</span>
+</div>
+</aside>
+<!-- Main Workspace Canvas -->
+<div class="flex-1 ml-60 flex flex-col min-h-screen">
+<!-- Top Quiet Breadcrumb & Status Bar -->
+<header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm flex justify-between items-center w-full px-8 h-14">
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-secondary">
+<a class="hover:text-on-surface transition-colors duration-150 flex items-center gap-1" href="#/projects">
+<span>← All Projects</span>
+</a>
+<span class="text-outline-variant">/</span>
+<span class="text-on-surface font-medium">Reasoning &amp; Aptitude</span>
+</div>
+<div class="flex items-center gap-4">
+<!-- Search Trigger -->
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-secondary hover:border-outline transition-colors duration-150 font-label-md text-label-md" type="button">
+<span class="material-symbols-outlined text-secondary" style="font-size: 16px;">search</span>
+<span>Search</span>
+<kbd class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Ctrl+K</kbd>
+</button>
+<!-- Status Pill -->
+<div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container-lowest border border-outline-variant">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-md text-label-md text-on-surface">In Progress</span>
+</div>
+<span class="font-body-sm text-body-sm text-secondary hidden lg:inline">Active just now</span>
+<!-- Member Avatar Stack -->
+<div class="flex items-center gap-2 pl-2 border-l border-outline-variant">
+<div class="flex -space-x-2">
+<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary border-2 border-surface flex items-center justify-center font-label-sm text-label-sm">NR</div>
+<div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-fixed border-2 border-surface flex items-center justify-center font-label-sm text-label-sm">AL</div>
+<div class="w-7 h-7 rounded-full bg-tertiary-fixed text-on-tertiary-fixed border-2 border-surface flex items-center justify-center font-label-sm text-label-sm">LM</div>
+</div>
+<span class="font-label-md text-label-md text-secondary">3 members</span>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-1">
+<button aria-label="Notifications" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button aria-label="Help" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-8 py-6 max-w-7xl w-full mx-auto flex flex-col gap-8">
+<!-- Project Hero Header Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 shadow-sm">
+<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-2 max-w-3xl">
+<div class="flex items-center gap-3">
+<span class="w-1 h-7 rounded-full bg-primary-container"></span>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Reasoning &amp; Aptitude</h1>
+</div>
+<p class="font-body-lg text-body-lg text-secondary pl-4">
+                Calm, focused project workspace for syllabus mastery, daily drills, study docs, and exam milestones.
+              </p>
+</div>
+<!-- Quick Horizontal Tool Switcher Tabs -->
+<div class="flex flex-wrap items-center gap-2 pt-2 border-b border-outline-variant/60 pb-4">
+<button class="px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm transition-colors duration-150" type="button">
+                Overview
+              </button>
+<button class="px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-body-md text-body-md transition-colors duration-150 flex items-center gap-1.5" type="button">
+<span>To-dos</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm tabular-nums">3/7</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-body-md text-body-md transition-colors duration-150 flex items-center gap-1.5" type="button">
+<span>Checklist</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm tabular-nums">15/28 pts</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-body-md text-body-md transition-colors duration-150 flex items-center gap-1.5" type="button">
+<span>Docs &amp; Files</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm tabular-nums">4</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-body-md text-body-md transition-colors duration-150 flex items-center gap-1.5" type="button">
+<span>Schedule</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm tabular-nums">2</span>
+</button>
+</div>
+<!-- Summary KPI Strip -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-1">
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-secondary">Syllabus Mastery</span>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">54%</span>
+<span class="font-body-sm text-body-sm text-primary tabular-nums">15/28 pts</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-secondary">Daily To-dos</span>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">43%</span>
+<span class="font-body-sm text-body-sm text-secondary tabular-nums">3/7 done</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-secondary">Reference Docs</span>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">4</span>
+<span class="font-body-sm text-body-sm text-secondary">3 files · 1 folder</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-secondary">Upcoming Dates</span>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">2</span>
+<span class="font-body-sm text-body-sm text-secondary">Next: Dec 12</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2x2 Bento Grid of Project Tool Cards -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Card 1: To-dos -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-5 hover:border-outline transition-colors duration-150">
+<div class="flex flex-col gap-4">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary">list_alt</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">To-dos</h2>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md">2 lists</span>
+</div>
+<!-- Progress Bar -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-secondary">3 of 7 completed</span>
+<span class="text-on-surface font-medium tabular-nums">43%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 43%;"></div>
+</div>
+</div>
+<!-- Open Task Previews -->
+<ul class="divide-y divide-outline-variant/60">
+<li class="py-2.5 flex items-center justify-between gap-3">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">Solve 20 Seating Arrangement puzzles</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm shrink-0">Today</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-3">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">Watch Syllogism edge-case lecture</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm shrink-0">Tomorrow</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-3">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">Review mock #4 mistakes</span>
+</div>
+</li>
+</ul>
+</div>
+<div class="pt-3 border-t border-outline-variant/60 flex justify-end">
+<a class="font-title-sm text-title-sm text-primary hover:text-primary-container transition-colors duration-150" href="#/projects/project-1796789101790/todos">Open To-dos →</a>
+</div>
+</article>
+<!-- Card 2: Checklist -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-5 hover:border-outline transition-colors duration-150">
+<div class="flex flex-col gap-4">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary">fact_check</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Checklist</h2>
+<p class="font-body-sm text-body-sm text-secondary tabular-nums">15 / 28 pts completed (54%)</p>
+</div>
+</div>
+</div>
+<!-- Segmented 3-state Progress Bar -->
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden flex gap-0.5">
+<div class="h-full bg-primary-container" style="width: 54%;"></div>
+<div class="h-full bg-tertiary-container" style="width: 18%;"></div>
+</div>
+<!-- Board Previews -->
+<ul class="divide-y divide-outline-variant/60">
+<li class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface">Syllabus Points</span>
+<span class="font-label-md text-label-md text-secondary tabular-nums">15/28 pts · 54%</span>
+</li>
+<li class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface">Mock Test Revision</span>
+<span class="font-label-md text-label-md text-secondary tabular-nums">4/10 pts · 40%</span>
+</li>
+<li class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface">Formula &amp; Trick Gate</span>
+<span class="font-label-md text-label-md text-primary font-semibold tabular-nums">6/6 pts · 100%</span>
+</li>
+</ul>
+</div>
+<div class="pt-3 border-t border-outline-variant/60 flex justify-end">
+<a class="font-title-sm text-title-sm text-primary hover:text-primary-container transition-colors duration-150" href="#/projects/project-1796789101790/checklist">Open Checklist →</a>
+</div>
+</article>
+<!-- Card 3: Docs & Files -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-5 hover:border-outline transition-colors duration-150">
+<div class="flex flex-col gap-4">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary">folder</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Docs &amp; Files</h2>
+<p class="font-body-sm text-body-sm text-secondary">3 files · 1 folder</p>
+</div>
+</div>
+</div>
+<ul class="divide-y divide-outline-variant/60">
+<li class="py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary">folder_open</span>
+<span class="font-body-md text-body-md text-on-surface">Previous Year Papers</span>
+</div>
+<span class="font-label-md text-label-md text-secondary tabular-nums">6 items</span>
+</li>
+<li class="py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-tertiary">picture_as_pdf</span>
+<span class="font-body-md text-body-md text-on-surface">Syllogisms_Venn_Notes.pdf</span>
+</div>
+<span class="font-label-md text-label-md text-secondary tabular-nums">1.4 MB</span>
+</li>
+<li class="py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary">description</span>
+<span class="font-body-md text-body-md text-on-surface">Seating Arrangement Patterns</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">Doc</span>
+</li>
+<li class="py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary">link</span>
+<span class="font-body-md text-body-md text-on-surface">Official Syllabus Blueprint</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">Link</span>
+</li>
+</ul>
+</div>
+<div class="pt-3 border-t border-outline-variant/60 flex justify-end">
+<a class="font-title-sm text-title-sm text-primary hover:text-primary-container transition-colors duration-150" href="#/projects/project-1796789101790/docs">Open Docs &amp; Files →</a>
+</div>
+</article>
+<!-- Card 4: Schedule -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-5 hover:border-outline transition-colors duration-150">
+<div class="flex flex-col gap-4">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary">event</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Schedule</h2>
+<p class="font-body-sm text-body-sm text-secondary">2 upcoming · 2 dated to-dos</p>
+</div>
+</div>
+</div>
+<ul class="divide-y divide-outline-variant/60">
+<li class="py-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="px-2.5 py-1 rounded-lg bg-surface-container text-center shrink-0">
+<span class="block font-label-sm text-label-sm text-on-surface-variant tabular-nums">Dec 12</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface">Sectional Speed Mock #5</span>
+</div>
+<span class="font-label-md text-label-md text-secondary tabular-nums shrink-0">9:00 AM</span>
+</li>
+<li class="py-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="px-2.5 py-1 rounded-lg bg-surface-container text-center shrink-0">
+<span class="block font-label-sm text-label-sm text-on-surface-variant tabular-nums">Dec 15</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface">Full Reasoning Revision Check-in</span>
+</div>
+<span class="font-label-md text-label-md text-secondary shrink-0">All day</span>
+</li>
+<li class="py-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="px-2.5 py-1 rounded-lg bg-surface-container text-center shrink-0">
+<span class="block font-label-sm text-label-sm text-on-surface-variant tabular-nums">Dec 18</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface">Timed Puzzle Drill Deadline</span>
+</div>
+</li>
+</ul>
+</div>
+<div class="pt-3 border-t border-outline-variant/60 flex justify-end">
+<a class="font-title-sm text-title-sm text-primary hover:text-primary-container transition-colors duration-150" href="#/projects/project-1796789101790/schedule">Open Schedule →</a>
+</div>
+</article>
+</section>
+</main>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkBoard â€” Home &amp; Projects</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#006946",
+            "inverse-on-surface": "#f2f1ed",
+            "on-tertiary-container": "#ffc7c4",
+            "primary-fixed-dim": "#83d8ac",
+            "surface-bright": "#faf9f5",
+            "surface-variant": "#e3e2df",
+            "surface-dim": "#dbdad6",
+            "surface-container-high": "#e9e8e4",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#e6e2d8",
+            "on-secondary-container": "#64635b",
+            "inverse-primary": "#83d8ac",
+            "surface": "#faf9f5",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#484740",
+            "secondary": "#605e57",
+            "outline-variant": "#bec9c0",
+            "outline": "#6f7a72",
+            "on-tertiary": "#ffffff",
+            "surface-container": "#efeeea",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#77302f",
+            "on-surface-variant": "#3f4942",
+            "primary-fixed": "#9ff4c7",
+            "error-container": "#ffdad6",
+            "on-primary-fixed": "#002113",
+            "secondary-fixed-dim": "#cac6bd",
+            "on-primary-fixed-variant": "#005235",
+            "primary": "#004f33",
+            "background": "#faf9f5",
+            "secondary-container": "#e3dfd5",
+            "tertiary": "#742d2c",
+            "surface-tint": "#076c49",
+            "on-primary-container": "#90e5b9",
+            "on-secondary-fixed": "#1c1c16",
+            "on-background": "#1b1c1a",
+            "tertiary-fixed-dim": "#ffb3af",
+            "surface-container-low": "#f4f4f0",
+            "inverse-surface": "#2f312e",
+            "on-surface": "#1b1c1a",
+            "tertiary-container": "#924442",
+            "on-primary": "#ffffff",
+            "tertiary-fixed": "#ffdad7",
+            "on-error": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#e3e2df",
+            "on-tertiary-fixed": "#3e0408"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem"
+          },
+          "fontFamily": {
+            "display-lg-mobile": ["Newsreader"],
+            "title-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Newsreader"],
+            "title-md": ["Inter"],
+            "headline-lg": ["Newsreader"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Newsreader"],
+            "display-lg": ["Newsreader"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Newsreader"]
+          },
+          "fontSize": {
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "500" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- 1) Top Navigation Bar -->
+<header class="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-sm shadow-[0_1px_3px_rgba(28,27,24,0.03)]">
+<div class="flex justify-between items-center w-full px-8 max-w-7xl mx-auto h-16">
+<!-- Left: Brand + Workspace Switcher + Nav Links -->
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3">
+<a class="flex items-center gap-2.5 group" href="#">
+<span class="w-7 h-7 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+</span>
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">WorkBoard</span>
+</a>
+<span class="text-outline-variant select-none">/</span>
+<button class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-on-surface hover:bg-surface-container transition-colors duration-150 font-title-sm text-title-sm" type="button">
+<span>Acme Studio</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+</button>
+</div>
+<nav aria-label="Main navigation" class="hidden md:flex items-center gap-6">
+<a class="text-on-surface-variant hover:text-on-surface transition-colors duration-150 font-label-md text-label-md py-1" href="#">Workspace</a>
+<a class="text-primary font-semibold border-b-2 border-primary pb-1 font-label-md text-label-md" href="#">Projects</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors duration-150 font-label-md text-label-md py-1" href="#">Teams</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors duration-150 font-label-md text-label-md py-1" href="#">Activity</a>
+</nav>
+</div>
+<!-- Right: Search + Notifications + Avatar -->
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:flex items-center">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+<input class="w-64 pl-9 pr-12 py-1.5 bg-surface-container-lowest border border-outline-variant/80 rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 transition-all" id="global-search" placeholder="Jump or search..." type="text"/>
+<kbd class="absolute right-2.5 px-1.5 py-0.5 text-[10px] font-label-sm bg-surface-container text-on-surface-variant rounded border border-outline-variant/60">âŒ˜K</kbd>
+</div>
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface"></span>
+</button>
+<button class="flex items-center rounded-full focus:outline-none focus:ring-2 focus:ring-primary-container/30" type="button">
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant/80" data-alt="Warm editorial portrait of a thoughtful creative director in a sunlit studio, wearing a tailored olive linen overshirt against a soft cream plaster wall. Natural window light, calm composed expression, subtle film grain, cohesive warm parchment and forest green palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-9yeHts8QN1r4EBD71mSU0kDM_i4rrOVCN46sjQYgfPJcb_IYaVTePvgVSB7HN_uT9GTHB-FWK2A375ItGYx4-5Vr89zINlxi89P5uvTrr1QidsWKdxsJ-2z6ugLnGYDhuG6FroNCNDYLrPDxFtWNGdmkkpwRofGJDjWV2y0Etk-il7WRBn1s8EJA3WQ2c1kJJgQkPFibgIgFBk8jg365flYx_FWubgHFvjskWWqhGKs6LPTioKd6_ik7Zca5YQ"/>
+</button>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-8 py-10 space-y-10">
+<!-- 2) Greeting Header -->
+<section class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+<div class="space-y-2">
+<p class="font-label-md text-label-md text-on-surface-variant tracking-wide">Monday, Dec 7 â€¢ Good morning</p>
+<h1 class="font-display-lg text-display-lg text-on-surface">Welcome back, Nitesh.</h1>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest border border-outline-variant/80 rounded-lg font-title-sm text-title-sm text-on-surface hover:bg-surface-container-low transition-colors shadow-[0_1px_2px_rgba(28,27,24,0.03)]" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container">check_circle</span>
+<span>My Tasks</span>
+<span class="px-1.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">6</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest border border-outline-variant/80 rounded-lg font-title-sm text-title-sm text-on-surface hover:bg-surface-container-low transition-colors shadow-[0_1px_2px_rgba(28,27,24,0.03)]" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">calendar_today</span>
+<span>Schedule</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest border border-outline-variant/80 rounded-lg font-title-sm text-title-sm text-on-surface hover:bg-surface-container-low transition-colors shadow-[0_1px_2px_rgba(28,27,24,0.03)]" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">autorenew</span>
+<span>Routines</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest border border-outline-variant/80 rounded-lg font-title-sm text-title-sm text-on-surface hover:bg-surface-container-low transition-colors shadow-[0_1px_2px_rgba(28,27,24,0.03)]" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">domain</span>
+<span>New HQ</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-container text-on-primary rounded-lg font-title-sm text-title-sm hover:bg-primary transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>New Project</span>
+</button>
+</div>
+</section>
+<!-- 3) Company HQ Banner Card -->
+<section class="bg-surface-container-lowest border border-outline-variant/70 rounded-xl p-6 shadow-[0_2px_8px_rgba(28,27,24,0.04)] space-y-6">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-1.5 max-w-xl">
+<div class="flex items-center gap-3">
+<h2 class="font-headline-md text-headline-md text-on-surface">Acme Studio HQ</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">Company-wide</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Our central print &amp; digital studio hub for studio-wide announcements, shared handbooks, and weekly rituals.
+          </p>
+</div>
+<!-- Latest Announcement Callout -->
+<a class="group flex items-center justify-between gap-4 px-4 py-3 bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 rounded-lg transition-colors lg:min-w-[340px]" href="#">
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Latest Announcement</span>
+<p class="font-title-sm text-title-sm text-on-surface">Q1 Editorial Calendar &amp; Studio Retreat Dates</p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</a>
+</div>
+<!-- 6 HQ Tool Tiles -->
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
+<a class="group flex flex-col items-start gap-2.5 p-3.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" href="#">
+<span class="w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/60 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+</span>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Campfire</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Casual lounge</p>
+</div>
+</a>
+<a class="group flex flex-col items-start gap-2.5 p-3.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" href="#">
+<span class="w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/60 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">campaign</span>
+</span>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Message Board</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">12 updates</p>
+</div>
+</a>
+<a class="group flex flex-col items-start gap-2.5 p-3.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" href="#">
+<span class="w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/60 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">event_note</span>
+</span>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Schedule</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">3 events today</p>
+</div>
+</a>
+<a class="group flex flex-col items-start gap-2.5 p-3.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" href="#">
+<span class="w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/60 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">folder_open</span>
+</span>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Docs &amp; Files</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">48 handbooks</p>
+</div>
+</a>
+<a class="group flex flex-col items-start gap-2.5 p-3.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" href="#">
+<span class="w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/60 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
+</span>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Chat</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">4 active threads</p>
+</div>
+</a>
+<a class="group flex flex-col items-start gap-2.5 p-3.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" href="#">
+<span class="w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/60 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">fact_check</span>
+</span>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Check-ins</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Weekly pulse</p>
+</div>
+</a>
+</div>
+</section>
+<!-- 4) Teams & Projects Section -->
+<section class="space-y-8">
+<!-- Section Header with Grid/List View Toggle -->
+<div class="flex items-center justify-between">
+<div class="flex items-baseline gap-3">
+<h2 class="font-headline-md text-headline-md text-on-surface">Teams &amp; Projects</h2>
+<span class="font-label-md text-label-md text-on-surface-variant">5 active</span>
+</div>
+<div class="inline-flex items-center p-1 bg-surface-container rounded-lg border border-outline-variant/60">
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface shadow-sm font-label-md text-label-md transition-all" id="view-grid-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">grid_view</span>
+<span>Grid</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" id="view-list-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">view_list</span>
+<span>List</span>
+</button>
+</div>
+</div>
+<!-- Pinned Group -->
+<div class="space-y-4">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+<h3 class="font-label-md text-label-md uppercase tracking-wider">Pinned</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="pinned-grid">
+<!-- Pinned Card 1 -->
+<article class="group relative bg-surface-container-lowest border border-outline-variant/70 rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(28,27,24,0.04)] hover:shadow-[0_4px_12px_rgba(28,27,24,0.06)] hover:border-outline transition-all flex flex-col justify-between">
+<!-- Top Transit Color Bar -->
+<div class="h-1 w-full bg-primary-container"></div>
+<div class="p-6 space-y-5">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed/70 text-on-primary-fixed-variant font-label-sm text-label-sm">On Track</span>
+<button aria-label="Pinned" class="text-primary-container" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+</button>
+</div>
+<div class="space-y-1.5">
+<h4 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Autumn Print Monograph</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Editorial layout, paper stock proofs, and press-ready typography for the Q4 print issue.</p>
+</div>
+<!-- Miniature SVG Hill Chart -->
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border border-outline-variant/40 space-y-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Hill Chart</span>
+<span>Figuring it out â†’ Making it happen</span>
+</div>
+<svg aria-hidden="true" class="w-full h-11 overflow-visible" viewbox="0 0 240 48">
+<path d="M 8 44 Q 65 44, 120 10 Q 175 44, 232 44" fill="none" stroke="#bec9c0" stroke-dasharray="3 3" stroke-width="1.5"></path>
+<line stroke="#e3e2df" stroke-width="1" x1="120" x2="120" y1="6" y2="46"></line>
+<circle cx="88" cy="22" fill="#605e57" r="4"></circle>
+<circle cx="156" cy="24" fill="#006946" r="4.5"></circle>
+<circle cx="195" cy="39" fill="#006946" r="4"></circle>
+</svg>
+</div>
+<!-- To-dos Progress Bar -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">To-dos completed</span>
+<span class="text-on-surface font-semibold">18 / 24</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full w-3/4"></div>
+</div>
+</div>
+<!-- Quick Tool Chips -->
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check_box</span> 24 To-dos
+                </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">description</span> 9 Docs
+                </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">event</span> 3 Dates
+                </span>
+</div>
+</div>
+<div class="px-6 py-3.5 bg-surface-container-low/40 border-t border-outline-variant/40 flex items-center justify-between">
+<div class="flex -space-x-2">
+<img alt="Team member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Editorial studio portrait of a female print designer with glasses in a warm cream knit sweater, soft daylight, neutral linen backdrop, calm focused expression, cohesive warm parchment aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDl4z3JmB0FpvXllkUq_D69y2mw6YcADjri8Ao0bUGJ54bbHxqwniH9oxEohOUJn6r6rzzoO813veAICLneIfcdOj458hNlTgrNtAdZKdUheSoDbemfCzWa43fIdd4M8NvqJ4_1eSyyE8tJVXA852KZvb_CH4VgOs9y4uKPFgL4RdSYwqyQ3qXDlSn_D4g_AvsyLv9iVElWvdXQoMKvJ_Y5v1uFe01TfjiFkEX4mqn9ra45Us1UjwPS8XshAIX3CQ"/>
+<img alt="Team member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Editorial portrait of a male typographer in a charcoal button-down shirt inside a sunlit design studio, natural window light, soft neutral background, calm and deliberate mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzkSBYLxUGq2nrLwOD77AtuVX1i3bbQysGc6IA-ecDNZhYYz_O65opMJL55CY7VOvlukZAa--tx6as-6Fe7SY9-XNvWaSUyyz7kRIKmxwS35aj1bOZTX6fXeXxP4Sb8vwBuJDlsj7JMtFm27JW7a-ZeB8x9c_E7s4k4OxU6sTVT7z8yAI-6uFTZWmXzv10MlYSStkcknTt5O73NeeL2mU3CIXRlUf62bksOWp4s4TKqEhEusC43ES4JxKH0FaHZA"/>
+<img alt="Team member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Editorial portrait of a female art director with dark hair in a forest green blazer, warm natural lighting, minimalist plaster wall, composed studio aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_OUM25TqquVeevePYKyDfoMlAgLFptc8rSYl8KGn93KQI8o80ow2kBJKyXzgGHyJFA-kAgeD7hROE9p3jaeSCZPTU9kaxxUvOxZIrU4CscziKUSKSXb__LsSFS7vTTZLnq4A6KOZuroicCcTwPdOKRALzA9-H0vyKF2Ke8tjHbHW99PU6A87_Dy8EP6mVFo0ydYTipKTqOXgoBWJ2lqXwFiXaUBw9IYXf2shiq2RsOSrB6Vk7q_Wm3z2H4RQikA"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active 12m ago</span>
+</div>
+</article>
+<!-- Pinned Card 2 -->
+<article class="group relative bg-surface-container-lowest border border-outline-variant/70 rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(28,27,24,0.04)] hover:shadow-[0_4px_12px_rgba(28,27,24,0.06)] hover:border-outline transition-all flex flex-col justify-between">
+<div class="h-1 w-full bg-tertiary-container"></div>
+<div class="p-6 space-y-5">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/80 text-on-tertiary-fixed-variant font-label-sm text-label-sm">In Progress</span>
+<button aria-label="Pinned" class="text-primary-container" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+</button>
+</div>
+<div class="space-y-1.5">
+<h4 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">WorkBoard Design System v3</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Refining Newsreader &amp; Inter typographic scales, tactile card elevation, and accessible tokens.</p>
+</div>
+<!-- Highlight Quote / Tags -->
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border border-outline-variant/40 space-y-2">
+<p class="font-body-sm text-body-sm italic text-on-surface">
+                  â€œToken audit complete for light parchment surfaces; dark mode contrast pass scheduled Thursday.â€
+                </p>
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Tokens</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Accessibility</span>
+</div>
+</div>
+<!-- To-dos Progress Bar -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">To-dos completed</span>
+<span class="text-on-surface font-semibold">11 / 20</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-container rounded-full w-[55%]"></div>
+</div>
+</div>
+<!-- Quick Tool Chips -->
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check_box</span> 20 To-dos
+                </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">description</span> 14 Docs
+                </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">event</span> 2 Dates
+                </span>
+</div>
+</div>
+<div class="px-6 py-3.5 bg-surface-container-low/40 border-t border-outline-variant/40 flex items-center justify-between">
+<div class="flex -space-x-2">
+<img alt="Team member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Editorial portrait of a male product designer in a soft beige linen shirt, warm natural studio lighting, minimal parchment background, calm thoughtful expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQF6IGJaro_DYvJC9p79y1PqsvJ3du6piv6yarbYrME-zbDjXwHCCx0YZL5IbSpIxventH8aPfAh1RT-Ax0oFA9ULXnbnR-TFiMeLBHse2-gp5UDIyUQ4X0onaSlujALVnUb3KTdo130IiTEQpirU6okqEPntcmM_Zg6hwjJc_Ee8UZr5o9iPGQ0g-cofrNgKZ_cY04HzSodysEA8EW875Gokz8kOOkriuf2z0LvheBohpBsStBMAXiZyi2oYLsA"/>
+<img alt="Team member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Editorial portrait of a female UI engineer wearing minimalist round glasses and a sage green sweater, soft daylight, neutral studio backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAREBedxkeXpeIDfNn4_c-mXb2g6R5oBUBc9uhqOTn9kn7UtcU_g71VLyeGCzD51XzaiVpoeH94vlhSZlQn5V-GwEhwvBnevJk6l_F48-zTZ7JySdhwcwAgGNmfzyrYibwndElq7__wvS7n6d8bpp69Xe2EKKX2_DtV_Dzc8gdVatLJ_zrh5-TrMV4McWsCqxXKS_EKESGAEWQFXA0PZk-cTuEK0M_ygItQLMiDXhHRiNVhN0Do2K9sdUqGgWlBCQ"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active 38m ago</span>
+</div>
+</article>
+</div>
+</div>
+<!-- All Other Projects Group -->
+<div class="space-y-4">
+<h3 class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">All Other Projects</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="other-grid">
+<!-- Project Card 3 -->
+<article class="group bg-surface-container-lowest border border-outline-variant/70 rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(28,27,24,0.04)] hover:shadow-[0_4px_12px_rgba(28,27,24,0.06)] hover:border-outline transition-all flex flex-col justify-between">
+<div class="h-1 w-full bg-secondary"></div>
+<div class="p-6 space-y-4">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">Active</span>
+<button aria-label="Pin project" class="text-on-surface-variant/50 hover:text-on-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px]">push_pin</span>
+</button>
+</div>
+<div class="space-y-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Client Onboarding Playbook</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Standardizing kickoff briefs, milestone check-ins, and studio handoff templates.</p>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">To-dos completed</span>
+<span class="text-on-surface font-semibold">9 / 12</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full w-3/4"></div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check_box</span> 12 To-dos
+                </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">description</span> 6 Docs
+                </span>
+</div>
+</div>
+<div class="px-6 py-3.5 bg-surface-container-low/40 border-t border-outline-variant/40 flex items-center justify-between">
+<div class="flex -space-x-2">
+<img alt="Team member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Editorial portrait of a studio producer in a warm oatmeal cardigan, natural window light, calm neutral background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmxE6w4lv1pxOtzH7XybQ6qbXqiHzsUEir20AM9qqs_iAoZWxrg_J_IPc_u1amOAKTxOou9LWGYYdcza9Zk4kQFMHaTd3zknp_cA6tl8RVswZjEVOb7XVhILuLz1hMTi7EG9_PvSk7----ouL4R40g6f7tlcfJ1NBo0Xy3kiAiw2Yv6hvVwzCzKkhIT_CzyxHwHY-XgOCz3kv3fOeBAjfxEf-KHf22vqRmo5vyT-UvKeoo_mrd3mQygQIwgb3lMg"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active 2h ago</span>
+</div>
+</article>
+<!-- Project Card 4 -->
+<article class="group bg-surface-container-lowest border border-outline-variant/70 rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(28,27,24,0.04)] hover:shadow-[0_4px_12px_rgba(28,27,24,0.06)] hover:border-outline transition-all flex flex-col justify-between">
+<div class="h-1 w-full bg-primary-container"></div>
+<div class="p-6 space-y-4">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed/70 text-on-primary-fixed-variant font-label-sm text-label-sm">On Track</span>
+<button aria-label="Pin project" class="text-on-surface-variant/50 hover:text-on-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px]">push_pin</span>
+</button>
+</div>
+<div class="space-y-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Annual Reader Survey</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Synthesizing 1,400+ subscriber responses into actionable editorial themes for 2025.</p>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">To-dos completed</span>
+<span class="text-on-surface font-semibold">5 / 8</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full w-[62%]"></div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check_box</span> 8 To-dos
+                </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">description</span> 4 Docs
+                </span>
+</div>
+</div>
+<div class="px-6 py-3.5 bg-surface-container-low/40 border-t border-outline-variant/40 flex items-center justify-between">
+<div class="flex -space-x-2">
+<img alt="Team member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Editorial portrait of a female editorial researcher in a crisp white cotton shirt, sunlit studio, warm parchment aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS68iMTxLUQnZSnhEpcAVjyQ5EENkUGiMfSfueRXylsBTrwdb-A9oKYpqfRK23G-vRQlj46YXC4_dgJi7ajiC1SB1Ay1s4AQDgVUHWhvN0u8XjxxPuEIvusMhHN7TZSlOsG91yLWAMqZCqq6pidjprKubhB14uffU1sMMBIGrO3O9SVyjpipcAYoIHVCrsr-80q6sVjDpFfzumCPQoc11HWqDOhYT7xlvTwuqDdq-D0uJ9YRWPNPvsRM94zMqNZw"/>
+<img alt="Team member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Editorial portrait of a male data journalist in a dark olive crewneck, soft daylight, neutral studio wall." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjJe-ql-daR2pPW9_nyKMERkybeYXxdpcuYR_NJvj5ay-KE1sMHkSXwGdoBkgsQTliQ3HxzgiQKg7TzJ4w0pSHcjshOfsl9eN7nCF5rNhsKhmS_Hu3yP9n_NDBIJXroeNODSIS2gfDVWxjS7esOSGihYwZ_ZOJ7oEqWK0SlQzRMaFTNActtCsBsFKG5HTA10XHCozyIcSLpHdQ3T1vSNA8kdEVfjAXJNMsWI1vtD7cqefv2e4Ht95cyqAElGXZsg"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active 5h ago</span>
+</div>
+</article>
+<!-- Project Card 5 -->
+<article class="group bg-surface-container-lowest border border-outline-variant/70 rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(28,27,24,0.04)] hover:shadow-[0_4px_12px_rgba(28,27,24,0.06)] hover:border-outline transition-all flex flex-col justify-between">
+<div class="h-1 w-full bg-outline"></div>
+<div class="p-6 space-y-4">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">Active</span>
+<button aria-label="Pin project" class="text-on-surface-variant/50 hover:text-on-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px]">push_pin</span>
+</button>
+</div>
+<div class="space-y-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Studio Library Archive</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Cataloging physical reference books, zines, and typography specimens in the studio.</p>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">To-dos completed</span>
+<span class="text-on-surface font-semibold">4 / 10</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full w-2/5"></div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check_box</span> 10 To-dos
+                </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">description</span> 11 Docs
+                </span>
+</div>
+</div>
+<div class="px-6 py-3.5 bg-surface-container-low/40 border-t border-outline-variant/40 flex items-center justify-between">
+<div class="flex -space-x-2">
+<img alt="Team member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Editorial portrait of a studio archivist in a tailored brown wool jacket, warm natural light, calm studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9yRhiB2OpOPrqI_CUF3R5jN1KgCxh25VqXXlQe3OwLHCNOLsB8Oj34iRELxK1BR7ZJbNYA9abTnWt5pX2avNZ7pEslhuCr_v_u1Bb7v1QxSX3y6PpKZZOKpH0vBEb56QdTopSM3FL9P97ChHhrmI5HAgPOYOtnrFw63IaiR_HM_Yedz8qRw2O0W9BwWNax-MixFJ_xsAvqv3OuUSuqkPd_Et3Ec34F_JcNM9tslYOQqGdoowbDwnKPAl7ATvxtg"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active 1d ago</span>
+</div>
+</article>
+<!-- Dashed-border "Make a new project" Card -->
+<button class="group min-h-[240px] rounded-xl border-2 border-dashed border-outline-variant hover:border-primary-container bg-surface-container-low/40 hover:bg-surface-container-lowest transition-all flex flex-col items-center justify-center gap-3 p-6 text-center" type="button">
+<span class="w-11 h-11 rounded-full bg-surface-container-lowest border border-outline-variant/80 group-hover:border-primary-container group-hover:text-primary-container flex items-center justify-center text-on-surface-variant transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[22px]">add</span>
+</span>
+<div class="space-y-1">
+<p class="font-headline-sm text-headline-sm text-on-surface">Make a new project</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs">Start from a blank canvas or choose a calm studio template.</p>
+</div>
+</button>
+</div>
+</div>
+</section>
+<!-- 5) Bottom "Jump Directly to Work" Banner -->
+<section class="bg-surface-container-low border border-outline-variant/70 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+<div class="space-y-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Jump Directly to Work</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pick up right where you left off across your recent tasks, briefs, and check-ins.</p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<a class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest border border-outline-variant/80 rounded-lg font-title-sm text-title-sm text-on-surface hover:border-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[17px] text-primary-container">task_alt</span>
+<span>Review print proofs</span>
+</a>
+<a class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest border border-outline-variant/80 rounded-lg font-title-sm text-title-sm text-on-surface hover:border-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[17px] text-primary-container">description</span>
+<span>Q1 Editorial Brief</span>
+</a>
+<a class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest border border-outline-variant/80 rounded-lg font-title-sm text-title-sm text-on-surface hover:border-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[17px] text-primary-container">fact_check</span>
+<span>Friday Check-in</span>
+</a>
+</div>
+</section>
+</main>
+<script>
+    // Keyboard shortcut (Cmd/Ctrl + K) to focus search
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('global-search')?.focus();
+      }
+    });
+
+    // Grid / List view toggle
+    const gridBtn = document.getElementById('view-grid-btn');
+    const listBtn = document.getElementById('view-list-btn');
+    const pinnedGrid = document.getElementById('pinned-grid');
+    const otherGrid = document.getElementById('other-grid');
+
+    function setView(mode) {
+      const isList = mode === 'list';
+      [pinnedGrid, otherGrid].forEach(el => {
+        if (!el) return;
+        el.classList.toggle('md:grid-cols-2', !isList);
+        el.classList.toggle('grid-cols-1', true);
+      });
+      if (isList) {
+        listBtn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        listBtn.classList.remove('text-on-surface-variant');
+        gridBtn.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        gridBtn.classList.add('text-on-surface-variant');
+      } else {
+        gridBtn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        gridBtn.classList.remove('text-on-surface-variant');
+        listBtn.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        listBtn.classList.add('text-on-surface-variant');
+      }
+    }
+
+    gridBtn?.addEventListener('click', () => setView('grid'));
+    listBtn?.addEventListener('click', () => setView('list'));
+  </script>
+</body></html>

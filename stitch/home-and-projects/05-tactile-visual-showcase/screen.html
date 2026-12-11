@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkBoard â€” Home &amp; Projects</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#ddd9d5",
+            "surface-container-high": "#ebe8e3",
+            "on-secondary-fixed-variant": "#0f513c",
+            "on-secondary-container": "#336f59",
+            "error-container": "#ffdad6",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed-variant": "#6e3900",
+            "tertiary": "#8d4b00",
+            "surface-variant": "#e6e2dd",
+            "surface-container-highest": "#e6e2dd",
+            "primary-fixed": "#ffdad2",
+            "primary": "#9d3d26",
+            "secondary-container": "#b1f0d4",
+            "on-secondary": "#ffffff",
+            "surface-tint": "#a04028",
+            "error": "#ba1a1a",
+            "surface": "#fdf9f4",
+            "on-error": "#ffffff",
+            "inverse-primary": "#ffb4a2",
+            "tertiary-fixed": "#ffdcc3",
+            "secondary": "#2d6953",
+            "surface-container": "#f1ede8",
+            "secondary-fixed-dim": "#96d3b8",
+            "on-surface-variant": "#56423d",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#ffb77d",
+            "on-tertiary-container": "#fffbff",
+            "surface-bright": "#fdf9f4",
+            "outline": "#8a726c",
+            "tertiary-container": "#b15f00",
+            "inverse-on-surface": "#f4f0eb",
+            "on-primary-fixed": "#3c0700",
+            "secondary-fixed": "#b1f0d4",
+            "on-primary-fixed-variant": "#802913",
+            "on-primary-container": "#fffbff",
+            "background": "#fdf9f4",
+            "on-secondary-fixed": "#002116",
+            "inverse-surface": "#31302d",
+            "outline-variant": "#ddc0ba",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#1c1c19",
+            "primary-container": "#bd553b",
+            "surface-container-low": "#f7f3ee",
+            "on-tertiary-fixed": "#2f1500",
+            "on-error-container": "#93000a",
+            "on-surface": "#1c1c19",
+            "primary-fixed-dim": "#ffb4a2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "headline-md": ["Fraunces"],
+            "title-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg-mobile": ["Fraunces"],
+            "display-lg": ["Fraunces"],
+            "label-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-sm": ["Fraunces"],
+            "body-md": ["Inter"],
+            "headline-lg-mobile": ["Fraunces"],
+            "title-md": ["Inter"],
+            "headline-lg": ["Fraunces"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tactile-card {
+      box-shadow: 0 4px 16px -2px rgba(31, 29, 26, 0.06), 0 1px 4px rgba(31, 29, 26, 0.04);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tactile-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px -4px rgba(31, 29, 26, 0.09), 0 2px 6px rgba(31, 29, 26, 0.04);
+    }
+    .dock-shadow {
+      box-shadow: 0 12px 32px -4px rgba(31, 29, 26, 0.14), 0 2px 8px rgba(31, 29, 26, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed pb-28">
+<!-- Top Navigation Bar (Shared Component: TopNavBar) -->
+<header class="docked full-width top-0 sticky z-40 bg-surface/90 dark:bg-inverse-surface/90 backdrop-blur-md">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-8 py-3">
+<!-- Left: Brand Logo + Workspace Pill + Nav Links -->
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+</div>
+<a class="font-headline-md text-headline-md font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight" href="#">WorkBoard</a>
+<span class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+            Acme Studio
+          </span>
+</div>
+<nav class="hidden md:flex items-center gap-6">
+<a class="font-label-lg text-label-lg text-primary dark:text-inverse-primary font-semibold border-b-2 border-primary dark:border-inverse-primary pb-1" href="#">Home</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface pb-1 transition-colors duration-200" href="#">Projects</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface pb-1 transition-colors duration-200" href="#">Teams</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface pb-1 transition-colors duration-200" href="#">Studio</a>
+</nav>
+</div>
+<!-- Right: Teammates Online + Search Bar + Trailing Actions + User Menu -->
+<div class="flex items-center gap-4">
+<!-- Teammate Online Avatar Cluster -->
+<div class="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant">
+<div class="flex -space-x-2">
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Warm editorial portrait of a creative studio designer smiling in soft natural daylight, wearing a neutral linen shirt against a sunlit studio background, warm color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAniZHVPceegeedvEVN2mLfJIP-gk9nBe_zktJcdlK5i4_0KPiwRL3hyJ0H1wFlEtN9pmPZpGBDFOn-D3ZKoRu-RSNZR0KbZW9aEG7SNfEDSo-k8-OCVXU9SSvWb-zLwZJrhB7GjZ5HYR7zLfyGeEweoR5t_HI9UQTT_DSt0n1V9LDydYY2jGMl1l8-snCMcYZnCDqj5bp9ZE3c2kUnX5GUzljcgkJhdAOgbZT22KdVK9oo3C8EbPMtfK_RpVoHTA"/>
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Warm editorial portrait of an architectural lead in a bright studio space, wearing tortoiseshell glasses and an earth-toned sweater, soft natural window lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfFH7r-OlLzvtNv8i5HrQ2KkhHZmXJS7N2DcYEnAjg2Oy6XMn0lDU381FP9O8n8BO0iY7UC61T9V0akA7Ii6DGy87EtAHmR55tg3M7smvhNjZeTqpjIXK7uotr9mFlv-Z0qMvvbWfIT6tY9t-QWogUP8jRelXdw4qBf9tvC2AvzvpFYCFo1QRiCDJgIq8GCCs5ds6K8M_WRCxb6YYVXH_bJ6S-VjvJl-P8mInAY8bHcbloVTDeYXRcYIKlQeIC1A"/>
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Warm editorial portrait of a product strategist in a sunlit creative office, wearing a sage green top, natural warm tones and crisp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuALzC08rZ7wQYVrpOZDmEk3vmgCaC5GBlNIo7VQmSoTamaYo4ItPVHhISFdFr_7CzelEid2HVGVOL_Ur85xatMk3_NEfyt7W9I4cwXbA_SYw9SaqFNPmht1JJc6KovHVFoKbQlmz_GizkyfKIqW9Aj43ZLfioGv9FF4wHcGrUsOo1Nar9MSmuIIq7E8aCaWG2QIZR9bEIYIe0mwUZt1xZE1GTSJiMj12peq1bl_SR_z9vZe-fCqWGMxDLIbDQ4ZXA"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">12 teammates online</span>
+</div>
+<!-- Search Bar -->
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-title-md">search</span>
+<input class="w-48 lg:w-60 pl-9 pr-4 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Search projects, docs..." type="text"/>
+</div>
+<!-- Trailing Icon Actions -->
+<button aria-label="Notifications" class="relative p-2 rounded-full text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors duration-200 active:scale-95">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary"></span>
+</button>
+<button aria-label="Team directory" class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors duration-200 active:scale-95">
+<span class="material-symbols-outlined">group</span>
+</button>
+<!-- Trailing Primary Action -->
+<button class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-colors duration-200 active:scale-95">
+<span class="material-symbols-outlined text-title-md">add</span>
+<span>New Project</span>
+</button>
+<!-- User Profile Avatar -->
+<button class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-surface-container-low transition-colors duration-200">
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="Warm editorial headshot of Nitesh, a creative director in a sunlit architectural studio, wearing a tailored charcoal jacket over a crisp white tee, warm natural lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlObrtgCKZS4YYyjQVdVPPGGDi3dMUaPx4OUreYT62v_CLbYNWj6LP9mf3RvmgbVUKz3WBo9ouB2rkWOzEWdWZ-url5sER_PR-2Tn2wop3FxEBb8zzk6ki0Xr-X-hArbOCeI_mQg68VuAk1FHhvjNK4iLiZL7PAlUHR9h7WdCBHUCg8TrZpXIgBsc4i8CsbjzRTcfk4bL0LG3SIBG5jh7OC0QGdJF8hMGwsmAnsjHxVJLIfDy8aukiynqdpvTd0w"/>
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">expand_more</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="max-w-7xl mx-auto px-8 pt-8 space-y-12">
+<!-- 1. Greeting & Company HQ Hero Strip -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+<!-- Greeting Block -->
+<div class="lg:col-span-5 flex flex-col justify-center py-2">
+<div class="inline-flex items-center gap-2 mb-3">
+<span class="px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Tuesday, Oct 24</span>
+<span class="font-label-md text-label-md text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-title-md">wb_sunny</span>
+            Studio open
+          </span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-surface mb-3">Welcome back, Nitesh.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-md">
+          Your studio table is set. 3 pinned projects have fresh updates, and 6 tasks are ready for your review today.
+        </p>
+</div>
+<!-- Acme Studio HQ Announcement Card -->
+<div class="lg:col-span-7 bg-surface-container-lowest rounded-xl border border-outline-variant tactile-card p-6 flex flex-col justify-between relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-primary"></div>
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5 pl-2">
+<div>
+<div class="flex items-center gap-2.5 mb-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">COMPANY HQ</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Updated 24m ago</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Acme Studio HQ</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Q4 Design Critiques kick off Thursday at 10:00 AM in the Sunlit Atrium. Please upload your latest architectural boards before Wednesday evening.
+            </p>
+</div>
+<button class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface hover:bg-surface-container transition-colors">
+<span>Open HQ</span>
+<span class="material-symbols-outlined text-title-md">arrow_forward</span>
+</button>
+</div>
+<!-- Live HQ Tool Pills -->
+<div class="flex flex-wrap items-center gap-2 pl-2 pt-4 border-t border-surface-container">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-primary-fixed/40 border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-primary text-title-md">local_fire_department</span>
+            Campfire
+            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">forum</span>
+            Message Board
+          </a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">folder_open</span>
+            Docs &amp; Files
+          </a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">calendar_today</span>
+            Schedule
+          </a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-secondary text-title-md">check_circle</span>
+            Check-ins
+          </a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">chat_bubble_outline</span>
+            Chat
+          </a>
+</div>
+</div>
+</section>
+<!-- 2. Pinned & Featured Projects (2-Column Visual Showcase) -->
+<section>
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-3">
+<h2 class="font-headline-md text-headline-md text-on-surface">Pinned &amp; Featured Projects</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface-variant">2 active</span>
+</div>
+<a class="font-label-lg text-label-lg text-primary hover:text-primary-container inline-flex items-center gap-1 transition-colors" href="#">
+<span>Manage pins</span>
+<span class="material-symbols-outlined text-title-md">tune</span>
+</a>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Featured Card 1: On Track -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant tactile-card overflow-hidden flex flex-col">
+<!-- 16:9 Cover Photography -->
+<div class="relative aspect-video w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Sunlit architectural studio table with physical material samples, terracotta tiles, warm oak wood swatches, and rolled architectural blueprints bathed in soft morning window light, editorial photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRpk6-1B3-NiECzlJd5lhK_m-kJo4O7cOfjAMDpeMdUVO6WWP_pcM77LSBgfuoLjVRlQPE5oQ-mUJUBQoGpX16eXgkxabyqZysAxeq5r0X5CucmVPH3hGb0ZtvLjl0BnibFSNWbHzRKxKhdYASzHaECL0iDrMYXTUmitrO071NzF2VlzOXVZ7imYL1yV4TvqhOvV1tupQleFfo8YcrycOMMvJG4yYPX__M2SE7b7qt5LXyISiGNCL2TMO6yoAbZQ"/>
+<div class="absolute top-4 left-4 flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-md text-label-md shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                On Track
+              </span>
+</div>
+<div class="absolute top-4 right-4">
+<span class="w-8 h-8 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm border border-outline-variant flex items-center justify-center text-primary shadow-sm" title="Pinned Project">
+<span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+</span>
+</div>
+</div>
+<!-- Card Body -->
+<div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Architecture &amp; Interiors</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Updated 1h ago</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Kyoto Pavilion Materiality</h3>
+<p class="font-body-md text-body-md text-on-surface-variant italic bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-outline-variant/60">
+                "Hill Chart: Timber joinery &amp; facade glazing are downhill. Finalizing courtyard stone samples this Friday." â€” Maya Lin
+              </p>
+</div>
+<!-- Progress Bar -->
+<div class="space-y-2">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">Milestone 3: Material Sign-off</span>
+<span class="text-secondary font-semibold">78%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-secondary w-[78%]"></div>
+</div>
+</div>
+<!-- Action Pills -->
+<div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-surface-container">
+<div class="flex items-center gap-2">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-secondary text-title-md">check_box</span>
+                  To-dos (14)
+                </a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">description</span>
+                  Docs (8)
+                </a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">event</span>
+                  Schedule
+                </a>
+</div>
+<div class="flex -space-x-2">
+<img class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a studio architect in a warm sunlit room, wearing a beige linen shirt, soft natural light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNzyqUvp7ga-KHJLJ2oU2j3Ji-lVetFxsysA70P2F1cFm9I3PTEbY0CR66GCRA6_CCt9XD0MeGOLLrFtQP4cUUCujT1OPAMnG6AyHbUYpMUpks_YAQcmAAzIacngAu5Xgr5_J0X5rVjGnsBlV2kVz_vY5BWXbkt_z9ogPM8QyFeJ5PBYC9DSiPLHwhqqOkTPikEd92Wix6r8PeQ9BFPC3hCcczHNo7rlLbZ1HE77wLIq-14tX6WWgguXCuYChxqg"/>
+<img class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a material researcher in a minimalist gallery space, wearing a terracotta knit sweater, warm editorial lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB16slwIkmWvTG6CDO-fJ4_TOiCtLb_ocHX5mNDX2DjkpLsgVkxmU8sxALTPoRoSz011WMk5ACDS74Yqr0uxq0h9nXNU16tvTtFTaBusdms3bQduDOzkBUjODd3aXMmbn8MAXRvOea1Sq34Rkno_0KpHKmo7A6mUIamSHICcg38CV0QNyVF0a6vgPnuSwNbL7XejnrPTvNxI7MiqtH0yhE8hmiaLniT6maLZ5krnxtfu8yghb2zGzJvCb4LyzXBSQ"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Featured Card 2: In Review -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant tactile-card overflow-hidden flex flex-col">
+<!-- 16:9 Cover Photography -->
+<div class="relative aspect-video w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Editorial flat-lay of a luxury brand identity book, tactile cream paper stock, brass ruler, and warm ochre ink swatches on a sunlit linen desk, high-key natural photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIbNLUfRINiq7jYQIbE625k2khthyWZMoqTYX4h4QwGxYVu7uy9RfaVVQWb7HifrvGW4XQ_HyGUSDxoyJsqWumJTCX4wMT-zG-BEODjnOeoApq9Rms1G0GpGFY3UyjVNlchEj-F-jV_Ah2vwWUoWQjwXDM8AcmwkNkPvotJsUk1_hRzdvDkkqY58YmYewyPXEyQzcg0yXatmqGfNizPBNY9z9wHPeo3WWDTh-56XGE26uhfljzT_bbZQwHm2gnPw"/>
+<div class="absolute top-4 left-4 flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                In Review
+              </span>
+</div>
+<div class="absolute top-4 right-4">
+<span class="w-8 h-8 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm border border-outline-variant flex items-center justify-center text-primary shadow-sm" title="Pinned Project">
+<span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+</span>
+</div>
+</div>
+<!-- Card Body -->
+<div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+<div>
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Brand &amp; Editorial</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Updated 3h ago</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Solstice Autumn Lookbook</h3>
+<p class="font-body-md text-body-md text-on-surface-variant italic bg-surface-container-low px-3.5 py-2.5 rounded-lg border border-outline-variant/60">
+                "Print proofs arrived from Milan. Reviewing paper grain and terracotta foil stamping with the client tomorrow." â€” Julian Vance
+              </p>
+</div>
+<!-- Progress Bar -->
+<div class="space-y-2">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">Milestone 4: Press Proofing</span>
+<span class="text-tertiary font-semibold">92%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-tertiary w-[92%]"></div>
+</div>
+</div>
+<!-- Action Pills -->
+<div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-surface-container">
+<div class="flex items-center gap-2">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-tertiary text-title-md">check_box</span>
+                  To-dos (6)
+                </a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">description</span>
+                  Docs (19)
+                </a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-on-surface-variant text-title-md">event</span>
+                  Schedule
+                </a>
+</div>
+<div class="flex -space-x-2">
+<img class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of an editorial art director in a bright studio, wearing round glasses and a warm olive jacket, natural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTHf9RhgoV4xkwWJtRBPFYoIQeqhwrnvMOP-N8Q3xPV1BhINho9FhP88i47Xusr4rmJLycQejvOgqfbUcf4aDKzw-8AqjoKYfNbRoxEl_CsT62kYbOkAN-XNtrPAZPDRMlvpStu3GqFD70-gWfVPPZD57bFnsY0mSsuxVvEBYegBwUE63hgxq4GRgYG5763tkXBfRzAcJbwGDZEl9Vm76DDdIxsgmbmDFkA2fAEHJ0X6Tnl1trwTlG5vviqnWyQw"/>
+<img class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a print production specialist smiling in a sunlit design workshop, warm neutral tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGNP1N8Q1ADI_PWKRubG5VonKGlnRoZnbpw4m1m0DTaZzulRH9RbC9wnjKO1552aj7CGQsU6AQVXFN4W6mjHxpX7z2sLYsyrDqeH2X9T9n3Cl9iW3m_BeM0AGC09CJDXDKu-ZqebCVuPOXXlrpM23HSJWSz9d6u0ZrQLXIve2FezXsC49lMVz1iLluA6aCIkLWxeD_ayUd1nZjpNhfleq0vX_P9nO7WDrH2TEpAawgq5Hg7akBjuhkT6z-wwRnVg"/>
+<img class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a copywriter in a cozy sunlit studio corner, wearing a cream cardigan, soft editorial lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3F25ABi9OG3BPKXAup-O6zi-6IQX2aJ-Ug4C8RoBD8Ayr1yXW_LeGmNJjo_cccaXDAT8Jb2F4xOcJGr8Fu9o7btfr7ardeaHWXGWE0pJul2h9dBU5gwXQOp3K3rnIHhxzWKQZE7266NIhpG62BrXdZ-83g5srmfLChmxhiXxD5xAL87b_T16RERp-gWHMvNH1uMXXNYOhl_pkPIpajBHGM01E79GOnjMpFTWKnFggJrQap9iYMvp81BM7xl8cAg"/>
+</div>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- 3. All Teams & Projects (3-Column Visual Gallery) -->
+<section>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">All Teams &amp; Projects</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Browse active studio initiatives and team workspaces.</p>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3.5 py-1.5 rounded-full bg-on-surface text-surface font-label-md text-label-md">All (5)</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors">Design</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors">Product</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors">Operations</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Gallery Card 1 -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant tactile-card overflow-hidden flex flex-col">
+<div class="relative h-44 w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Minimalist ceramic tableware collection arranged on a warm travertine plinth in soft afternoon sunlight, warm terracotta and cream tones, editorial product photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaQbma9aVZpc75OyX7I5b4lOI5UsZFujU4p79JJH-vs7hnpeN3NTbz2wNLI8xcg_xf5lSqRwO7qSSLIZv_PwT-gHajeps_9FFII2ud6ZlDOiGgDhc0c0wl_2L2Yo4QgiLxJfoZ14AXqFAxndM_nIrrGT1mVNhSCjrfNPLY3Bc-lB0tPc082jtOpn-MGCpBrvLUN_mWndcCUjMYsN9I7At0AjXZE7V13YyjPkXQ9hgZ0s2fzLPe3kXrm9Ek5mBORw"/>
+<span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">On Track</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Industrial Design</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Terra Ceramic Vessel Series</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 line-clamp-2">Glaze testing and kiln firing schedules for the winter homeware capsule.</p>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-surface-container">
+<span class="font-label-md text-label-md text-on-surface-variant">12 open to-dos</span>
+<div class="flex -space-x-1.5">
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a ceramicist in a sunlit studio, wearing a linen apron, warm natural tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuANjy7jKpHtWaG_6x0i0F5atdLmVvaVT0lUCv2oIj520ANhkE1CrICwqK_JQGqdTXBcv0fm2w_82ChqKaDi0tTlvgLRQnASU5MAOijxQuIvHB9ccsBIa_wp3aDP-v_SzRcRdFHqofjtXsOF_6lwfbqz_qe7C-sCRilpesTQ20ivgyOITbenGeyYJAJhQnFJdIkRw5_iLcLGCSppZUUjcpBK-Uv1VCzCZuSKJ7eKXAEdiINcczLbQBtnmo5Yusq6Hg"/>
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of an industrial designer in a bright workshop, warm editorial lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBcl4d_KhechJIGQjTGcakpuhHByGDID7xQZzk0jfsPbccp56xPwRXkpZuYHo1EVsGotJaZjRTV5N18MkBrAz92Jx0UEJE8u9LoWKJJbI7AAGR619W-RhFe1e86-LpjsutqgSlxdINEYtgEWxlDhq_trpqVgAlb7cVDdrKIz8ZHpddYLXWJh91SbW0zqBdXadJjuUof07XU3bBFIQASMRA51KgBc3Rc8fjyiwaSKyzroSHr4DGoCtUylKbCy2koZg"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Gallery Card 2 -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant tactile-card overflow-hidden flex flex-col">
+<div class="relative h-44 w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Clean modern digital product interface displayed on a sleek tablet resting on a warm oak desk beside a ceramic coffee cup, sunlit studio aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKzAXLW2IsEysV6AiicirGVw75EfgyEpuWFDVnEUBNqojyWbqcLyP0-dEOgB9rMCbcILJOpK8umgsRHrX74tC9fW1L0BXsZ03ygYmkG6XCT2fqaFGgiJPOl5OCMgAthODw-kaPDc25Y8zIJZ6RBn_s3rRDhfG_Kk1DvCcjXq0UZkXwHQbcrYtRO90ZQWXC3818z9O0wXR9wWgVjSwOKRq_pDX61NbYoKtI_42-wVOWOdjMvIlqUL1E9SXk_DwdXw"/>
+<span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">In Review</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Product &amp; Web</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">WorkBoard Mobile 2.4</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 line-clamp-2">Offline check-ins, tactile gesture navigation, and dark linen theme polish.</p>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-surface-container">
+<span class="font-label-md text-label-md text-on-surface-variant">8 open to-dos</span>
+<div class="flex -space-x-1.5">
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a mobile engineer in a sunlit office, wearing a sage sweater, warm natural light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHONGFWM21sPZxHavFC_4MRWiiE1oJrSKiAvvLJ8FcLZ1LEgh8bV3BgJnOfAwBvm6i6eJ4awwI7VKzBqJ0qrV8Ls5NG2VfpyStCtMhmbF9eKXnLVSE2YX4WAAgDSYv5f0X0Z4GL8--4uRxZRz8EOmPtQJrEP4cMkcZRNiPjpm8t5UwTPOXy520Momn3O4LnIa-3n8C31_XteFKxU2AM6FfhZtpTHHy9B78P7NO7o8A4JSaTxqO_FGDtXm2GVBKGw"/>
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a UX designer smiling in a warm minimalist studio, soft daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxoR68lzsabxkFH3QkUa7dgIcxH4fRa6MvqqBZ8NizUTj-L6GFlYvkKBOcHTxYIahy3ZT6yECgdQzpEZlAZxMFadksfPISZdbpvSt7iCMvic1YEWer-yipbZ7L6DglAmAHxrYTISEFzf92pOESQyZEHsgWM0-6SG65fK4lKPbAYsbAbg8-kIjSH3j5f3enpPR6TiojyxCuSEn4txni1MrnoCtQTSwkt2Io7HUocBOC1JpjOx7KEOrgjVfShXrOGw"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Gallery Card 3 -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant tactile-card overflow-hidden flex flex-col">
+<div class="relative h-44 w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Bright architectural studio interior with tall arched windows, indoor olive trees, and a long communal wooden worktable bathed in warm morning light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8DP_gKZyWB7yWk7IAQt1lIzQn83avhYygyvpPC0RCXVbg6-mZcUyKiEvTY2ETG_VEHViCwKJvYjwKeZuF3N8-nAiNECVms73lgZdQuSyuiT811acn36c5U7bXfsPAM_DGbfTRRmuqyhbNrjlRovYedbY9ZKMUIx-dRMw_uLPPv9etan7KBLRXMANmGc5iFrYwZKruZHqe4IEz-MsgPrwL3lyGuYVjH7F0WLkPCFjBVeEgtX6BSIVte0Ktq9w89Q"/>
+<span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">On Track</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Studio Operations</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Lisbon Residency 2025</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 line-clamp-2">Studio lease, artist travel logistics, and seasonal exhibition calendar.</p>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-surface-container">
+<span class="font-label-md text-label-md text-on-surface-variant">19 open to-dos</span>
+<div class="flex -space-x-1.5">
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a studio operations lead in a sunlit courtyard, warm editorial photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAE1X5FCo59NnLSik3Xe2M0j6RPVdIfB-uX3PssMos6FAiSwQD5UdpTVR8quVpaiVkVdu-sSprhx7jbmVK6HMGsSUw2qpuPFGRirCznAMDksdnCrKJN6FUgyVjgU2Z_DjHHWWkHILEKse5PsElLiQ5q69A9AGakrE-wlbn8CPIatQ4ydls4RIKB1LbVraQ2Ut2hsGA23tgmVVjBfvnNHbMd-pShTBNhwEdRWnaTIz3s_evP7jACd8Le0p24KUAGuQ"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Gallery Card 4 -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant tactile-card overflow-hidden flex flex-col">
+<div class="relative h-44 w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Botanical skincare packaging with frosted amber glass bottles and embossed cream paper boxes arranged on warm stone, soft natural studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3MkIZPnQ3pTgmhT8QkPHRmY6xLhltU4HW2OLIHwueptZFuI6o-Ew6GTY2hGG4zy-Qz2TLjmmv4FGLhmZsTjKjMxhKSxuVvjKg10yAbER4V857tRJK9YTSsqQEigCw3BXIgrlH9qxrfBCYmIolfDFUTrloox1IJ-LghuiPCAhXc8i4E_qguXh46lDDskRxLv0mNmi_zVn9heNsn81nIpL6djU75M9Uqy9JO1oTpbF1xX850IZ26E_aM0SEFjuFTQ"/>
+<span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-surface-container-lowest/90 text-on-surface font-label-sm text-label-sm border border-outline-variant">Planning</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Packaging</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Vesper Botanicals Refresh</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 line-clamp-2">Sustainable refillable glass vessels and embossed typographic labels.</p>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-surface-container">
+<span class="font-label-md text-label-md text-on-surface-variant">5 open to-dos</span>
+<div class="flex -space-x-1.5">
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a packaging designer in a bright studio, wearing neutral tones, warm natural light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9Lz4EOMEJAItYCDamfLxqJxejMFdmOlfabn7ZrzFpHuxJzOfDoIHGiLm8ZSI2y3IVROQNTrKRvKjNA0_Zt8LKnspqkBGqI03R44VEL7EBSug7rfEGBgBxL-uSja_ALPmTlli6WWNRfVxVjJKmlMc03ATKoDHotbE3f68WA0-aYboIHrvvAstFh3VNrURa3-GVhUfdR5-ejOiwF57aGI_CeJtttioUn_20CLvgRnyZm4JKL4LuCc5YAbCIYVEuUQ"/>
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of a brand strategist smiling in a sunlit office, warm editorial style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnWxWM_6g9Y9Hf9g7GBKk-6w80xs_TSitcbH4NPB-9VduyBqT4wrwv1lrFNYS2m1iIw58l0vtE1Tg-SFjgPNKub63Hci6MFj3nbcXaewHnC2rmsLmOngkbF9KBlz0ZpiQIu3X40e2-h-0iN_GoDxkO-IfCrQPazhEmYgSy2lBVBRvt0LeHTyx-KrLdeRfKGKCNiUMCjiv6haQ31zZXRM4713hsYviek5khKRsAUPscoK94qE94XdVy9naRj40VPw"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Gallery Card 5 -->
+<article class="bg-surface-container-lowest rounded-xl border border-outline-variant tactile-card overflow-hidden flex flex-col">
+<div class="relative h-44 w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Warmly lit acoustic listening room with mid-century walnut speakers, vinyl records, and a woven wool rug, editorial interior photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUGKYAG1Hjnx1nxfDM-xjNFrJbTPwN8_XlS_qCTLIIeUiWRzTR02sXHi3iygxhOvRdS8a5-oFFHJUh0_2bFpA6FaEXjoAXXpzMoXm8XNz_QHoecmRTsKSSxEmWJMUSyQ4aqVK5wtRw9z6t8J7eB3Y703uhYPrS9HI68UDojVes1fYI5dP4nB04bWqeytKDrclk0gM-uegumhzYKqjS_lp5tmJOlA7kpAZlR3Y-EfFX1kQQGQpOjWaqJOwz5SZaxQ"/>
+<span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">On Track</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Spatial Audio</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Sonos Atelier Pop-up</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 line-clamp-2">Acoustic baffling, walnut millwork, and lighting cues for the SoHo gallery.</p>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-surface-container">
+<span class="font-label-md text-label-md text-on-surface-variant">11 open to-dos</span>
+<div class="flex -space-x-1.5">
+<img class="w-6 h-6 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Portrait of an acoustic architect in a warm wood-paneled studio, soft natural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDin-1NiGgTXTtUAUwWIhGkb4g4K6tLkyHzKHNrDfyXVwRevf2O1ef_Hd5u1JoyGKyBaBYeMAtHKJdr1Z3nie7BhLi24mupunZEMDNu8x5b76C4eGjv-1LpjnaaFeYP8EwQrk3iX-o3TAtqGXJPLMQXJT1SGt5ckktZo2WGsnWaIuXyXVQrHXX2pJ-FJYP41OQZsGbsySb0YW-Q8X47_zGpu-rnpbzexG59--Rc-F9wAb12VOQAltK5yoJUc7WoYA"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Tactile "Create a New Project" Card -->
+<button class="group rounded-xl border-2 border-dashed border-outline-variant hover:border-primary bg-surface-container-low/60 hover:bg-surface-container-lowest transition-all duration-200 p-6 flex flex-col items-center justify-center text-center min-h-[280px] active:scale-[0.99]">
+<div class="w-12 h-12 rounded-full bg-surface-container-lowest border border-outline-variant group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary flex items-center justify-center text-primary mb-4 transition-colors duration-200 shadow-sm">
+<span class="material-symbols-outlined text-headline-md">add</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">Create a New Project</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xs">
+            Start a fresh board with cover imagery, milestones, and team check-ins.
+          </p>
+</button>
+</div>
+</section>
+</main>
+<!-- 5. Floating Bottom Capsule Quick-Dock -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+<nav aria-label="Quick Dock" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant dock-shadow">
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full hover:bg-surface-container-low font-label-lg text-label-lg text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-secondary text-title-md">task_alt</span>
+<span>My Tasks</span>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm">6</span>
+</a>
+<a class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full hover:bg-surface-container-low font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-title-md">calendar_month</span>
+<span>Schedule</span>
+</a>
+<a class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full hover:bg-surface-container-low font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-title-md">repeat</span>
+<span>Routines</span>
+</a>
+<a class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full hover:bg-surface-container-low font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-title-md">domain_add</span>
+<span>New HQ</span>
+</a>
+<div class="w-px h-5 bg-outline-variant mx-1"></div>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors active:scale-95">
+<span class="material-symbols-outlined text-title-md">add</span>
+<span>New Project</span>
+</button>
+</nav>
+</div>
+</body></html>

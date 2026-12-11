@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkBoard â€” My Tasks</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#f7f9fe",
+            "surface-container-high": "#e6e8ed",
+            "primary-container": "#4f46e5",
+            "outline": "#777587",
+            "tertiary-fixed": "#ffddb8",
+            "on-secondary-container": "#00714d",
+            "error": "#ba1a1a",
+            "secondary-container": "#6cf8bb",
+            "on-error-container": "#93000a",
+            "error-container": "#ffdad6",
+            "primary-fixed": "#e2dfff",
+            "surface-tint": "#4d44e3",
+            "inverse-on-surface": "#eff1f6",
+            "on-primary-fixed-variant": "#3323cc",
+            "secondary": "#006c49",
+            "inverse-primary": "#c3c0ff",
+            "on-primary-container": "#dad7ff",
+            "tertiary-fixed-dim": "#ffb95f",
+            "on-secondary": "#ffffff",
+            "tertiary-container": "#885500",
+            "surface-container-low": "#f2f4f9",
+            "secondary-fixed": "#6ffbbe",
+            "on-tertiary-container": "#ffd4a4",
+            "surface-container": "#eceef3",
+            "on-secondary-fixed-variant": "#005236",
+            "on-primary-fixed": "#0f0069",
+            "inverse-surface": "#2d3135",
+            "secondary-fixed-dim": "#4edea3",
+            "primary": "#3525cd",
+            "surface-variant": "#e0e2e7",
+            "primary-fixed-dim": "#c3c0ff",
+            "on-tertiary-fixed-variant": "#653e00",
+            "surface-container-highest": "#e0e2e7",
+            "on-background": "#181c20",
+            "on-tertiary-fixed": "#2a1700",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed": "#002113",
+            "surface-container-lowest": "#ffffff",
+            "tertiary": "#684000",
+            "on-tertiary": "#ffffff",
+            "background": "#f7f9fe",
+            "on-surface": "#181c20",
+            "surface": "#f7f9fe",
+            "on-error": "#ffffff",
+            "on-surface-variant": "#464555",
+            "outline-variant": "#c7c4d8",
+            "surface-dim": "#d8dadf"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.25rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-md": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "display-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .bento-shadow {
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04), 0 1px 2px 0 rgba(15, 23, 42, 0.02);
+    }
+    .bento-shadow-hover:hover {
+      box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body class="bg-surface-container-low text-on-surface min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Floating Pill TopNavBar -->
+<header class="sticky top-4 z-40">
+<nav class="bg-surface-container-lowest/90 dark:bg-inverse-surface/90 backdrop-blur-md rounded-full mx-6 mt-4 border border-outline-variant/40 dark:border-outline/40 shadow-sm">
+<div class="flex items-center justify-between w-full max-w-7xl mx-auto px-6 py-2.5">
+<!-- Brand Logo -->
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed/60 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+</div>
+<span class="text-title-md font-title-md font-bold text-on-surface dark:text-inverse-on-surface tracking-tight">WorkBoard</span>
+</a>
+<!-- Centered Navigation Links -->
+<div class="hidden md:flex items-center gap-7">
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Home &amp; Projects</a>
+<a class="text-label-lg font-label-lg text-primary dark:text-inverse-primary font-semibold border-b-2 border-primary dark:border-inverse-primary pb-1 transition-colors duration-150" href="#">My Tasks</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Schedule</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Routines</a>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[16px]">search</span>
+<span class="text-label-md font-label-md">Search</span>
+<kbd class="px-1.5 py-0.5 text-label-sm font-label-sm bg-surface-container-lowest rounded border border-outline-variant/40 text-outline">âŒ˜K</kbd>
+</button>
+<button class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/40 hover:bg-surface-container transition-colors duration-150 active:scale-95" type="button">
+<img alt="Nitesh" class="w-6 h-6 rounded-full object-cover" data-alt="A clean, modern corporate portrait headshot of a friendly South Asian male product operator in his late twenties, wearing a minimalist dark navy crew neck sweater against a soft, bright alabaster studio background with natural high-key lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCo4voqFaSRPJQd0Ol801YwXJ8cdYefcosv9eEVZcqjoHTrjTcSdFRAw4oQvN2m1BG1UfM9LdEYsnZ0Pw7EC1v1t783enZ0CKXHFyqNrAu2Rg7iYc9ZfvGZV2fG4BNSnVh7TFAcEp19Xi8muVgFPUg8mxhYsPvDs8K083Q5DOwY3pnZb8DPet59hiTmu3MXhTpPPIOI1yQpcZx74DgoN8cdUxaK0gdflT1VGgi8oLJqzx7yJhyLaSnjGJ17NSlsew"/>
+<span class="text-label-md font-label-md text-on-surface">Nitesh</span>
+</button>
+</div>
+</div>
+</nav>
+</header>
+<!-- Main Workspace -->
+<main class="max-w-7xl mx-auto px-6 py-6 space-y-5">
+<!-- Compact Top Header & Filter Bento Card -->
+<section class="bg-surface-container-lowest rounded-[20px] border border-outline-variant/40 p-space-lg bento-shadow space-y-5">
+<!-- Top Row: Breadcrumb, Title, KPIs -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="space-y-1">
+<a class="inline-flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span>Back to Home &amp; Projects</span>
+</a>
+<div class="flex items-center gap-3">
+<h1 class="text-headline-md font-headline-md text-on-surface">My Tasks</h1>
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-label-md font-label-md">6 pending â€¢ 8 total</span>
+</div>
+</div>
+<!-- 3 Compact Inline KPI Pills -->
+<div class="flex flex-wrap items-center gap-2.5">
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-fixed/50 text-on-primary-fixed-variant border border-primary/10">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="text-label-md font-label-md font-semibold">4 Due Today</span>
+</div>
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-tertiary-fixed/60 text-tertiary border border-tertiary/15">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="text-label-md font-label-md font-semibold">2 Due Yesterday</span>
+</div>
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-error-container/60 text-on-error-container border border-error/15">
+<span class="material-symbols-outlined text-[15px]">priority_high</span>
+<span class="text-label-md font-label-md font-semibold">3 High Priority</span>
+</div>
+</div>
+</div>
+<!-- Bottom Row: Filter Bar -->
+<div class="pt-4 border-t border-outline-variant/30 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+<div class="flex flex-wrap items-center gap-2.5 flex-1">
+<!-- Search by project -->
+<div class="relative min-w-[220px] flex-1 max-w-xs">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-bright border border-outline-variant/50 text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container transition-all" placeholder="Search by project..." type="text"/>
+</div>
+<!-- Project Dropdown -->
+<div class="relative">
+<select class="h-10 pl-3.5 pr-9 rounded-lg bg-surface-bright border border-outline-variant/50 text-label-lg font-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container appearance-none cursor-pointer">
+<option>All Projects (3)</option>
+<option>Core Platform v4</option>
+<option>Design System 2.0</option>
+<option>Mobile Checkout Flow</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-outline absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<!-- Date Window Dropdown -->
+<div class="relative">
+<select class="h-10 pl-3.5 pr-9 rounded-lg bg-surface-bright border border-outline-variant/50 text-label-lg font-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container appearance-none cursor-pointer">
+<option>Today &amp; Yesterday</option>
+<option>This Week</option>
+<option>Overdue Only</option>
+<option>All Dates</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-outline absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">calendar_today</span>
+</div>
+</div>
+<!-- Segmented Toggle -->
+<div class="inline-flex items-center p-1 rounded-xl bg-surface-container-low border border-outline-variant/40 self-start xl:self-auto" id="assignee-filter">
+<button class="filter-seg-btn px-3.5 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface shadow-sm text-label-md font-label-md font-semibold transition-all" type="button">Mine (6)</button>
+<button class="filter-seg-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-label-md font-label-md transition-all" type="button">Unassigned (2)</button>
+<button class="filter-seg-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-label-md font-label-md transition-all" type="button">All (8)</button>
+</div>
+</div>
+</section>
+<!-- Asymmetric 2-Column Split-Pane Bento Workspace (62% Left / 38% Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-[62fr_38fr] gap-5 items-start">
+<!-- LEFT PANE: Prioritized Execution Queue -->
+<div class="space-y-4">
+<!-- View Switcher Bar -->
+<div class="flex items-center justify-between px-1">
+<div class="inline-flex items-center p-1 rounded-xl bg-surface-container-lowest border border-outline-variant/40 bento-shadow">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-fixed/60 text-primary text-label-md font-label-md font-semibold" type="button">
+<span class="material-symbols-outlined text-[16px]">folder_open</span>
+<span>Group: By Project</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface text-label-md font-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">flag</span>
+<span>By Priority</span>
+</button>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant">Click any task to inspect</span>
+</div>
+<!-- Project Bento Card 1: Core Platform v4 -->
+<div class="bg-surface-container-lowest rounded-[20px] border border-outline-variant/40 p-space-lg bento-shadow space-y-3">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+<div class="flex items-center gap-2.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<h2 class="text-title-md font-title-md text-on-surface">Core Platform v4</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">3 tasks</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+<div class="space-y-2">
+<!-- Active Selected Task Row -->
+<div class="task-row cursor-pointer flex items-center justify-between gap-3 p-3.5 rounded-xl bg-primary-fixed/40 ring-2 ring-primary-container/50 transition-all" data-task-id="1">
+<div class="flex items-center gap-3 min-w-0">
+<button class="task-check w-[18px] h-[18px] rounded-[5px] border-[1.5px] border-primary bg-surface-container-lowest flex items-center justify-center shrink-0 hover:bg-primary-fixed/50 transition-colors" type="button"></button>
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-semibold text-on-surface truncate">Finalize Q3 API rate limits</p>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant">API Gateway</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-0.5 rounded-full bg-error-container/70 text-on-error-container text-label-sm font-label-sm">High</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed/70 text-on-primary-fixed-variant text-label-sm font-label-sm">Today</span>
+<img alt="Nitesh" class="w-6 h-6 rounded-full object-cover border border-surface-container-lowest" data-alt="Minimalist avatar portrait of a South Asian male software engineer in a crisp light-mode studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaldUP3SK4itwmSR58a-cGkXR0hpSxCDH0xPLPzNWe7S21TtBrrOr4kll0JzdcPfuvlibLIkNpMXpYhATQkocRr18qvRQWCKnuZY9HkdvgeaBg_PeQ5bd9ZLR-jKE8yVSEjyIIgWjBkyZHJj11qshZE-kQsA2G8rW_PkB2Of3JWVTNiBDVMM5VtcSuGvqQ2Rdls0epKAwTJt311b55h2xTiv4cgPH_cv4W1UAs63Im-Dz1AlH0c6FKXIV_JYSOEg"/>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/70 text-tertiary text-label-sm font-label-sm">Pending</span>
+</div>
+</div>
+<!-- Task Row 2 -->
+<div class="task-row cursor-pointer flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-bright hover:bg-surface-container-low border border-outline-variant/30 transition-all" data-task-id="2">
+<div class="flex items-center gap-3 min-w-0">
+<button class="task-check w-[18px] h-[18px] rounded-[5px] border-[1.5px] border-outline bg-surface-container-lowest flex items-center justify-center shrink-0 hover:border-primary transition-colors" type="button"></button>
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface truncate">Audit Redis cache eviction policy</p>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Infrastructure</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/70 text-tertiary text-label-sm font-label-sm">Medium</span>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/50 text-tertiary text-label-sm font-label-sm">Yesterday</span>
+<img alt="Nitesh" class="w-6 h-6 rounded-full object-cover border border-surface-container-lowest" data-alt="Minimalist avatar portrait of a South Asian male software engineer in a crisp light-mode studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfsfg_UqFERdN1Ot94_n3rYF70uaeaggYXwppRh1vZtcVNFnHban2OFK90v8xwoboJ9ef2Vthx1WB-Y18rhHv0X5jSlEYc79_glb7ZtLiyw8u9BB4iW3t4aeXCZEI5UflX7zYnE6dxc-GdxdSISGgsqC-e3I1m2vN7Qn8laYjej0jGLfHZ9t43R1iW62SiCQoybMR3T5Llc_bRsZl65J7Jquc-7xG9ysRbJZmBE_mswuzX43IxGcgpS2_H5r8hVw"/>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/70 text-tertiary text-label-sm font-label-sm">Pending</span>
+</div>
+</div>
+<!-- Task Row 3 (Completed) -->
+<div class="task-row cursor-pointer flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-bright/60 hover:bg-surface-container-low border border-outline-variant/30 transition-all opacity-80" data-task-id="3">
+<div class="flex items-center gap-3 min-w-0">
+<button class="task-check w-[18px] h-[18px] rounded-[5px] bg-primary-container text-on-primary flex items-center justify-center shrink-0" type="button">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</button>
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface-variant line-through truncate">Rotate staging webhook secrets</p>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Security</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Low</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed/50 text-on-primary-fixed-variant text-label-sm font-label-sm">Today</span>
+<img alt="Nitesh" class="w-6 h-6 rounded-full object-cover border border-surface-container-lowest" data-alt="Minimalist avatar portrait of a South Asian male software engineer in a crisp light-mode studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_JlYTx5n8NiqVnBKgKaE28ALlo28DCjgZgPOzqWMach6L5bs1uXfDuQYCSYVehc4xW3fw4G4cDmbTLa-wWGewI_0hdZXZEc5hSVzyfrBjhCR0hxINTcfW9NmC1iyaB1f8Z1aIGWUcMud452nCNt2nXr-oy-HRI8GpTlxTLCB03JENYUlFFjdmfqUnO7TzhmKotqQt4-uqWzFna-SazphgvDuEYzul4VD-F0SUlztk47pm4UHDdNamiIfsKq1PQQ"/>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed/60 text-on-secondary-container text-label-sm font-label-sm">Completed</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Project Bento Card 2: Design System 2.0 -->
+<div class="bg-surface-container-lowest rounded-[20px] border border-outline-variant/40 p-space-lg bento-shadow space-y-3">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+<div class="flex items-center gap-2.5">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<h2 class="text-title-md font-title-md text-on-surface">Design System 2.0</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">3 tasks</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+<div class="space-y-2">
+<!-- Task Row 4 -->
+<div class="task-row cursor-pointer flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-bright hover:bg-surface-container-low border border-outline-variant/30 transition-all" data-task-id="4">
+<div class="flex items-center gap-3 min-w-0">
+<button class="task-check w-[18px] h-[18px] rounded-[5px] border-[1.5px] border-outline bg-surface-container-lowest flex items-center justify-center shrink-0 hover:border-primary transition-colors" type="button"></button>
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface truncate">Publish Bento Card elevation tokens</p>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Foundations</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-0.5 rounded-full bg-error-container/70 text-on-error-container text-label-sm font-label-sm">High</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed/70 text-on-primary-fixed-variant text-label-sm font-label-sm">Today</span>
+<img alt="Nitesh" class="w-6 h-6 rounded-full object-cover border border-surface-container-lowest" data-alt="Minimalist avatar portrait of a South Asian male software engineer in a crisp light-mode studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjUgIzYz0u1-wB6ANo9E6cxMK1wNO3-glDpgx1vLqer3bWCoH6z1CQN7yOJbHcHZZ3G3jcHvSwFytzYp4w_ruMKKmk_S9IoAjFqoZfZ2R5h7xzE2gIuj2ErVTahXuxu2FFMWzp9PbvVUSMtGXR2PlAvATQPOriWguY-XpEorgcUBchBxYqCOFd6T0UQZQxoLUAY9A8AR80VS8YzyP6Nlly36SWYbFGuPwypSDrGJ2dMXC_TIkr6bbvQ6mhhXvfNw"/>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/70 text-tertiary text-label-sm font-label-sm">Pending</span>
+</div>
+</div>
+<!-- Task Row 5 -->
+<div class="task-row cursor-pointer flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-bright hover:bg-surface-container-low border border-outline-variant/30 transition-all" data-task-id="5">
+<div class="flex items-center gap-3 min-w-0">
+<button class="task-check w-[18px] h-[18px] rounded-[5px] border-[1.5px] border-outline bg-surface-container-lowest flex items-center justify-center shrink-0 hover:border-primary transition-colors" type="button"></button>
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface truncate">Review accessible contrast on amber pills</p>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant">QA &amp; Accessibility</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/70 text-tertiary text-label-sm font-label-sm">Medium</span>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/50 text-tertiary text-label-sm font-label-sm">Yesterday</span>
+<img alt="Nitesh" class="w-6 h-6 rounded-full object-cover border border-surface-container-lowest" data-alt="Minimalist avatar portrait of a South Asian male software engineer in a crisp light-mode studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMP4H1QyuuqNJOo1t3iJz-HcsC1YRKkaCEro39y_9LFqOgj0JK6EG7fh-rfI_3HLMi7LPxRMlwcIleFqNS-quImPWmJ_b42SQ5XfqooiYl1sLTHXXbtQi4lEMhSAW3k4aaBDRYadCkM-7E2bI3y_qByC6frvjgihIxtSC1vbktAV-D9CjjgeyNSsyX5WnsOAaNM4bHOBTGzOrG7tYYuDNb1GgTWfrk9CVJ_fuu1nLlo9ilTUlW8jd7mcG82wFRHQ"/>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/70 text-tertiary text-label-sm font-label-sm">Pending</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Project Bento Card 3: Mobile Checkout Flow -->
+<div class="bg-surface-container-lowest rounded-[20px] border border-outline-variant/40 p-space-lg bento-shadow space-y-3">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+<div class="flex items-center gap-2.5">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<h2 class="text-title-md font-title-md text-on-surface">Mobile Checkout Flow</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">2 tasks</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+<div class="space-y-2">
+<!-- Task Row 6 -->
+<div class="task-row cursor-pointer flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-bright hover:bg-surface-container-low border border-outline-variant/30 transition-all" data-task-id="6">
+<div class="flex items-center gap-3 min-w-0">
+<button class="task-check w-[18px] h-[18px] rounded-[5px] border-[1.5px] border-outline bg-surface-container-lowest flex items-center justify-center shrink-0 hover:border-primary transition-colors" type="button"></button>
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface truncate">Verify Apple Pay sheet height on iOS 18</p>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Payments</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-0.5 rounded-full bg-error-container/70 text-on-error-container text-label-sm font-label-sm">High</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed/70 text-on-primary-fixed-variant text-label-sm font-label-sm">Today</span>
+<img alt="Nitesh" class="w-6 h-6 rounded-full object-cover border border-surface-container-lowest" data-alt="Minimalist avatar portrait of a South Asian male software engineer in a crisp light-mode studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBoOBoVZt0shej_zlnKatrmv2ENO1ZqkUa7zrb0_0s4jN6GshzSC76dNDp1We6H12nbI2bRwn_MLTx_qZiWtPuPhvCWM9nNEtrnCTvmK05CIeN6SGSPPnukJcdJeOnXr709DLSahB_xPrUAve1F0SaGgVSUktEreku3z7YX_tXgO5GjWa_Rjt6i3vgwJQBpPHujie4GT4ndyMVYx3WjhMCbwXq7IypheGWJeQExzJfZV0uSXpS_oGYIEnDIvDurmg"/>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed/70 text-tertiary text-label-sm font-label-sm">Pending</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT PANE: Sticky Focus & Triage Inspector Bento Card -->
+<aside class="lg:sticky lg:top-24 bg-surface-container-lowest rounded-[20px] border border-outline-variant/40 p-space-lg bento-shadow space-y-5">
+<!-- Breadcrumb & Quick Actions -->
+<div class="flex items-center justify-between gap-2">
+<div class="inline-flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span id="inspector-breadcrumb">Core Platform v4 / API Gateway</span>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+<!-- Bold Task Title & Status Toggle -->
+<div class="space-y-3.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface" id="inspector-title">Finalize Q3 API rate limits</h2>
+<button class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-secondary text-on-secondary hover:bg-on-secondary-container text-label-lg font-label-lg transition-colors active:scale-[0.99]" id="inspector-complete-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>Mark Completed</span>
+</button>
+</div>
+<!-- 2x2 Metadata Grid -->
+<div class="grid grid-cols-2 gap-3 pt-2 border-t border-outline-variant/30">
+<div class="p-3 rounded-xl bg-surface-bright border border-outline-variant/30 space-y-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Priority</span>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="text-label-lg font-label-lg font-semibold text-on-surface" id="inspector-priority">High</span>
+</div>
+</div>
+<div class="p-3 rounded-xl bg-surface-bright border border-outline-variant/30 space-y-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Due Date</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">event</span>
+<span class="text-label-lg font-label-lg font-semibold text-on-surface" id="inspector-due">Dec 7 â€¢ Today</span>
+</div>
+</div>
+<div class="p-3 rounded-xl bg-surface-bright border border-outline-variant/30 space-y-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Assignee</span>
+<div class="flex items-center gap-2">
+<img alt="Nitesh Ratre" class="w-5 h-5 rounded-full object-cover" data-alt="Minimalist avatar portrait of a South Asian male software engineer in a crisp light-mode studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1PbUGAF03Y3qDfWr-poWEcSu9EasaZYxTyBabRHlpBXto3PnHDI8s4XXjx23dc_DAssIt_HZoFDKIyRIbrdULxPSaEr4DGkGk9Tpw146nQxLqTJMODlvXfoixqvoXiVodgACRUx5Ah3nZTQsgYGO8nAxTmWEm5oyFE4XvS9L_FehkQtVZEYyNcmxc5yqBwdQjs7wrpNkvvJtdHD5qOI7Ag5wvH_2YL1XTJeWU-dDVqDIrFyGejh1mwB8QZQ1K4g"/>
+<span class="text-label-lg font-label-lg font-semibold text-on-surface truncate">Nitesh Ratre</span>
+</div>
+</div>
+<div class="p-3 rounded-xl bg-surface-bright border border-outline-variant/30 space-y-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant block">List</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">list_alt</span>
+<span class="text-label-lg font-label-lg font-semibold text-on-surface truncate" id="inspector-list">API Gateway</span>
+</div>
+</div>
+</div>
+<!-- Sub-tasks Checklist -->
+<div class="space-y-2.5 pt-2 border-t border-outline-variant/30">
+<div class="flex items-center justify-between">
+<span class="text-label-lg font-label-lg font-semibold text-on-surface">Sub-tasks</span>
+<span class="text-label-sm font-label-sm text-on-secondary-container bg-secondary-fixed/50 px-2 py-0.5 rounded-full">2 of 3 done</span>
+</div>
+<div class="space-y-2">
+<label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-surface-bright cursor-pointer transition-colors">
+<input checked="" class="w-4 h-4 rounded text-primary-container border-outline focus:ring-primary-container/20" type="checkbox"/>
+<span class="text-body-sm font-body-sm text-on-surface-variant line-through">Benchmark burst traffic on /v4/tasks</span>
+</label>
+<label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-surface-bright cursor-pointer transition-colors">
+<input checked="" class="w-4 h-4 rounded text-primary-container border-outline focus:ring-primary-container/20" type="checkbox"/>
+<span class="text-body-sm font-body-sm text-on-surface-variant line-through">Align enterprise tier quotas with Billing</span>
+</label>
+<label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-surface-bright cursor-pointer transition-colors">
+<input class="w-4 h-4 rounded text-primary-container border-outline focus:ring-primary-container/20" type="checkbox"/>
+<span class="text-body-sm font-body-sm text-on-surface">Update Kong gateway config &amp; deploy</span>
+</label>
+</div>
+</div>
+<!-- Notes Preview -->
+<div class="space-y-1.5 pt-2 border-t border-outline-variant/30">
+<span class="text-label-lg font-label-lg font-semibold text-on-surface block">Notes</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant bg-surface-bright p-3 rounded-xl border border-outline-variant/30 leading-relaxed">
+            Ensure sliding-window rate limiter headers (`X-RateLimit-Remaining`) are preserved for all public SDK clients before Thursday's release cut.
+          </p>
+</div>
+<!-- Open Full Task Drawer Button -->
+<button class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface text-label-lg font-label-lg font-semibold transition-colors" type="button">
+<span>Open Full Task Drawer</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</aside>
+</div>
+</main>
+<script>
+    const taskData = {
+      "1": {
+        breadcrumb: "Core Platform v4 / API Gateway",
+        title: "Finalize Q3 API rate limits",
+        priority: "High",
+        due: "Dec 7 â€¢ Today",
+        list: "API Gateway"
+      },
+      "2": {
+        breadcrumb: "Core Platform v4 / Infrastructure",
+        title: "Audit Redis cache eviction policy",
+        priority: "Medium",
+        due: "Dec 6 â€¢ Yesterday",
+        list: "Infrastructure"
+      },
+      "3": {
+        breadcrumb: "Core Platform v4 / Security",
+        title: "Rotate staging webhook secrets",
+        priority: "Low",
+        due: "Dec 7 â€¢ Today",
+        list: "Security"
+      },
+      "4": {
+        breadcrumb: "Design System 2.0 / Foundations",
+        title: "Publish Bento Card elevation tokens",
+        priority: "High",
+        due: "Dec 7 â€¢ Today",
+        list: "Foundations"
+      },
+      "5": {
+        breadcrumb: "Design System 2.0 / QA & Accessibility",
+        title: "Review accessible contrast on amber pills",
+        priority: "Medium",
+        due: "Dec 6 â€¢ Yesterday",
+        list: "QA & Accessibility"
+      },
+      "6": {
+        breadcrumb: "Mobile Checkout Flow / Payments",
+        title: "Verify Apple Pay sheet height on iOS 18",
+        priority: "High",
+        due: "Dec 7 â€¢ Today",
+        list: "Payments"
+      }
+    };
+
+    const rows = document.querySelectorAll('.task-row');
+    rows.forEach(row => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('.task-check')) return;
+        rows.forEach(r => {
+          r.classList.remove('bg-primary-fixed/40', 'ring-2', 'ring-primary-container/50');
+          r.classList.add('bg-surface-bright', 'border', 'border-outline-variant/30');
+        });
+        row.classList.remove('bg-surface-bright', 'border', 'border-outline-variant/30');
+        row.classList.add('bg-primary-fixed/40', 'ring-2', 'ring-primary-container/50');
+
+        const id = row.getAttribute('data-task-id');
+        const data = taskData[id];
+        if (data) {
+          document.getElementById('inspector-breadcrumb').textContent = data.breadcrumb;
+          document.getElementById('inspector-title').textContent = data.title;
+          document.getElementById('inspector-priority').textContent = data.priority;
+          document.getElementById('inspector-due').textContent = data.due;
+          document.getElementById('inspector-list').textContent = data.list;
+        }
+      });
+    });
+
+    document.querySelectorAll('.filter-seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-seg-btn').forEach(b => {
+          b.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm', 'font-semibold');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm', 'font-semibold');
+        btn.classList.remove('text-on-surface-variant');
+      });
+    });
+  </script>
+</body></html>

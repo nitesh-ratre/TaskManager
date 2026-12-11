@@ -1,0 +1,58 @@
+{
+  "projectId": "5984468967522609481",
+  "projectUrl": "https://stitch.google.com/projects/5984468967522609481",
+  "section": "Home & Projects",
+  "selectedScreen": {
+    "screenId": "cc73082a4821472e858924b51d472731",
+    "screenResource": "projects/5984468967522609481/screens/cc73082a4821472e858924b51d472731",
+    "title": "WorkBoard — Home & Projects (Variant 5: Multi-HQ Hub)",
+    "localHtml": "stitch/home-and-projects/selected-multi-hq-bento/screen.html"
+  },
+  "designs": [
+    {
+      "index": 1,
+      "style": "Calm Editorial Studio",
+      "screenId": "bdd393512bfb42b5835a858693864f7c",
+      "screenResource": "projects/5984468967522609481/screens/bdd393512bfb42b5835a858693864f7c",
+      "title": "WorkBoard — Home & Projects",
+      "localHtml": "stitch/home-and-projects/01-calm-editorial-studio/screen.html",
+      "localScreenshot": "stitch/home-and-projects/01-calm-editorial-studio/screenshot.png"
+    },
+    {
+      "index": 2,
+      "style": "High-Density Dark Command Center",
+      "screenId": "2c0c5be6a6b34edfa72cc39ae13ffbca",
+      "screenResource": "projects/5984468967522609481/screens/2c0c5be6a6b34edfa72cc39ae13ffbca",
+      "title": "WorkBoard — Home & Projects (Dark Command Center)",
+      "localHtml": "stitch/home-and-projects/02-dark-command-center/screen.html",
+      "localScreenshot": "stitch/home-and-projects/02-dark-command-center/screenshot.png"
+    },
+    {
+      "index": 3,
+      "style": "Modular Bento Workspace Mosaic",
+      "screenId": "5a57cc71c7644102898379f4450fbbfa",
+      "screenResource": "projects/5984468967522609481/screens/5a57cc71c7644102898379f4450fbbfa",
+      "title": "WorkBoard — Home & Projects (Modular Bento)",
+      "localHtml": "stitch/home-and-projects/03-modular-bento-mosaic/screen.html",
+      "localScreenshot": "stitch/home-and-projects/03-modular-bento-mosaic/screenshot.png"
+    },
+    {
+      "index": 4,
+      "style": "Swiss Editorial Split-Pane Briefing",
+      "screenId": "cf167378b4de4496a9a963d1226d7266",
+      "screenResource": "projects/5984468967522609481/screens/cf167378b4de4496a9a963d1226d7266",
+      "title": "WorkBoard — Home & Projects (Swiss Editorial)",
+      "localHtml": "stitch/home-and-projects/04-swiss-editorial-split-pane/screen.html",
+      "localScreenshot": "stitch/home-and-projects/04-swiss-editorial-split-pane/screenshot.png"
+    },
+    {
+      "index": 5,
+      "style": "Tactile Visual Showcase & Cover-First Gallery",
+      "screenId": "61dd4960bf08415fa0a1444800fbe96f",
+      "screenResource": "projects/5984468967522609481/screens/61dd4960bf08415fa0a1444800fbe96f",
+      "title": "WorkBoard — Home & Projects (Tactile Visual Showcase)",
+      "localHtml": "stitch/home-and-projects/05-tactile-visual-showcase/screen.html",
+      "localScreenshot": "stitch/home-and-projects/05-tactile-visual-showcase/screenshot.png"
+    }
+  ]
+}

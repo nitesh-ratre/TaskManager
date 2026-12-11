@@ -1,0 +1,66 @@
+{
+  "projectId": "5984468967522609481",
+  "projectUrl": "https://stitch.google.com/projects/5984468967522609481",
+  "section": "Project Overview Hub (#/projects/project-1796789101790)",
+  "designSystem": "assets/809e5b66c4c840c18ab7c1aba87ba6ae",
+  "designs": [
+    {
+      "index": 1,
+      "style": "Calm Editorial Studio",
+      "screenId": "4dfdc51f484943fbb8cabea882e13d58",
+      "screenResource": "projects/5984468967522609481/screens/4dfdc51f484943fbb8cabea882e13d58",
+      "webUrl": "https://stitch.google.com/projects/5984468967522609481/screens/4dfdc51f484943fbb8cabea882e13d58",
+      "title": "WorkBoard — Project Overview Hub (Reasoning & Aptitude)",
+      "localHtml": "stitch/project-hub/01-calm-editorial-studio/screen.html",
+      "localScreenshot": "stitch/project-hub/01-calm-editorial-studio/screenshot.png"
+    },
+    {
+      "index": 2,
+      "style": "Dark Obsidian Command Center",
+      "screenId": "439e2fac250e4592bb08b0482453cccf",
+      "screenResource": "projects/5984468967522609481/screens/439e2fac250e4592bb08b0482453cccf",
+      "webUrl": "https://stitch.google.com/projects/5984468967522609481/screens/439e2fac250e4592bb08b0482453cccf",
+      "title": "WorkBoard — Reasoning & Aptitude (Dark Obsidian Command Center)",
+      "localHtml": "stitch/project-hub/02-obsidian-command-center/screen.html",
+      "localScreenshot": "stitch/project-hub/02-obsidian-command-center/screenshot.png"
+    },
+    {
+      "index": 3,
+      "style": "Slate-Porcelain Bento Mosaic",
+      "screenId": "74b77963098748548a61606482f426bb",
+      "screenResource": "projects/5984468967522609481/screens/74b77963098748548a61606482f426bb",
+      "webUrl": "https://stitch.google.com/projects/5984468967522609481/screens/74b77963098748548a61606482f426bb",
+      "title": "WorkBoard — Reasoning & Aptitude (Slate-Porcelain Bento Mosaic)",
+      "localHtml": "stitch/project-hub/03-slate-porcelain-bento-mosaic/screen.html",
+      "localScreenshot": "stitch/project-hub/03-slate-porcelain-bento-mosaic/screenshot.png"
+    },
+    {
+      "index": 4,
+      "style": "Swiss Editorial Split-Pane",
+      "screenId": "98fcd9c6b6954b888cdb0a4593ff0a06",
+      "screenResource": "projects/5984468967522609481/screens/98fcd9c6b6954b888cdb0a4593ff0a06",
+      "webUrl": "https://stitch.google.com/projects/5984468967522609481/screens/98fcd9c6b6954b888cdb0a4593ff0a06",
+      "title": "WorkBoard — Reasoning & Aptitude (Swiss Editorial Split-Pane)",
+      "localHtml": "stitch/project-hub/04-swiss-editorial-split-pane/screen.html",
+      "localScreenshot": "stitch/project-hub/04-swiss-editorial-split-pane/screenshot.png"
+    },
+    {
+      "index": 5,
+      "style": "Tactile Warm Linen Studio",
+      "screenId": "4fb8d3bcb3aa4db5b04aef687870f111",
+      "screenResource": "projects/5984468967522609481/screens/4fb8d3bcb3aa4db5b04aef687870f111",
+      "webUrl": "https://stitch.google.com/projects/5984468967522609481/screens/4fb8d3bcb3aa4db5b04aef687870f111",
+      "title": "WorkBoard — Reasoning & Aptitude (Tactile Warm Linen Studio)",
+      "localHtml": "stitch/project-hub/05-warm-linen-studio/screen.html",
+      "localScreenshot": "stitch/project-hub/05-warm-linen-studio/screenshot.png"
+    }
+  ],
+  "selectedScreen": {
+    "screenId": "8862991c8d674c16bbe72cfeb67de9be",
+    "screenResource": "projects/5984468967522609481/screens/8862991c8d674c16bbe72cfeb67de9be",
+    "webUrl": "https://stitch.google.com/projects/5984468967522609481/screens/8862991c8d674c16bbe72cfeb67de9be",
+    "title": "WorkBoard — Reasoning & Aptitude (Compact Interactive)",
+    "localHtml": "stitch/project-hub/selected-compact-interactive/screen.html",
+    "localScreenshot": "stitch/project-hub/selected-compact-interactive/screenshot.png"
+  }
+}

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkBoard — Reasoning &amp; Aptitude</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            obsidian: "#0B0F14",
+            slatecard: "#131922",
+            hairline: "#1F2937",
+            emeraldaccent: "#10B981",
+            amberaccent: "#F59E0B",
+          },
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+            mono: ["JetBrains Mono", "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 17px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-[#0B0F14] text-slate-100 font-sans antialiased selection:bg-[#10B981]/25 selection:text-[#10B981] min-h-screen flex flex-col">
+<!-- Sleek Dark Command-Center Top Bar -->
+<header class="sticky top-0 z-30 bg-[#0B0F14]/90 backdrop-blur-md border-b border-[#1F2937]">
+<div class="max-w-[1440px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
+<!-- Left: Brand + Breadcrumb -->
+<div class="flex items-center gap-4 min-w-0">
+<a class="flex items-center gap-2.5 shrink-0 group" href="#/home">
+<div class="w-7 h-7 rounded-md bg-[#10B981]/15 border border-[#10B981]/40 flex items-center justify-center text-[#10B981] font-mono text-sm font-bold">W</div>
+<span class="font-semibold text-sm tracking-tight text-white group-hover:text-[#10B981] transition-colors">WorkBoard</span>
+</a>
+<span class="text-[#1F2937]">|</span>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-400 truncate">
+<a class="hover:text-slate-200 transition-colors" href="#/projects">All Projects</a>
+<span class="text-slate-600">/</span>
+<span class="text-slate-100 font-medium truncate">Reasoning &amp; Aptitude</span>
+</nav>
+</div>
+<!-- Right: Search, Status Pill, Member Avatars, Actions -->
+<div class="flex items-center gap-3 shrink-0">
+<button class="flex items-center gap-2.5 px-3 py-1.5 rounded-md bg-[#131922] border border-[#1F2937] hover:border-slate-600 text-xs text-slate-400 transition-colors" type="button">
+<span class="material-symbols-outlined text-slate-400" style="font-size: 15px;">search</span>
+<span class="hidden sm:inline">Search</span>
+<kbd class="px-1.5 py-0.5 rounded bg-[#0B0F14] border border-[#1F2937] font-mono text-[10px] text-slate-300">Ctrl+K</kbd>
+</button>
+<div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#131922] border border-[#1F2937]">
+<span class="w-2 h-2 rounded-full bg-[#F59E0B] animate-pulse"></span>
+<span class="text-xs font-medium text-slate-200">In Progress</span>
+</div>
+<span class="hidden lg:inline font-mono text-[11px] text-slate-500">Active just now</span>
+<div class="flex items-center gap-2 pl-2 border-l border-[#1F2937]">
+<div class="flex -space-x-1.5">
+<div class="w-6 h-6 rounded-full bg-[#10B981]/20 border border-[#0B0F14] text-[#10B981] flex items-center justify-center font-mono text-[10px] font-semibold">NR</div>
+<div class="w-6 h-6 rounded-full bg-slate-700 border border-[#0B0F14] text-slate-200 flex items-center justify-center font-mono text-[10px] font-semibold">AL</div>
+<div class="w-6 h-6 rounded-full bg-[#F59E0B]/20 border border-[#0B0F14] text-[#F59E0B] flex items-center justify-center font-mono text-[10px] font-semibold">LM</div>
+</div>
+<span class="hidden md:inline font-mono text-[11px] text-slate-400">3</span>
+</div>
+<div class="flex items-center gap-1 pl-1">
+<button aria-label="Notifications" class="p-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-[#131922] transition-colors" type="button">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button aria-label="Help" class="p-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-[#131922] transition-colors" type="button">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</div>
+</div>
+</header>
+<!-- Compact Horizontal Telemetry Bar -->
+<section class="bg-[#131922]/60 border-b border-[#1F2937]">
+<div class="max-w-[1440px] mx-auto px-5 py-3 grid grid-cols-2 lg:grid-cols-4 gap-4 divide-y lg:divide-y-0 lg:divide-x divide-[#1F2937]">
+<div class="flex items-center justify-between lg:pr-4">
+<div>
+<div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Syllabus Mastery</div>
+<div class="mt-0.5 flex items-baseline gap-2">
+<span class="font-mono text-xl font-bold text-white tabular-nums">54%</span>
+<span class="font-mono text-xs text-[#10B981] tabular-nums">15/28 pts</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[#10B981]">trending_up</span>
+</div>
+<div class="flex items-center justify-between pt-2 lg:pt-0 lg:px-4">
+<div>
+<div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Daily To-dos</div>
+<div class="mt-0.5 flex items-baseline gap-2">
+<span class="font-mono text-xl font-bold text-white tabular-nums">43%</span>
+<span class="font-mono text-xs text-slate-400 tabular-nums">3/7 done</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-slate-400">check_circle</span>
+</div>
+<div class="flex items-center justify-between pt-2 lg:pt-0 lg:px-4">
+<div>
+<div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Reference Docs</div>
+<div class="mt-0.5 flex items-baseline gap-2">
+<span class="font-mono text-xl font-bold text-white tabular-nums">4</span>
+<span class="font-mono text-xs text-slate-400 tabular-nums">3 files · 1 folder</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-slate-400">folder</span>
+</div>
+<div class="flex items-center justify-between pt-2 lg:pt-0 lg:pl-4">
+<div>
+<div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Upcoming Dates</div>
+<div class="mt-0.5 flex items-baseline gap-2">
+<span class="font-mono text-xl font-bold text-white tabular-nums">2</span>
+<span class="font-mono text-xs text-[#F59E0B] tabular-nums">Next: Dec 12</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[#F59E0B]">event</span>
+</div>
+</div>
+</section>
+<!-- Main 2-Column Asymmetric Workspace -->
+<main class="flex-1 max-w-[1440px] w-full mx-auto px-5 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+<!-- Left/Main Area (8 cols): 2x2 Dense Grid of 4 Project Tools -->
+<div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4 content-start">
+<!-- Card 1: To-dos -->
+<article class="bg-[#131922] border border-[#1F2937] rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-slate-700 transition-colors">
+<div class="flex flex-col gap-3.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#10B981]">list_alt</span>
+<h2 class="text-sm font-semibold text-white tracking-tight">To-dos</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-[#0B0F14] border border-[#1F2937] font-mono text-[11px] text-slate-400">2 lists</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-slate-400">3 of 7 completed</span>
+<span class="font-mono font-semibold text-white tabular-nums">43%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-[#0B0F14] overflow-hidden">
+<div class="h-full bg-[#10B981] rounded-full" style="width: 43%;"></div>
+</div>
+</div>
+<ul class="divide-y divide-[#1F2937]">
+<li class="py-2.5 flex items-center justify-between gap-2.5">
+<label class="flex items-center gap-2.5 cursor-pointer min-w-0">
+<input class="w-3.5 h-3.5 rounded bg-[#0B0F14] border-slate-600 text-[#10B981] focus:ring-[#10B981] focus:ring-offset-[#131922]" type="checkbox"/>
+<span class="text-xs text-slate-200 truncate">Solve 20 Seating Arrangement puzzles</span>
+</label>
+<span class="px-1.5 py-0.5 rounded bg-[#10B981]/15 border border-[#10B981]/30 font-mono text-[10px] text-[#10B981] shrink-0">Today</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-2.5">
+<label class="flex items-center gap-2.5 cursor-pointer min-w-0">
+<input class="w-3.5 h-3.5 rounded bg-[#0B0F14] border-slate-600 text-[#10B981] focus:ring-[#10B981] focus:ring-offset-[#131922]" type="checkbox"/>
+<span class="text-xs text-slate-200 truncate">Watch Syllogism edge-case lecture</span>
+</label>
+<span class="px-1.5 py-0.5 rounded bg-[#0B0F14] border border-[#1F2937] font-mono text-[10px] text-slate-400 shrink-0">Tomorrow</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-2.5">
+<label class="flex items-center gap-2.5 cursor-pointer min-w-0">
+<input class="w-3.5 h-3.5 rounded bg-[#0B0F14] border-slate-600 text-[#10B981] focus:ring-[#10B981] focus:ring-offset-[#131922]" type="checkbox"/>
+<span class="text-xs text-slate-200 truncate">Review mock #4 mistakes</span>
+</label>
+</li>
+</ul>
+</div>
+<div class="pt-3 border-t border-[#1F2937] flex justify-end">
+<a class="font-mono text-xs text-[#10B981] hover:text-emerald-300 transition-colors" href="#/projects/project-1796789101790/todos">Open To-dos →</a>
+</div>
+</article>
+<!-- Card 2: Checklist -->
+<article class="bg-[#131922] border border-[#1F2937] rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-slate-700 transition-colors">
+<div class="flex flex-col gap-3.5">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#10B981]">fact_check</span>
+<div>
+<h2 class="text-sm font-semibold text-white tracking-tight">Checklist</h2>
+<p class="font-mono text-[11px] text-slate-400 tabular-nums">15 / 28 pts completed (54%)</p>
+</div>
+</div>
+</div>
+<!-- 3-State Segmented Progress Bar -->
+<div class="w-full h-1.5 rounded-full bg-[#0B0F14] overflow-hidden flex gap-0.5">
+<div class="h-full bg-[#10B981]" style="width: 54%;"></div>
+<div class="h-full bg-[#F59E0B]" style="width: 18%;"></div>
+</div>
+<ul class="divide-y divide-[#1F2937]">
+<li class="py-2.5 flex items-center justify-between gap-2">
+<span class="text-xs text-slate-200">Syllabus Points</span>
+<span class="font-mono text-xs text-slate-400 tabular-nums">15/28 pts · 54%</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-2">
+<span class="text-xs text-slate-200">Mock Test Revision</span>
+<span class="font-mono text-xs text-[#F59E0B] tabular-nums">4/10 pts · 40%</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-2">
+<span class="text-xs text-slate-200">Formula &amp; Trick Gate</span>
+<span class="font-mono text-xs text-[#10B981] font-semibold tabular-nums">6/6 pts · 100%</span>
+</li>
+</ul>
+</div>
+<div class="pt-3 border-t border-[#1F2937] flex justify-end">
+<a class="font-mono text-xs text-[#10B981] hover:text-emerald-300 transition-colors" href="#/projects/project-1796789101790/checklist">Open Checklist →</a>
+</div>
+</article>
+<!-- Card 3: Docs & Files -->
+<article class="bg-[#131922] border border-[#1F2937] rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-slate-700 transition-colors">
+<div class="flex flex-col gap-3.5">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#10B981]">folder</span>
+<div>
+<h2 class="text-sm font-semibold text-white tracking-tight">Docs &amp; Files</h2>
+<p class="font-mono text-[11px] text-slate-400">3 files · 1 folder</p>
+</div>
+</div>
+</div>
+<ul class="divide-y divide-[#1F2937]">
+<li class="py-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-slate-400">folder_open</span>
+<span class="text-xs text-slate-200 truncate">Previous Year Papers</span>
+</div>
+<span class="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">6 items</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[#F59E0B]">picture_as_pdf</span>
+<span class="text-xs text-slate-200 truncate">Syllogisms_Venn_Notes.pdf</span>
+</div>
+<span class="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">1.4 MB</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[#10B981]">description</span>
+<span class="text-xs text-slate-200 truncate">Seating Arrangement Patterns</span>
+</div>
+<span class="font-mono text-[11px] text-slate-400 shrink-0">Doc</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-slate-400">link</span>
+<span class="text-xs text-slate-200 truncate">Official Syllabus Blueprint</span>
+</div>
+<span class="font-mono text-[11px] text-slate-400 shrink-0">Link</span>
+</li>
+</ul>
+</div>
+<div class="pt-3 border-t border-[#1F2937] flex justify-end">
+<a class="font-mono text-xs text-[#10B981] hover:text-emerald-300 transition-colors" href="#/projects/project-1796789101790/docs">Open Docs &amp; Files →</a>
+</div>
+</article>
+<!-- Card 4: Schedule -->
+<article class="bg-[#131922] border border-[#1F2937] rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-slate-700 transition-colors">
+<div class="flex flex-col gap-3.5">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#10B981]">event</span>
+<div>
+<h2 class="text-sm font-semibold text-white tracking-tight">Schedule</h2>
+<p class="font-mono text-[11px] text-slate-400">2 upcoming · 2 dated to-dos</p>
+</div>
+</div>
+</div>
+<ul class="divide-y divide-[#1F2937]">
+<li class="py-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="px-2 py-0.5 rounded bg-[#0B0F14] border border-[#1F2937] font-mono text-[11px] text-[#F59E0B] tabular-nums shrink-0">Dec 12</span>
+<span class="text-xs text-slate-200 truncate">Sectional Speed Mock #5</span>
+</div>
+<span class="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">9:00 AM</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="px-2 py-0.5 rounded bg-[#0B0F14] border border-[#1F2937] font-mono text-[11px] text-slate-300 tabular-nums shrink-0">Dec 15</span>
+<span class="text-xs text-slate-200 truncate">Full Reasoning Revision Check-in</span>
+</div>
+<span class="font-mono text-[11px] text-slate-400 shrink-0">All day</span>
+</li>
+<li class="py-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="px-2 py-0.5 rounded bg-[#0B0F14] border border-[#1F2937] font-mono text-[11px] text-slate-300 tabular-nums shrink-0">Dec 18</span>
+<span class="text-xs text-slate-200 truncate">Timed Puzzle Drill Deadline</span>
+</div>
+</li>
+</ul>
+</div>
+<div class="pt-3 border-t border-[#1F2937] flex justify-end">
+<a class="font-mono text-xs text-[#10B981] hover:text-emerald-300 transition-colors" href="#/projects/project-1796789101790/schedule">Open Schedule →</a>
+</div>
+</article>
+</div>
+<!-- Right-Hand Rail (4 cols): Quick Activity & Milestones -->
+<aside class="lg:col-span-4 flex flex-col gap-4">
+<!-- Next Milestone Countdown -->
+<section class="bg-[#131922] border border-[#1F2937] rounded-lg p-5 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Next Milestone</span>
+<span class="px-2 py-0.5 rounded bg-[#F59E0B]/15 border border-[#F59E0B]/30 font-mono text-[11px] text-[#F59E0B] tabular-nums">Dec 12</span>
+</div>
+<div>
+<h3 class="text-sm font-semibold text-white">Sectional Speed Mock #5</h3>
+<p class="font-mono text-xs text-slate-400 mt-1 tabular-nums">09:00 AM · 60 min timed drill</p>
+</div>
+<div class="pt-2 border-t border-[#1F2937] flex items-center justify-between text-xs">
+<span class="text-slate-400">Readiness</span>
+<span class="font-mono text-[#10B981] tabular-nums">54% syllabus covered</span>
+</div>
+</section>
+<!-- Recent Study Activity -->
+<section class="bg-[#131922] border border-[#1F2937] rounded-lg p-5 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Recent Study Activity</span>
+<span class="font-mono text-[11px] text-slate-500">Live</span>
+</div>
+<ul class="space-y-3">
+<li class="flex items-start gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#10B981] mt-1.5 shrink-0"></span>
+<div class="min-w-0 flex-1">
+<p class="text-xs text-slate-200">Completed <span class="text-white font-medium">Formula &amp; Trick Gate</span> (6/6 pts)</p>
+<span class="font-mono text-[10px] text-slate-500 tabular-nums">12m ago · NR</span>
+</div>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B] mt-1.5 shrink-0"></span>
+<div class="min-w-0 flex-1">
+<p class="text-xs text-slate-200">Uploaded <span class="text-white font-medium">Syllogisms_Venn_Notes.pdf</span></p>
+<span class="font-mono text-[10px] text-slate-500 tabular-nums">1h ago · AL</span>
+</div>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-500 mt-1.5 shrink-0"></span>
+<div class="min-w-0 flex-1">
+<p class="text-xs text-slate-200">Checked off 3 daily reasoning drills</p>
+<span class="font-mono text-[10px] text-slate-500 tabular-nums">3h ago · LM</span>
+</div>
+</li>
+</ul>
+</section>
+<!-- Quick-Jump Tool Actions -->
+<section class="bg-[#131922] border border-[#1F2937] rounded-lg p-5 flex flex-col gap-3">
+<span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Quick-Jump Actions</span>
+<div class="grid grid-cols-2 gap-2">
+<a class="flex items-center gap-2 px-3 py-2 rounded bg-[#0B0F14] border border-[#1F2937] hover:border-[#10B981]/50 text-xs text-slate-200 transition-colors" href="#/projects/project-1796789101790/todos">
+<span class="material-symbols-outlined text-[#10B981]">add_task</span>
+<span>To-dos</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-2 rounded bg-[#0B0F14] border border-[#1F2937] hover:border-[#10B981]/50 text-xs text-slate-200 transition-colors" href="#/projects/project-1796789101790/checklist">
+<span class="material-symbols-outlined text-[#10B981]">fact_check</span>
+<span>Checklist</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-2 rounded bg-[#0B0F14] border border-[#1F2937] hover:border-[#10B981]/50 text-xs text-slate-200 transition-colors" href="#/projects/project-1796789101790/docs">
+<span class="material-symbols-outlined text-[#10B981]">folder</span>
+<span>Docs</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-2 rounded bg-[#0B0F14] border border-[#1F2937] hover:border-[#10B981]/50 text-xs text-slate-200 transition-colors" href="#/projects/project-1796789101790/schedule">
+<span class="material-symbols-outlined text-[#F59E0B]">event</span>
+<span>Schedule</span>
+</a>
+</div>
+</section>
+</aside>
+</main>
+</body></html>

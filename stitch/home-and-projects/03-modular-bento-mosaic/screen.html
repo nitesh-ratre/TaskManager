@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkBoard â€” Home &amp; Projects</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#e0e2e7",
+            "error-container": "#ffdad6",
+            "on-surface": "#181c20",
+            "secondary-container": "#6cf8bb",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d8dadf",
+            "on-tertiary-container": "#ffd4a4",
+            "on-tertiary-fixed-variant": "#653e00",
+            "on-primary-container": "#dad7ff",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#f7f9fe",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#0f0069",
+            "tertiary-fixed-dim": "#ffb95f",
+            "on-secondary-container": "#00714d",
+            "tertiary-container": "#885500",
+            "inverse-surface": "#2d3135",
+            "primary-fixed-dim": "#c3c0ff",
+            "on-surface-variant": "#464555",
+            "inverse-primary": "#c3c0ff",
+            "secondary-fixed-dim": "#4edea3",
+            "on-tertiary-fixed": "#2a1700",
+            "on-background": "#181c20",
+            "primary": "#3525cd",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#005236",
+            "surface-tint": "#4d44e3",
+            "primary-fixed": "#e2dfff",
+            "secondary-fixed": "#6ffbbe",
+            "outline-variant": "#c7c4d8",
+            "surface-container-high": "#e6e8ed",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#ffddb8",
+            "primary-container": "#4f46e5",
+            "inverse-on-surface": "#eff1f6",
+            "tertiary": "#684000",
+            "surface": "#f7f9fe",
+            "error": "#ba1a1a",
+            "secondary": "#006c49",
+            "surface-container": "#eceef3",
+            "background": "#f7f9fe",
+            "outline": "#777587",
+            "surface-container-highest": "#e0e2e7",
+            "on-secondary-fixed": "#002113",
+            "on-primary-fixed-variant": "#3323cc",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#f2f4f9"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.25rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "display-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .bento-card {
+      border-radius: 20px;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04), 0 1px 2px 0 rgba(15, 23, 42, 0.02);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bento-card:hover {
+      box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-low text-on-surface min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopNavBar (Floating Pill) -->
+<header class="sticky top-4 z-40">
+<nav class="bg-surface-container-lowest/90 dark:bg-inverse-surface/90 backdrop-blur-md rounded-full mx-6 mt-4 border border-outline-variant/40 dark:border-outline/40 shadow-sm flex items-center justify-between w-full max-w-7xl mx-auto px-6 py-2.5">
+<!-- Brand Logo -->
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[18px]" data-icon="grid_view">grid_view</span>
+</div>
+<span class="text-title-md font-title-md font-bold text-on-surface dark:text-inverse-on-surface tracking-tight">WorkBoard</span>
+</a>
+<!-- Centered Navigation Links -->
+<div class="hidden md:flex items-center gap-7">
+<a class="text-label-lg font-label-lg text-primary dark:text-inverse-primary font-semibold border-b-2 border-primary dark:border-inverse-primary pb-1" href="#">Home &amp; Projects</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface pb-1 transition-colors duration-150" href="#">My Tasks</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface pb-1 transition-colors duration-150" href="#">Schedule</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface pb-1 transition-colors duration-150" href="#">Routines</a>
+</div>
+<!-- Trailing Actions: Search & Profile -->
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="search">search</span>
+<span class="hidden sm:inline text-label-md font-label-md">Search</span>
+<kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container-lowest text-label-sm font-label-sm text-on-surface-variant border border-outline-variant/50">âŒ˜K</kbd>
+</button>
+<button class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors duration-150 active:scale-95" type="button">
+<img alt="Nitesh" class="w-7 h-7 rounded-full object-cover border border-outline-variant/40" data-alt="A clean, modern corporate portrait of Nitesh, a smiling South Asian product lead in smart-casual attire, set against a soft, bright alabaster studio background with natural diffused lighting and subtle indigo color accents matching a minimalist SaaS workspace aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAY_hZiK5BZV_2jaAsxyrMmI7i_d49fqCDwBCMe8bT52osoK20tJHwTq4-syXXgG493zRDLBCm0Ok-C655K-WrMqTBR7ijtIl14YrHZX80eJFB0Rj4VX6IAzfbQ0Ct0br2hX6Cm3FDAWuuZEQDPsHoEMvCQXdmIaa-g9zJwPqaaDrq-FltefhpGGHTcNM8TaT8M47kZEaPrr6mLrB47LS2kw8he30-_IdLWw76aQ4WfuhgCGQGITkODras35I-Rtg"/>
+<span class="text-label-lg font-label-lg text-on-surface">Nitesh</span>
+</button>
+</div>
+</nav>
+</header>
+<!-- Main Workspace Canvas -->
+<main class="max-w-7xl mx-auto px-6 py-6 space-y-8">
+<!-- Top Asymmetric Bento Hero Grid (12 Columns) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+<!-- Left Wide Card (6 Columns) -->
+<div class="lg:col-span-6 bento-card bg-surface-container-lowest border border-outline-variant/40 p-6 flex flex-col justify-between gap-6">
+<div class="space-y-4">
+<div class="flex items-start justify-between gap-4">
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant mb-1">Tuesday, Oct 24 â€¢ Acme Studio</p>
+<h1 class="text-headline-lg font-headline-lg text-on-surface tracking-tight">Welcome back, Nitesh</h1>
+</div>
+</div>
+<!-- Quick Stats Pills -->
+<div class="flex flex-wrap items-center gap-2.5">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/40">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="text-label-md font-label-md text-on-surface">6 Pending Tasks</span>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/40">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="text-label-md font-label-md text-on-surface">8 Active Projects</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-tertiary-fixed/50 border border-tertiary-fixed-dim/40">
+<span class="material-symbols-outlined text-[16px] text-tertiary" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="text-label-md font-label-md text-on-tertiary-fixed-variant">12-day Streak</span>
+</div>
+</div>
+<!-- Primary & Secondary CTA Buttons -->
+<div class="flex flex-wrap items-center gap-3 pt-1">
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-colors duration-150 active:scale-95 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+<span>New Project</span>
+</button>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-on-surface text-label-lg font-label-lg hover:bg-surface-container-high transition-colors duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="corporate_fare">corporate_fare</span>
+<span>New HQ</span>
+</button>
+</div>
+</div>
+<!-- Jump Directly to Work Shortcut Bar -->
+<div class="pt-4 border-t border-outline-variant/30">
+<div class="flex items-center justify-between mb-2.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Jump Directly to Work</span>
+<span class="text-label-sm font-label-sm text-primary">Recent</span>
+</div>
+<div class="flex flex-wrap gap-2">
+<a class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 text-body-sm font-body-sm text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="description">description</span>
+<span>Review Q3 API Specs</span>
+</a>
+<a class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 text-body-sm font-body-sm text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="palette">palette</span>
+<span>Design System Audit</span>
+</a>
+<a class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 text-body-sm font-body-sm text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px] text-tertiary" data-icon="rocket_launch">rocket_launch</span>
+<span>Mobile Checkout v2</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Middle Bento Tile: My Tasks Today (3 Columns) -->
+<div class="lg:col-span-3 bento-card bg-surface-container-lowest border border-outline-variant/40 p-6 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-title-md font-title-md text-on-surface">My Tasks Today</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-label-sm font-label-sm text-on-surface-variant">4 due</span>
+</div>
+<div class="divide-y divide-outline-variant/30" id="task-list">
+<!-- Task 1 -->
+<label class="flex items-start gap-3 py-2.5 cursor-pointer group">
+<input class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div class="flex-1 min-w-0">
+<p class="task-title text-body-md font-body-md text-on-surface group-hover:text-primary transition-colors truncate">Finalize Q3 API rate limits</p>
+<div class="flex items-center gap-2 mt-1">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Core Platform â€¢ 2:00 PM</span>
+</div>
+</div>
+</label>
+<!-- Task 2 -->
+<label class="flex items-start gap-3 py-2.5 cursor-pointer group">
+<input class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div class="flex-1 min-w-0">
+<p class="task-title text-body-md font-body-md text-on-surface group-hover:text-primary transition-colors truncate">Approve token contrast PR</p>
+<div class="flex items-center gap-2 mt-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Design System â€¢ 4:30 PM</span>
+</div>
+</div>
+</label>
+<!-- Task 3 -->
+<label class="flex items-start gap-3 py-2.5 cursor-pointer group">
+<input class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div class="flex-1 min-w-0">
+<p class="task-title text-body-md font-body-md text-on-surface group-hover:text-primary transition-colors truncate">Sync with iOS checkout team</p>
+<div class="flex items-center gap-2 mt-1">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Mobile App â€¢ 5:15 PM</span>
+</div>
+</div>
+</label>
+<!-- Task 4 -->
+<label class="flex items-start gap-3 py-2.5 cursor-pointer group">
+<input checked="" class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div class="flex-1 min-w-0">
+<p class="task-title text-body-md font-body-md text-on-surface-variant line-through truncate">Send weekly sprint digest</p>
+<div class="flex items-center gap-2 mt-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Operations â€¢ Done</span>
+</div>
+</div>
+</label>
+</div>
+</div>
+<a class="mt-3 inline-flex items-center gap-1 text-label-md font-label-md text-primary hover:underline" href="#">
+<span>View all tasks</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+<!-- Right Bento Tile: Company HQ â€¢ Acme Studio (3 Columns) -->
+<div class="lg:col-span-3 bento-card bg-surface-container-lowest border border-outline-variant/40 p-6 flex flex-col justify-between gap-4">
+<div class="space-y-3.5">
+<div class="flex items-center justify-between">
+<h2 class="text-title-md font-title-md text-on-surface">Company HQ â€¢ Acme Studio</h2>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="more_horiz">more_horiz</span>
+</div>
+<!-- Tinted Announcement Highlight Card -->
+<div class="p-3.5 rounded-xl bg-primary-fixed/40 border border-primary-fixed-dim/50">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary mt-0.5" data-icon="campaign">campaign</span>
+<div>
+<p class="text-label-sm font-label-sm text-primary mb-0.5">Announcement</p>
+<p class="text-body-sm font-body-sm text-on-surface">Q3 Infrastructure freeze begins Friday 18:00 UTC</p>
+</div>
+</div>
+</div>
+<!-- 2x2 HQ Tools Grid -->
+<div class="grid grid-cols-2 gap-2.5">
+<a class="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 transition-colors flex flex-col gap-1.5" href="#">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-[18px] text-tertiary" data-icon="forum">forum</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">14</span>
+</div>
+<span class="text-label-md font-label-md text-on-surface">Campfire</span>
+</a>
+<a class="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 transition-colors flex flex-col gap-1.5" href="#">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="article">article</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">8</span>
+</div>
+<span class="text-label-md font-label-md text-on-surface">Message Board</span>
+</a>
+<a class="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 transition-colors flex flex-col gap-1.5" href="#">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-[18px] text-secondary" data-icon="folder_open">folder_open</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">42</span>
+</div>
+<span class="text-label-md font-label-md text-on-surface">Docs</span>
+</a>
+<a class="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 transition-colors flex flex-col gap-1.5" href="#">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="calendar_today">calendar_today</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">5</span>
+</div>
+<span class="text-label-md font-label-md text-on-surface">Schedule</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- Teams & Projects Bento Showcase -->
+<section class="space-y-6">
+<!-- Section Header + Segmented Toggle -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h2 class="text-headline-md font-headline-md text-on-surface">Teams &amp; Projects</h2>
+<p class="text-body-md font-body-md text-on-surface-variant">Track active initiatives, milestones, and team ownership across Acme Studio.</p>
+</div>
+<div class="flex items-center gap-3">
+<!-- Segmented Toggle -->
+<div class="inline-flex p-1 rounded-lg bg-surface-container border border-outline-variant/40" role="group">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-container-lowest text-on-surface shadow-sm text-label-md font-label-md transition-all" id="btn-bento" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="dashboard">dashboard</span>
+<span>Bento Grid</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface text-label-md font-label-md transition-all" id="btn-list" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="view_list">view_list</span>
+<span>Compact List</span>
+</button>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-label-md font-label-md text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" data-icon="filter_list">filter_list</span>
+<span>Filter</span>
+</button>
+</div>
+</div>
+<!-- Pinned Section -->
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="push_pin" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+<h3 class="text-label-lg font-label-lg text-on-surface-variant uppercase tracking-wider">Pinned</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+<!-- Pinned Card 1: Core Platform v4 -->
+<article class="bento-card bg-surface-container-lowest border border-outline-variant/40 overflow-hidden flex flex-col justify-between">
+<!-- Pastel Gradient Header -->
+<div class="h-20 bg-gradient-to-r from-primary-fixed via-surface-container-low to-secondary-fixed/40 px-6 flex items-center justify-between border-b border-outline-variant/20">
+<span class="px-2.5 py-1 rounded-full bg-secondary-container/70 text-on-secondary-container text-label-sm font-label-sm">On Track</span>
+<!-- Circular SVG Progress Ring (82%) -->
+<div class="relative w-11 h-11 flex items-center justify-center">
+<svg class="w-11 h-11 -rotate-90" viewbox="0 0 36 36">
+<circle class="stroke-surface-container-highest" cx="18" cy="18" fill="none" r="15.5" stroke-width="3"></circle>
+<circle class="stroke-secondary" cx="18" cy="18" fill="none" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="17.5" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<span class="absolute text-label-sm font-label-sm text-on-surface">82%</span>
+</div>
+</div>
+<div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+<div>
+<h4 class="text-title-md font-title-md text-on-surface mb-1">Core Platform v4</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-2">API gateway migration, edge caching, and multi-region failover readiness.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-3 text-label-sm font-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="check_circle">check_circle</span> 18</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="description">description</span> 9</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="event">event</span> 3</span>
+</div>
+<div class="flex -space-x-2">
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of a female software architect with short dark hair, wearing a crisp white shirt, soft natural lighting on a light alabaster background with subtle indigo tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiQ1fBXeCVXb7UnZ2TGq5vnq41vtRREw1Kph-KMIdKizOBYi2kr9dhChiPLzWiCG4v6ZiZQXITSjQpi8ZDIIwhSZQpme5rHyWCq8n9nzo5oVq0sxLs1Qp7nE2uQnrEAUUUxnNbvbLiaXrVqQL6UiJM9p6xtymN0FmnzMhlhzn2aO_fXLs-U1LqYr3OJyOZsgkDSsZTiLbZHyFThfOzmdzNW-wogAxhinZ3UPuymLY_thDGE0sQ-hwvkdJkcjpfzw"/>
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of a male backend engineer wearing glasses and a navy sweater, bright clean light-mode lighting against a soft neutral gray background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDggPO6YxPIe5bb9fDAXYLIDYhn4JrxAsQxNZD37U_iqrzSdq_CZBDiPYe-e7v8w8mrhk4ZJNKDG3W6XTqsquehkFy5ZN5zFAm8VbOU50L4dVumfqCRm2DF82Ci50iKpeguDOkXmA84VhR1P6BX_3GssH45euVJUAdHhG95tj8B7ysiGZ-LZ5CW6k9idgSbIzXN-Q_0W6ouYh1uqS5viWS6ZyW84e4058rhGulrBrSh3Qvl4MTPvkW9TbT1_0E_6A"/>
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of a smiling product designer with curly hair in smart casual attire, soft diffused lighting on a cool off-white background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDW9kTCrtjQgLd7sPnIVGxFjiIFEbPAQ0klQmYWFKvgFaGxj2HQSrE8MEFoIG21u1VcJbKuWhX5070Zc2JIWfXVDwZ6wr-JOTqL6Hya1vOBC2sM2YDxUei4FjA8QzQ0BgkVKDJCvcM3qg03yO_Una2bSk6DZrsBh-M-MSoqJF0V-tHBIFxrfKKPlMholwXGyHeXxhgSbCNOp8LpYhWjwpKVE3NZp1ANINT58h0HLrmjHBsaUNUitl4mHaNu5Czorw"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Pinned Card 2: Design System 2.0 -->
+<article class="bento-card bg-surface-container-lowest border border-outline-variant/40 overflow-hidden flex flex-col justify-between">
+<div class="h-20 bg-gradient-to-r from-secondary-fixed/50 via-surface-container-low to-primary-fixed/60 px-6 flex items-center justify-between border-b border-outline-variant/20">
+<span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-label-sm font-label-sm">In Progress</span>
+<div class="relative w-11 h-11 flex items-center justify-center">
+<svg class="w-11 h-11 -rotate-90" viewbox="0 0 36 36">
+<circle class="stroke-surface-container-highest" cx="18" cy="18" fill="none" r="15.5" stroke-width="3"></circle>
+<circle class="stroke-primary-container" cx="18" cy="18" fill="none" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="31.2" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<span class="absolute text-label-sm font-label-sm text-on-surface">68%</span>
+</div>
+</div>
+<div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+<div>
+<h4 class="text-title-md font-title-md text-on-surface mb-1">Design System 2.0</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-2">Unified Tailwind token architecture, accessible contrast, and bento primitives.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-3 text-label-sm font-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="check_circle">check_circle</span> 24</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="description">description</span> 14</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="event">event</span> 2</span>
+</div>
+<div class="flex -space-x-2">
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of a female UI designer with blonde hair in a light gray turtleneck, soft natural lighting on a bright alabaster background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHTKdt1VF5A27cWvMJENILBI5HAXcWxJzqFpdXsEC-6TO5Pw9pQH4QvNNtoVvN2GRVpFMiuLAGt553uNMnvmt5kRAIiBXdw2W8lif6mNqaRcKoeP-NepX8Ow2d_dLtilq8GMdHYYTjrBRcjvZy9Cm7WoSBbtnTxi_PkPztP60oyjt0ZSKnKqgtnvXCy0dDe4frDVw-07w7xOK09VN7xdzM5vDVxYiLSC4y5qtzcTgTtVfH7qef6i4tS8mGfvXDsg"/>
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of a male frontend developer in a casual indigo shirt, clean high-key studio lighting on a soft off-white background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAprkzySEzD4ccKaXMv3mz8t1rHS5uRf0rQwWRLLZaH_gz1XRwAmgPLZqwK7oNn2e0hqdvufuNfIP2PygspdB47xF643whV-BSUyoxRGSu1Xa_z5FP7hzzB2EJ_aC7Oevhg7xVYLzJJMLIOeu2d5ba_rGXfS0W4ANOfyKK4Qf7n06VUHm5ROQ_hyUy2YcYjyANbXMebsL6NSUdsO_S9cMW71mRHQKeDMuGhpLtisQ_Oie6uDYz5bt-CorCj8nwS_A"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Pinned Card 3: Mobile Checkout Flow -->
+<article class="bento-card bg-surface-container-lowest border border-outline-variant/40 overflow-hidden flex flex-col justify-between">
+<div class="h-20 bg-gradient-to-r from-tertiary-fixed/60 via-surface-container-low to-primary-fixed/40 px-6 flex items-center justify-between border-b border-outline-variant/20">
+<span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-label-sm font-label-sm">At Risk</span>
+<div class="relative w-11 h-11 flex items-center justify-center">
+<svg class="w-11 h-11 -rotate-90" viewbox="0 0 36 36">
+<circle class="stroke-surface-container-highest" cx="18" cy="18" fill="none" r="15.5" stroke-width="3"></circle>
+<circle class="stroke-tertiary-fixed-dim" cx="18" cy="18" fill="none" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="53.6" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<span class="absolute text-label-sm font-label-sm text-on-surface">45%</span>
+</div>
+</div>
+<div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+<div>
+<h4 class="text-title-md font-title-md text-on-surface mb-1">Mobile Checkout Flow</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-2">Apple Pay express sheet integration and 1-tap address validation.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-3 text-label-sm font-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="check_circle">check_circle</span> 12</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="description">description</span> 6</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="event">event</span> 4</span>
+</div>
+<div class="flex -space-x-2">
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of an iOS engineer with a neat beard wearing a dark crew neck, bright clean lighting on a cool alabaster background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGvQl6fRsFkf2BaTYfWV1FNP5GMFvL9FWlBBwyGiBTeXaBy5r8gH4obH_IXh3eTgrR2nUQ5K_J3mGpXmI1tWyjCP_JmZzw0Bof2Ed_kYttcZI5wX5H0nIDIWgaqL_vBv5B4wSNvISmZewkL52DNlrwvAXo7zHVePG9rtOYvZ58g8uvckLiFZjGXgspCNGsAJHLMkppqvEZGJDtNhtx5jkD8xFIKI7H2LHc-dY38qR7dqKe-ZQdDVs-5cbpOm5V9Q"/>
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of a female product manager in a tailored blazer, soft natural light against a clean white-gray studio backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzKN3HxjXD3VNKad9oG4zY4IE7eeGK1QlEeQ0jrJ40Yn1tMrHVz1yVxTCWqMwD6s2hhCre4WfJUek0SyKyXZEn6-Qe67pAsVTUqu7kMK9c9VY7GkuZR-r3NEN1tEwJmjmnCrsLIXLA2N8gY7MyEtN965AwHhndWxc0i-m1pnrWja3FIknHXBR4s_Q9u3XWqKddbSnKR-TgelWNr3eh0qK_VgjpXn0d6xsGhH79RvNogAUylv-8xaO4RBxFThq_yQ"/>
+</div>
+</div>
+</div>
+</article>
+</div>
+</div>
+<!-- Active Projects Section -->
+<div class="space-y-3 pt-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="bolt">bolt</span>
+<h3 class="text-label-lg font-label-lg text-on-surface-variant uppercase tracking-wider">Active Projects</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+<!-- Active Card 1: Customer Analytics Hub -->
+<article class="bento-card bg-surface-container-lowest border border-outline-variant/40 overflow-hidden flex flex-col justify-between">
+<div class="h-20 bg-gradient-to-r from-primary-fixed/70 via-surface-container-low to-secondary-fixed/30 px-6 flex items-center justify-between border-b border-outline-variant/20">
+<span class="px-2.5 py-1 rounded-full bg-secondary-container/70 text-on-secondary-container text-label-sm font-label-sm">On Track</span>
+<div class="relative w-11 h-11 flex items-center justify-center">
+<svg class="w-11 h-11 -rotate-90" viewbox="0 0 36 36">
+<circle class="stroke-surface-container-highest" cx="18" cy="18" fill="none" r="15.5" stroke-width="3"></circle>
+<circle class="stroke-secondary" cx="18" cy="18" fill="none" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="8.8" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<span class="absolute text-label-sm font-label-sm text-on-surface">91%</span>
+</div>
+</div>
+<div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+<div>
+<h4 class="text-title-md font-title-md text-on-surface mb-1">Customer Analytics Hub</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-2">Real-time cohort retention charts and automated CSV export pipelines.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-3 text-label-sm font-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="check_circle">check_circle</span> 31</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="description">description</span> 11</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="event">event</span> 1</span>
+</div>
+<div class="flex -space-x-2">
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of a data scientist wearing round glasses and a light blue shirt, soft high-key lighting on a clean alabaster background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZ4DsZIYKDEiFGGCVCwSR9ED7g-bV70CdTrQGI4EUyiW0A55BhhH5bfaLkr9yZLOBAl-Evkitae5D5uGj9yRM4bLglVqqrm0HVZkSGXG9FmivAxRUC9b8xHyR7c6dKlXhZKDBkayee0W5mghv20kxo_jnHp37qYlWi66jUaB_1tjvVD3jotElFVjqAAupZ8oOorje6lNcvvoMznbkV7tHNgIUAlf3ztyMzDCuc_I6XnSVl9hQZ9PdCPaYddio4cA"/>
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of a female growth analyst smiling warmly, wearing neutral attire against a soft off-white studio backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdYZKYLE3FM6vEYEGxnDZ6tBfHJLk9_o17_JBmISHEzP2ryQrV5tSGFjPIXy-TXF7gsXROZs2NKajE4EkCbVSqkNyxKlGpEYjKR7WMNwUUJd0VkRTqLhosFWUaIcfajff7UX1daVml_m71VsbRRAE_UBWUOKzTjDdkCoOdSfQT16iDf3IULnmsVkErhEo_2LJbiGP2Xhakwh2ozz8z7EbLvRynJFynZL0aprYRFSfSTLsC6e_cQZsqG3-zC1eZUg"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Active Card 2: Enterprise SSO & SAML -->
+<article class="bento-card bg-surface-container-lowest border border-outline-variant/40 overflow-hidden flex flex-col justify-between">
+<div class="h-20 bg-gradient-to-r from-surface-container to-primary-fixed/50 px-6 flex items-center justify-between border-b border-outline-variant/20">
+<span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-label-sm font-label-sm">In Progress</span>
+<div class="relative w-11 h-11 flex items-center justify-center">
+<svg class="w-11 h-11 -rotate-90" viewbox="0 0 36 36">
+<circle class="stroke-surface-container-highest" cx="18" cy="18" fill="none" r="15.5" stroke-width="3"></circle>
+<circle class="stroke-primary-container" cx="18" cy="18" fill="none" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="44.8" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<span class="absolute text-label-sm font-label-sm text-on-surface">54%</span>
+</div>
+</div>
+<div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+<div>
+<h4 class="text-title-md font-title-md text-on-surface mb-1">Enterprise SSO &amp; SAML</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-2">Okta &amp; Azure AD directory sync with granular role-based access controls.</p>
+</div>
+<div class="pt-3 border-t border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-3 text-label-sm font-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="check_circle">check_circle</span> 9</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="description">description</span> 5</span>
+<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" data-icon="event">event</span> 2</span>
+</div>
+<div class="flex -space-x-2">
+<img alt="Member" class="w-7 h-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Minimalist studio headshot of a security engineer in a charcoal sweater, clean diffused lighting on a bright alabaster background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUUftVflpGA6o8AsyZXJdgnjqUnMh9bf9WXHWevLKnpwMiPQtRRp1eG4RO4F7IUT8etdCYcwfiCW5S0a3r-zuzutIZm9xkyQZBBTW2S__HHdQs_AkAb8cyOlHc11MkvHTfy6rGGPN6isJBkf19y5dd8byfMGcT5dOvK8RPurTXO4juFO1jvI4zVIcyutQCzQ8W1ZjcW9kbxQe94VMLUUfMcRj7vCuco7AQqPC41aGTdPjAw68-B0hTRZPlUYElhA"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Dashed "+ New Project" Bento Tile -->
+<button class="bento-card border-2 border-dashed border-outline-variant hover:border-primary-container bg-surface-container-lowest/60 hover:bg-surface-container-lowest p-6 flex flex-col items-center justify-center gap-3 min-h-[220px] group transition-all" type="button">
+<div class="w-12 h-12 rounded-full bg-surface-container group-hover:bg-primary-fixed flex items-center justify-center text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[24px]" data-icon="add">add</span>
+</div>
+<div class="text-center">
+<p class="text-title-md font-title-md text-on-surface group-hover:text-primary transition-colors">+ New Project</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">Start from a template or blank workspace</p>
+</div>
+</button>
+</div>
+</div>
+</section>
+</main>
+<script>
+    // Interactive task checkboxes
+    document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+      checkbox.addEventListener('change', (e) => {
+        const title = e.target.closest('label').querySelector('.task-title');
+        if (e.target.checked) {
+          title.classList.add('line-through', 'text-on-surface-variant');
+          title.classList.remove('text-on-surface');
+        } else {
+          title.classList.remove('line-through', 'text-on-surface-variant');
+          title.classList.add('text-on-surface');
+        }
+      });
+    });
+
+    // Segmented toggle visual state
+    const btnBento = document.getElementById('btn-bento');
+    const btnList = document.getElementById('btn-list');
+    btnBento.addEventListener('click', () => {
+      btnBento.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      btnBento.classList.remove('text-on-surface-variant');
+      btnList.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      btnList.classList.add('text-on-surface-variant');
+    });
+    btnList.addEventListener('click', () => {
+      btnList.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      btnList.classList.remove('text-on-surface-variant');
+      btnBento.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      btnBento.classList.add('text-on-surface-variant');
+    });
+  </script>
+</body></html>

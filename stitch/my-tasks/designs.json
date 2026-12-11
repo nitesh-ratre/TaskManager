@@ -1,0 +1,38 @@
+{
+  "projectId": "5984468967522609481",
+  "projectUrl": "https://stitch.google.com/projects/5984468967522609481",
+  "section": "My Tasks (#/my-tasks)",
+  "designSystem": "assets/809e5b66c4c840c18ab7c1aba87ba6ae",
+  "selectedScreen": {
+    "screenId": "074c7ade9736429d9551c5e616a8eae6",
+    "screenResource": "projects/5984468967522609481/screens/074c7ade9736429d9551c5e616a8eae6",
+    "webUrl": "https://stitch.google.com/projects/5984468967522609481/screens/074c7ade9736429d9551c5e616a8eae6",
+    "title": "WorkBoard — My Tasks (Bordered Data Grid)",
+    "localHtml": "stitch/my-tasks/selected-bordered-data-grid/screen.html",
+    "localScreenshot": "stitch/my-tasks/selected-bordered-data-grid/screenshot.png"
+  },
+  "variants": [
+    {
+      "index": 1,
+      "style": "Modular Bento Project-Grouped Table",
+      "screenId": "7a528adb0cc54ecb952141e6919c2d92",
+      "screenResource": "projects/5984468967522609481/screens/7a528adb0cc54ecb952141e6919c2d92",
+      "webUrl": "https://stitch.google.com/projects/5984468967522609481/screens/7a528adb0cc54ecb952141e6919c2d92",
+      "title": "WorkBoard — My Tasks (Modular Bento)",
+      "dimensions": "2560x2808",
+      "localHtml": "stitch/my-tasks/01-modular-bento-table/screen.html",
+      "localScreenshot": "stitch/my-tasks/01-modular-bento-table/screenshot.png"
+    },
+    {
+      "index": 2,
+      "style": "Split-Pane Focus Triage & Inspector",
+      "screenId": "7fc88e429aee445e8d4e6aa0d7b476c7",
+      "screenResource": "projects/5984468967522609481/screens/7fc88e429aee445e8d4e6aa0d7b476c7",
+      "webUrl": "https://stitch.google.com/projects/5984468967522609481/screens/7fc88e429aee445e8d4e6aa0d7b476c7",
+      "title": "WorkBoard — My Tasks (Split-Pane Focus Triage & Inspector)",
+      "dimensions": "2560x2280",
+      "localHtml": "stitch/my-tasks/02-split-pane-focus-triage/screen.html",
+      "localScreenshot": "stitch/my-tasks/02-split-pane-focus-triage/screenshot.png"
+    }
+  ]
+}

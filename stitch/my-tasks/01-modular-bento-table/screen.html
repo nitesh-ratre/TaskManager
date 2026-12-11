@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>My Tasks â€” WorkBoard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed-dim": "#ffb95f",
+            "surface-tint": "#4d44e3",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed-variant": "#005236",
+            "on-background": "#181c20",
+            "on-error": "#ffffff",
+            "on-primary-fixed-variant": "#3323cc",
+            "error": "#ba1a1a",
+            "surface-bright": "#f7f9fe",
+            "secondary-container": "#6cf8bb",
+            "secondary": "#006c49",
+            "surface-container-high": "#e6e8ed",
+            "surface-container": "#eceef3",
+            "primary-fixed": "#e2dfff",
+            "on-secondary-container": "#00714d",
+            "primary-container": "#4f46e5",
+            "surface-container-low": "#f2f4f9",
+            "tertiary-fixed": "#ffddb8",
+            "on-surface": "#181c20",
+            "inverse-primary": "#c3c0ff",
+            "on-secondary": "#ffffff",
+            "surface": "#f7f9fe",
+            "on-secondary-fixed": "#002113",
+            "inverse-on-surface": "#eff1f6",
+            "on-tertiary-fixed-variant": "#653e00",
+            "on-primary-fixed": "#0f0069",
+            "primary-fixed-dim": "#c3c0ff",
+            "secondary-fixed-dim": "#4edea3",
+            "background": "#f7f9fe",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#464555",
+            "surface-container-highest": "#e0e2e7",
+            "surface-dim": "#d8dadf",
+            "on-tertiary-container": "#ffd4a4",
+            "primary": "#3525cd",
+            "outline": "#777587",
+            "outline-variant": "#c7c4d8",
+            "on-primary-container": "#dad7ff",
+            "tertiary": "#684000",
+            "on-tertiary-fixed": "#2a1700",
+            "secondary-fixed": "#6ffbbe",
+            "inverse-surface": "#2d3135",
+            "surface-container-lowest": "#ffffff",
+            "on-primary": "#ffffff",
+            "tertiary-container": "#885500",
+            "surface-variant": "#e0e2e7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .bento-shadow {
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04), 0 1px 2px 0 rgba(15, 23, 42, 0.02);
+    }
+    .bento-shadow:hover {
+      box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+    }
+  </style>
+</head>
+<body class="bg-surface-container-low text-on-surface min-h-screen antialiased pb-16">
+<!-- 1) Floating Pill TopNavBar -->
+<header class="sticky top-4 z-40 px-6">
+<nav class="bg-surface-container-lowest/90 dark:bg-inverse-surface/90 backdrop-blur-md rounded-full border border-outline-variant/40 dark:border-outline/40 shadow-sm flex items-center justify-between w-full max-w-7xl mx-auto px-6 py-2.5">
+<!-- Brand -->
+<a class="flex items-center gap-2.5 active:scale-95 transition-transform duration-150" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[18px]" data-icon="grid_view">grid_view</span>
+</div>
+<span class="text-title-md font-title-md font-bold text-on-surface dark:text-inverse-on-surface">WorkBoard</span>
+</a>
+<!-- Centered Navigation Links -->
+<div class="hidden md:flex items-center gap-8">
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 pb-1" href="#">Home &amp; Projects</a>
+<a class="text-label-lg font-label-lg text-primary dark:text-inverse-primary font-semibold border-b-2 border-primary dark:border-inverse-primary pb-1" href="#">My Tasks</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 pb-1" href="#">Schedule</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 pb-1" href="#">Routines</a>
+</div>
+<!-- Right Actions: Search Pill & Profile Pill -->
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container dark:hover:bg-surface-container-highest border border-outline-variant/40 text-on-surface-variant transition-colors duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="search">search</span>
+<span class="text-label-md font-label-md">Search</span>
+<kbd class="hidden sm:inline-block px-1.5 py-0.5 text-label-sm font-label-sm bg-surface-container-lowest text-on-surface-variant rounded border border-outline-variant/40">âŒ˜K</kbd>
+</button>
+<button class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 transition-colors duration-150 active:scale-95" type="button">
+<img class="w-6 h-6 rounded-full object-cover ring-1 ring-outline-variant/40" data-alt="A clean, modern studio portrait of Nitesh, a South Asian product manager in his early thirties wearing a smart-casual navy crewneck sweater. The background is a soft, bright alabaster studio backdrop with natural high-key lighting, matching a crisp light-mode SaaS aesthetic with subtle indigo and cool gray tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDna3i5NfzRXt9Z6I288ujHttEUxy03HaeTZZCwZYV7DifSdMu7fsT7h27Um6QC_jZNFXFgikUpK0olDZXjJn4QKyK7gsPRxXtNLVAuAxyjH2_mZmD_Xncz9rGHBOcNUXz1RieRCxwsOvOo7u_18MdOF_RE8sfWqdrf4zbp8kz0h9pGEmC_7QZp_WOABMcSp5T5PHJPbySIKNTxZ2SFT751bCBlppgNqVCm0xrk8A8M89-tlWhrgmXuN0dPnJtIdg"/>
+<span class="text-label-md font-label-md text-on-surface">Nitesh</span>
+</button>
+</div>
+</nav>
+</header>
+<!-- Main Canvas -->
+<main class="max-w-7xl mx-auto px-6 mt-6 space-y-5">
+<!-- 2) Subtle Breadcrumb Link -->
+<div>
+<a class="inline-flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">
+<span>â† Back to Home &amp; Projects</span>
+</a>
+</div>
+<!-- 3) Hero Header & Filters Bento Card -->
+<section class="bg-surface-container-lowest rounded-[20px] border border-outline-variant/40 p-space-lg bento-shadow transition-shadow duration-200">
+<!-- Top Row -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-11 h-11 rounded-xl bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[22px]" data-icon="check_circle">check_circle</span>
+</div>
+<div>
+<div class="flex flex-wrap items-center gap-2.5">
+<h1 class="text-headline-lg font-headline-lg text-on-surface">My Tasks</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant/40 text-label-md font-label-md text-on-surface-variant">8 tasks</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-label-md font-label-md text-primary">6 pending</span>
+</div>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">
+              Tasks due on Today (Dec 7) &amp; Yesterday (Dec 6) across all projects, grouped project-wise (including unassigned tasks).
+            </p>
+</div>
+</div>
+</div>
+<!-- 3-Card KPI Summary Strip -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md mt-6">
+<div class="bg-surface rounded-xl border border-outline-variant/40 p-4 flex items-center justify-between">
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant">Due Today (Dec 7)</p>
+<p class="text-headline-md font-headline-md text-on-surface mt-1">4</p>
+</div>
+<div class="w-9 h-9 rounded-lg bg-secondary-container/40 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="today">today</span>
+</div>
+</div>
+<div class="bg-surface rounded-xl border border-outline-variant/40 p-4 flex items-center justify-between">
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant">Due Yesterday (Dec 6)</p>
+<p class="text-headline-md font-headline-md text-on-surface mt-1">2</p>
+</div>
+<div class="w-9 h-9 rounded-lg bg-tertiary-fixed/70 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="history">history</span>
+</div>
+</div>
+<div class="bg-surface rounded-xl border border-outline-variant/40 p-4 flex items-center justify-between">
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant">High Priority Pending</p>
+<p class="text-headline-md font-headline-md text-on-surface mt-1">3</p>
+</div>
+<div class="w-9 h-9 rounded-lg bg-error-container/70 text-error flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="priority_high">priority_high</span>
+</div>
+</div>
+</div>
+<!-- Controls Toolbar Row -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mt-6 pt-5 border-t border-outline-variant/30">
+<div class="flex flex-wrap items-center gap-3 flex-1">
+<!-- Search by project -->
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" data-icon="search">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant/50 text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container transition-all" id="projectSearchInput" placeholder="Search by project..." type="text"/>
+</div>
+<!-- All projects dropdown -->
+<div class="relative">
+<select class="h-10 pl-3.5 pr-8 rounded-lg bg-surface border border-outline-variant/50 text-label-lg font-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container cursor-pointer" id="projectFilterSelect">
+<option value="all">All projects (Project-wise)</option>
+<option value="Core Platform v4">Core Platform v4</option>
+<option value="Design System 2.0">Design System 2.0</option>
+<option value="Mobile Checkout Flow">Mobile Checkout Flow</option>
+</select>
+</div>
+<!-- Date window dropdown -->
+<div class="relative">
+<select class="h-10 pl-3.5 pr-8 rounded-lg bg-surface border border-outline-variant/50 text-label-lg font-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container cursor-pointer">
+<option>Today &amp; Yesterday</option>
+<option>Today (Dec 7)</option>
+<option>Yesterday (Dec 6)</option>
+<option>This Week</option>
+</select>
+</div>
+</div>
+<!-- Segmented Toggle -->
+<div class="inline-flex items-center p-1 rounded-lg bg-surface-container-low border border-outline-variant/40 self-start lg:self-auto" role="group">
+<button class="assignee-toggle px-3 py-1.5 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-filter="mine" type="button">Mine (6)</button>
+<button class="assignee-toggle px-3 py-1.5 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-filter="unassigned" type="button">Unassigned (2)</button>
+<button class="assignee-toggle px-3 py-1.5 rounded-md text-label-md font-label-md bg-surface-container-lowest text-primary shadow-sm border border-outline-variant/30 transition-colors" data-filter="all" type="button">All (8)</button>
+</div>
+</div>
+</section>
+<!-- 4) Project-Grouped Bento Cards -->
+<div class="space-y-5" id="projectCardsContainer">
+<!-- Card 1: Core Platform v4 (Emerald transit bar) -->
+<article class="project-card bg-surface-container-lowest rounded-[20px] border border-outline-variant/40 bento-shadow transition-shadow duration-200 overflow-hidden" data-project="Core Platform v4">
+<!-- Card Header -->
+<div class="px-space-lg py-4 border-b border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="w-1.5 h-6 rounded-full bg-secondary"></span>
+<a class="inline-flex items-center gap-1 text-title-md font-title-md text-on-surface hover:text-primary transition-colors" href="#">
+<span>Core Platform v4</span>
+<span class="text-on-surface-variant text-[15px]">â†—</span>
+</a>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant/40 text-label-sm font-label-sm text-on-surface-variant">3 tasks</span>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<!-- Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/30 bg-surface/60">
+<th class="py-3 pl-space-lg pr-3 text-label-sm font-label-sm text-on-surface-variant w-16">S.No.</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant">Task</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant w-36">Priority</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant w-44">Due Date</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant w-44">Assigned</th>
+<th class="py-3 pl-3 pr-space-lg text-label-sm font-label-sm text-on-surface-variant w-36">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/25">
+<!-- Row 1 -->
+<tr class="task-row hover:bg-surface/80 transition-colors" data-assignee="mine">
+<td class="py-3.5 pl-space-lg pr-3 text-body-sm font-body-sm text-on-surface-variant">01</td>
+<td class="py-3.5 px-3">
+<div class="flex items-start gap-3">
+<input class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div>
+<p class="task-title text-body-md font-body-md font-medium text-on-surface">Finalize OAuth2 token refresh middleware</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Auth &amp; Security Â· Sprint 14</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container/70 text-error text-label-md font-label-md cursor-pointer">
+<span>High</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="expand_more">expand_more</span>
+</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="text-body-sm font-body-sm text-on-surface">Dec 7</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/50 text-secondary text-label-sm font-label-sm">Today</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 cursor-pointer">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="A clean, modern studio portrait of Nitesh, a South Asian product manager in his early thirties wearing a smart-casual navy crewneck sweater. The background is a soft, bright alabaster studio backdrop with natural high-key lighting, matching a crisp light-mode SaaS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDK4FFCWXseyu8fU6IH883EzCTKfJ_ysclMtVPbNB1oPV88njZOP0DEx4es89QMuMCjsfcCi35S583HNQOSSjqFn0d13tbWCHmn5FZwVQbyl2PEi-opqA3w8BiKlIF4CuPavcTdZ62CeZ1PMZjh526XYRwkF__fvPHXIe7X0shgZbzLnSrlMbvCggA_Ayj8_VT9DeDL-GyRj_62w5NoBDCNYPYfP-yJLyyNBXZegF-GMNkeEle4CHAQIkP2w3bAjA"/>
+<span class="text-label-md font-label-md text-on-surface">Nitesh</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</td>
+<td class="py-3.5 pl-3 pr-space-lg">
+<span class="status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-primary-fixed text-primary text-label-md font-label-md">Pending</span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="task-row hover:bg-surface/80 transition-colors" data-assignee="mine">
+<td class="py-3.5 pl-space-lg pr-3 text-body-sm font-body-sm text-on-surface-variant">02</td>
+<td class="py-3.5 px-3">
+<div class="flex items-start gap-3">
+<input class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div>
+<p class="task-title text-body-md font-body-md font-medium text-on-surface">Benchmark Redis cluster latency under peak load</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Infrastructure Â· Performance</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/80 text-tertiary text-label-md font-label-md cursor-pointer">
+<span>Medium</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="expand_more">expand_more</span>
+</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="text-body-sm font-body-sm text-on-surface">Dec 6</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed/80 text-tertiary text-label-sm font-label-sm">Yesterday</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 cursor-pointer">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="A clean, modern studio portrait of Nitesh, a South Asian product manager in his early thirties wearing a smart-casual navy crewneck sweater. The background is a soft, bright alabaster studio backdrop with natural high-key lighting, matching a crisp light-mode SaaS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbVPCa3mPNx0Ii6CQbogJaYKxgS9pCK4qMNvKvc3ijlA1hQg6awrYvlFYseGcuvcO2wDJr6BFBMpNjiXgg838W70NpO8w6uaZn0Ux0Z8wH6tlsq8Ka3IYBFLJo_o6liS00fWvu7uOx_WsWB3NhR069KwvzB6a5QDhwfuRmdO3TO8NJhx29pMPqPYPpBEBw7HG69hxTzmG0MxGoX0UjmW-80OtkGzBMiWg8wtx-Il4qvbn-Fq69MqP134SFzJO0JA"/>
+<span class="text-label-md font-label-md text-on-surface">Nitesh</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</td>
+<td class="py-3.5 pl-3 pr-space-lg">
+<span class="status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-primary-fixed text-primary text-label-md font-label-md">Pending</span>
+</td>
+</tr>
+<!-- Row 3 (Completed with strikethrough) -->
+<tr class="task-row hover:bg-surface/80 transition-colors" data-assignee="mine">
+<td class="py-3.5 pl-space-lg pr-3 text-body-sm font-body-sm text-on-surface-variant">03</td>
+<td class="py-3.5 px-3">
+<div class="flex items-start gap-3">
+<input checked="" class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div>
+<p class="task-title text-body-md font-body-md font-medium text-on-surface-variant line-through">Migrate webhook delivery logs to partitioned table</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Database Â· Core API</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-label-md font-label-md cursor-pointer">
+<span>Low</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="expand_more">expand_more</span>
+</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="text-body-sm font-body-sm text-on-surface-variant">Dec 7</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/50 text-secondary text-label-sm font-label-sm">Today</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 cursor-pointer">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="A clean, modern studio portrait of Nitesh, a South Asian product manager in his early thirties wearing a smart-casual navy crewneck sweater. The background is a soft, bright alabaster studio backdrop with natural high-key lighting, matching a crisp light-mode SaaS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBa9DfMWNl8ZOdG8a9eKiTSyGMkUcsOgTYSnWXjMPxtONoKvFaWWg2vXeYY1gRP5osR12exxYOgcMxf4zx0BQY8wIzlesfPuTERH2A0oSDSOmP_LN7qUNw-dqb1AMhbuhDBu58yz-TjlOTHY-gzp5jsU0byjFsGwoBvFisYg_L6lLbUENw4C6rEyFrEdOoCCXJxCzLTEL6S91hNBAfbXTFxpHAPe9K6fJkkeURsyhV1ar8q881cNpegVJQBHEWChw"/>
+<span class="text-label-md font-label-md text-on-surface">Nitesh</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</td>
+<td class="py-3.5 pl-3 pr-space-lg">
+<span class="status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary text-label-md font-label-md">Completed</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</article>
+<!-- Card 2: Design System 2.0 (Indigo transit bar) -->
+<article class="project-card bg-surface-container-lowest rounded-[20px] border border-outline-variant/40 bento-shadow transition-shadow duration-200 overflow-hidden" data-project="Design System 2.0">
+<!-- Card Header -->
+<div class="px-space-lg py-4 border-b border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="w-1.5 h-6 rounded-full bg-primary-container"></span>
+<a class="inline-flex items-center gap-1 text-title-md font-title-md text-on-surface hover:text-primary transition-colors" href="#">
+<span>Design System 2.0</span>
+<span class="text-on-surface-variant text-[15px]">â†—</span>
+</a>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant/40 text-label-sm font-label-sm text-on-surface-variant">3 tasks</span>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<!-- Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/30 bg-surface/60">
+<th class="py-3 pl-space-lg pr-3 text-label-sm font-label-sm text-on-surface-variant w-16">S.No.</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant">Task</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant w-36">Priority</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant w-44">Due Date</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant w-44">Assigned</th>
+<th class="py-3 pl-3 pr-space-lg text-label-sm font-label-sm text-on-surface-variant w-36">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/25">
+<!-- Row 1 -->
+<tr class="task-row hover:bg-surface/80 transition-colors" data-assignee="mine">
+<td class="py-3.5 pl-space-lg pr-3 text-body-sm font-body-sm text-on-surface-variant">01</td>
+<td class="py-3.5 px-3">
+<div class="flex items-start gap-3">
+<input class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div>
+<p class="task-title text-body-md font-body-md font-medium text-on-surface">Audit WCAG AA contrast for new bento surface tokens</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Tokens &amp; Accessibility Â· Figma</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container/70 text-error text-label-md font-label-md cursor-pointer">
+<span>High</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="expand_more">expand_more</span>
+</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="text-body-sm font-body-sm text-on-surface">Dec 7</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/50 text-secondary text-label-sm font-label-sm">Today</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 cursor-pointer">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="A clean, modern studio portrait of Nitesh, a South Asian product manager in his early thirties wearing a smart-casual navy crewneck sweater. The background is a soft, bright alabaster studio backdrop with natural high-key lighting, matching a crisp light-mode SaaS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxGe1gYskffY7Mr2B5-94cxW1zP1FpcMbJf_iEmRNssBTZUWC_2ilzG6loVMGPxZIt--yGQQS3u_0ozBGNTfm-mSxIC5sbstn99_Qn4-vInqXIrXzEGonCoMzXcbEULMf3CeyDe8LBpJhhSH80kNh1jFBWu8dv_WCOBZb8ePzsWLouoBXQOLpzIHMyUL4tnApMSm-LkO2AEnJlNt9PtPtuRGnEhotQv--IZDXlDdfLI49bBUc3_MyeinbFZtMJKQ"/>
+<span class="text-label-md font-label-md text-on-surface">Nitesh</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</td>
+<td class="py-3.5 pl-3 pr-space-lg">
+<span class="status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-primary-fixed text-primary text-label-md font-label-md">Pending</span>
+</td>
+</tr>
+<!-- Row 2 (Unassigned) -->
+<tr class="task-row hover:bg-surface/80 transition-colors" data-assignee="unassigned">
+<td class="py-3.5 pl-space-lg pr-3 text-body-sm font-body-sm text-on-surface-variant">02</td>
+<td class="py-3.5 px-3">
+<div class="flex items-start gap-3">
+<input class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div>
+<p class="task-title text-body-md font-body-md font-medium text-on-surface">Publish React 19 compatible DateRangePicker</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Component Library Â· NPM</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/80 text-tertiary text-label-md font-label-md cursor-pointer">
+<span>Medium</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="expand_more">expand_more</span>
+</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="text-body-sm font-body-sm text-on-surface">Dec 6</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container/70 text-error text-label-sm font-label-sm">Overdue</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant border border-outline-variant/30 cursor-pointer">
+<span class="material-symbols-outlined text-[14px]" data-icon="person_add">person_add</span>
+<span class="text-label-md font-label-md">Unassigned</span>
+</div>
+</td>
+<td class="py-3.5 pl-3 pr-space-lg">
+<span class="status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-primary-fixed text-primary text-label-md font-label-md">Pending</span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="task-row hover:bg-surface/80 transition-colors" data-assignee="mine">
+<td class="py-3.5 pl-space-lg pr-3 text-body-sm font-body-sm text-on-surface-variant">03</td>
+<td class="py-3.5 px-3">
+<div class="flex items-start gap-3">
+<input checked="" class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div>
+<p class="task-title text-body-md font-body-md font-medium text-on-surface-variant line-through">Document floating pill TopNavBar spacing specs</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Documentation Â· Storybook</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-label-md font-label-md cursor-pointer">
+<span>Low</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="expand_more">expand_more</span>
+</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="text-body-sm font-body-sm text-on-surface-variant">Dec 6</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed/80 text-tertiary text-label-sm font-label-sm">Yesterday</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 cursor-pointer">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="A clean, modern studio portrait of Nitesh, a South Asian product manager in his early thirties wearing a smart-casual navy crewneck sweater. The background is a soft, bright alabaster studio backdrop with natural high-key lighting, matching a crisp light-mode SaaS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDoKvM0c9rOEVG31VCqXHUxuOP5h8LFDLZ5Ep76IA_gpCbWszwqTGtl2mZfyJiMTL_JbkQQJmx2vQIalkbYLSRW76o_VXeznnej9oxhmHeJGPemU0k_ockhzArVWc2ozV6SUvr3Tk9BEFKW_WofRSvSbpiOtQM-5YWS75viZRscKlT-_6E-mMTgQFrZ3HuQlEANQzLsFaQPLJF3-z8WyX16x5JNiGezWVN7ByJ0JYgM6PJx9S8aZko7rfrSqxVIMQ"/>
+<span class="text-label-md font-label-md text-on-surface">Nitesh</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</td>
+<td class="py-3.5 pl-3 pr-space-lg">
+<span class="status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary text-label-md font-label-md">Completed</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</article>
+<!-- Card 3: Mobile Checkout Flow (Amber transit bar) -->
+<article class="project-card bg-surface-container-lowest rounded-[20px] border border-outline-variant/40 bento-shadow transition-shadow duration-200 overflow-hidden" data-project="Mobile Checkout Flow">
+<!-- Card Header -->
+<div class="px-space-lg py-4 border-b border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="w-1.5 h-6 rounded-full bg-tertiary-fixed-dim"></span>
+<a class="inline-flex items-center gap-1 text-title-md font-title-md text-on-surface hover:text-primary transition-colors" href="#">
+<span>Mobile Checkout Flow</span>
+<span class="text-on-surface-variant text-[15px]">â†—</span>
+</a>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant/40 text-label-sm font-label-sm text-on-surface-variant">2 tasks</span>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+<!-- Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/30 bg-surface/60">
+<th class="py-3 pl-space-lg pr-3 text-label-sm font-label-sm text-on-surface-variant w-16">S.No.</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant">Task</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant w-36">Priority</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant w-44">Due Date</th>
+<th class="py-3 px-3 text-label-sm font-label-sm text-on-surface-variant w-44">Assigned</th>
+<th class="py-3 pl-3 pr-space-lg text-label-sm font-label-sm text-on-surface-variant w-36">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/25">
+<!-- Row 1 -->
+<tr class="task-row hover:bg-surface/80 transition-colors" data-assignee="mine">
+<td class="py-3.5 pl-space-lg pr-3 text-body-sm font-body-sm text-on-surface-variant">01</td>
+<td class="py-3.5 px-3">
+<div class="flex items-start gap-3">
+<input class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div>
+<p class="task-title text-body-md font-body-md font-medium text-on-surface">Integrate Apple Pay express sheet on cart drawer</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Payments Â· iOS &amp; Mobile Web</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container/70 text-error text-label-md font-label-md cursor-pointer">
+<span>High</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="expand_more">expand_more</span>
+</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="text-body-sm font-body-sm text-on-surface">Dec 7</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/50 text-secondary text-label-sm font-label-sm">Today</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 cursor-pointer">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="A clean, modern studio portrait of Nitesh, a South Asian product manager in his early thirties wearing a smart-casual navy crewneck sweater. The background is a soft, bright alabaster studio backdrop with natural high-key lighting, matching a crisp light-mode SaaS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlDAbQtXx8p_lUGGxm-TQWWaIAtsOhWRIn8tKPiR9lS6lxN25NpBIpM2YgxB7z4XU0qTez_7CZcjcbTqrrTadlVOTidjU4CEx-jeyw6v47BaPfrCNG0lpB8gZMIy5J8nMfDjP4TOMCGrXV0x7twTTQ5o4S-ujKto6xvgpsk7l2ks26a0HuPnfdNN6H2Vr4daQvZ6tfLQ1WuoMHc-Kvf_PjmZykdsv3gULeua3BX96aulpbFFQlPEV2ccaONTGEOA"/>
+<span class="text-label-md font-label-md text-on-surface">Nitesh</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</td>
+<td class="py-3.5 pl-3 pr-space-lg">
+<span class="status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-primary-fixed text-primary text-label-md font-label-md">Pending</span>
+</td>
+</tr>
+<!-- Row 2 (Unassigned) -->
+<tr class="task-row hover:bg-surface/80 transition-colors" data-assignee="unassigned">
+<td class="py-3.5 pl-space-lg pr-3 text-body-sm font-body-sm text-on-surface-variant">02</td>
+<td class="py-3.5 px-3">
+<div class="flex items-start gap-3">
+<input class="task-checkbox mt-0.5 w-[18px] h-[18px] rounded-[5px] border-outline text-primary-container focus:ring-primary-container/20 cursor-pointer" type="checkbox"/>
+<div>
+<p class="task-title text-body-md font-body-md font-medium text-on-surface">Add promo code validation error toast</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">UX Polish Â· Checkout</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-label-md font-label-md cursor-pointer">
+<span>Low</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="expand_more">expand_more</span>
+</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="text-body-sm font-body-sm text-on-surface">Dec 7</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/50 text-secondary text-label-sm font-label-sm">Today</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant border border-outline-variant/30 cursor-pointer">
+<span class="material-symbols-outlined text-[14px]" data-icon="person_add">person_add</span>
+<span class="text-label-md font-label-md">Unassigned</span>
+</div>
+</td>
+<td class="py-3.5 pl-3 pr-space-lg">
+<span class="status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-primary-fixed text-primary text-label-md font-label-md">Pending</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</article>
+</div>
+</main>
+<script>
+    // Toggle task completion state
+    document.querySelectorAll('.task-checkbox').forEach((checkbox) => {
+      checkbox.addEventListener('change', (e) => {
+        const row = e.target.closest('.task-row');
+        const title = row.querySelector('.task-title');
+        const statusPill = row.querySelector('.status-pill');
+
+        if (e.target.checked) {
+          title.classList.add('line-through', 'text-on-surface-variant');
+          title.classList.remove('text-on-surface');
+          statusPill.textContent = 'Completed';
+          statusPill.className = 'status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary text-label-md font-label-md';
+        } else {
+          title.classList.remove('line-through', 'text-on-surface-variant');
+          title.classList.add('text-on-surface');
+          statusPill.textContent = 'Pending';
+          statusPill.className = 'status-pill inline-flex items-center px-2.5 py-1 rounded-full bg-primary-fixed text-primary text-label-md font-label-md';
+        }
+      });
+    });
+
+    // Assignee segmented toggle
+    const toggleButtons = document.querySelectorAll('.assignee-toggle');
+    toggleButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toggleButtons.forEach((b) => {
+          b.className = 'assignee-toggle px-3 py-1.5 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors';
+        });
+        btn.className = 'assignee-toggle px-3 py-1.5 rounded-md text-label-md font-label-md bg-surface-container-lowest text-primary shadow-sm border border-outline-variant/30 transition-colors';
+
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.task-row').forEach((row) => {
+          if (filter === 'all' || row.dataset.assignee === filter) {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Project search & dropdown filter
+    const searchInput = document.getElementById('projectSearchInput');
+    const projectSelect = document.getElementById('projectFilterSelect');
+
+    function filterProjects() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selected = projectSelect.value;
+
+      document.querySelectorAll('.project-card').forEach((card) => {
+        const name = card.dataset.project;
+        const matchesSearch = name.toLowerCase().includes(query);
+        const matchesSelect = selected === 'all' || name === selected;
+        card.style.display = matchesSearch && matchesSelect ? '' : 'none';
+      });
+    }
+
+    searchInput.addEventListener('input', filterProjects);
+    projectSelect.addEventListener('change', filterProjects);
+  </script>
+</body></html>
